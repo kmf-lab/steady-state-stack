@@ -8,7 +8,7 @@
 
 ss[verify.process.nextest]
 
-CI and release scripts SHOULD run workspace tests via `cargo nextest` for parallelism and clearer failure reports.
+CI and release scripts MUST run workspace tests with `cargo nextest`. They MUST use the `ci-unit` profile for Gate A.
 
 **Tier:** 1
 
@@ -16,7 +16,7 @@ CI and release scripts SHOULD run workspace tests via `cargo nextest` for parall
 
 ss[verify.process.llvm-cov]
 
-Coverage gates SHOULD use `cargo llvm-cov` with merged LCOV per `platform.coverage-merge`.
+Coverage gates MUST use `cargo llvm-cov` and MUST merge LCOV as required by `platform.coverage-merge`.
 
 **Tier:** 1
 
@@ -32,7 +32,7 @@ Property tests cover Tier-0 channel, actor, stats, graph, and telemetry invarian
 
 ss[verify.process.fuzz]
 
-The repository MUST contain `cargo-fuzz` targets under `core/fuzz` covering parse and protocol edges: Aeron channel URI construction, FAST packed longs, cgroup CPU quota strings, and even-split troupe packing. Release and local campaigns MUST run via `scripts/run-fuzz.sh` (honor `SS_SKIP_FUZZ=1` when nightly or clang is unavailable). Campaign duration SHOULD be at least 20 seconds per target (`SS_FUZZ_SECONDS`).
+The repository MUST contain `cargo-fuzz` targets under `core/fuzz`. The targets MUST cover Aeron channel URI construction, packed-protocol longs, cgroup CPU quota strings, and even-split troupe packing. Release and local campaigns MUST run via `scripts/run-fuzz.sh`. The script MUST honor `SS_SKIP_FUZZ=1` when nightly or clang is not present. Campaign duration MUST be at least 20 seconds per target, set by `SS_FUZZ_SECONDS`.
 
 **Tier:** 1
 
@@ -48,7 +48,7 @@ A current nextest `cargo-mutants` campaign MUST cover the Stage-1 critical modul
 
 ss[verify.process.tracey-gate]
 
-Pull requests SHOULD run Tracey `validate` and fail on uncovered/untested Tier-0 requirements once annotations are complete.
+When the Tracey CLI is installed, pull requests and release scripts MUST run Tracey `validate`. They MUST fail on uncovered or untested Tier-0 requirements.
 
 **Tier:** 1
 
@@ -56,7 +56,7 @@ Pull requests SHOULD run Tracey `validate` and fail on uncovered/untested Tier-0
 
 ss[verify.process.file-size]
 
-Rust sources under `core/src/` SHOULD stay below **1,200 lines** per file (soft target) and MUST NOT exceed **1,800 lines** (hard cap). CI SHOULD run `bash scripts/check-file-size.sh` on pull requests.
+Rust sources under `core/src/` MUST NOT exceed 1,800 lines (hard cap). The soft target is 1,200 lines. CI MUST run `bash scripts/check-file-size.sh` on pull requests.
 
 **Tier:** 1
 

@@ -16,9 +16,7 @@ With `prometheus_metrics` feature, channel and actor stats MUST expose Prometheu
 
 ss[telemetry.builtin-server]
 
-The framework MAY start a builtin metrics HTTP server when configured via steady config / graph options.
-
-When `TELEMETRY_SERVER_PORT` is unset, the default port (9900) MAY auto-increment by one on `Address already in use`, up to 256 ports walked and below port 32768; the process MUST log the port used for that run. When `TELEMETRY_SERVER_PORT` is explicitly set, binding MUST NOT scan to alternate ports.
+When graph config enables the builtin metrics HTTP server, the framework MUST start it. When `TELEMETRY_SERVER_PORT` is unset, the default port is 9900. If that bind fails with `Address already in use`, the server MUST walk the next ports, one at a time. The walk MUST cover at most 256 ports and MUST stay below port 32768. The process MUST log the port used for that run. When `TELEMETRY_SERVER_PORT` is set, the bind MUST NOT scan to other ports.
 
 **Tier:** 1
 
@@ -26,7 +24,7 @@ When `TELEMETRY_SERVER_PORT` is unset, the default port (9900) MAY auto-incremen
 
 ss[telemetry.dot-export]
 
-Graph DOT export MUST represent nodes and edges sufficient to reproduce topology documentation.
+Graph DOT export MUST include each actor node and each channel edge so a reader can rebuild the topology.
 
 **Tier:** 1
 
@@ -50,7 +48,7 @@ Prometheus label suffix behavior for channel stats MUST remain stable for dashbo
 
 ss[telemetry.live-title]
 
-The builtin telemetry viewer title MUST start as a loading placeholder. It MUST show **Live Telemetry** only after a successful recent `/graph.dot` pull that produced SVG. A failed pull (HTTP error, network failure, or render error) MUST set the title to **Snapshot** with no occurrence of the word Live, and MUST NOT replace the last successfully rendered diagram.
+The builtin telemetry viewer title MUST start as a loading placeholder. It MUST show **Live Telemetry** only after a successful recent `/graph.dot` pull that produced SVG. A failed pull MUST set the title to **Snapshot** and MUST NOT include the word Live. A failed pull MUST NOT replace the last successfully rendered diagram.
 
 **Tier:** 1
 

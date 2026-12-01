@@ -21,12 +21,18 @@
 13. [Verification stack](12-verification-stack.md) — CI process targets  
 14. [Troupe packing](13-troupe-packing.md) — dynamic troupes, startup schedule  
 15. [Lambda warm graph](14-lambda.md) — `for_lambda`, host bridge, persist-before-park  
+16. [Public entry points](15-public-api.md) — crate-root API, CLI, telemetry routes  
+17. [Glossary](glossary.md) — one meaning per special term  
+18. [Red-team record](red-team.md) — dated spec challenges and resolutions  
 
 **Supplementary (non-normative):** [manifesto](../../steady_state_manifesto.md), [actor lifecycle](../actor_lifecycle.md), [channels](../channels.md), [testing](../testing.md), lessons. Architecture decisions (why, not MUST): [`docs/arch/`](../arch/).
 
 ---
 
 ## Glossary
+
+The full term list is in [glossary.md](glossary.md). The short table below is a reading aid.
+
 
 | Term | Meaning |
 |------|---------|

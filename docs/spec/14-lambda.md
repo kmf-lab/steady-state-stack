@@ -21,7 +21,7 @@
 
 ss[graph.for-lambda]
 
-`GraphBuilder::for_lambda` MUST configure graphs for Lambda-style sandboxes: telemetry metric features off, no fail-fast process exit, no test StageManager backplane, pack slots detected (cgroup / `SS_PACK_SLOTS`) unless pinned, a smaller default actor stack, and strict persist enabled. It MUST NOT blindly inherit host core counts for packing (same constraints as [13-troupe-packing](13-troupe-packing.md)).
+`GraphBuilder::for_lambda` MUST configure graphs for Lambda-style sandboxes. It MUST turn telemetry metric features off, disable process exit on actor panic, and omit the test StageManager backplane. It MUST detect pack slots from cgroup or `SS_PACK_SLOTS` unless pinned. It MUST set the default actor stack to `LAMBDA_DEFAULT_STACK_SIZE` (256 KiB) and enable strict persist. It MUST NOT inherit host core counts for packing blindly. See [13-troupe-packing](13-troupe-packing.md).
 
 **Tier:** 0
 
@@ -45,7 +45,7 @@ The Lambda Runtime API host thread (or cargo-lambda Tokio worker, if used only a
 
 ss[platform.lambda-no-tokio]
 
-The default build and the optional `lambda` Cargo feature MUST NOT add Tokio to `steady_state`. The `lambda` feature MAY add only blocking HTTP (e.g. `ureq`). Enabling Steady’s `tokio` feature for Lambda is MUST NOT as the supported path.
+The default build and the optional `lambda` Cargo feature MUST NOT add Tokio to `steady_state`. The `lambda` feature MUST add only blocking HTTP (`ureq`). Enabling the Steady `tokio` feature MUST NOT be the supported Lambda path.
 
 **Tier:** 0
 
@@ -77,7 +77,7 @@ When the optional `lambda` feature is enabled, the crate MUST expose a blocking 
 
 ss[state.persist-before-park]
 
-When `on_persist` is configured, every path that returns to the actor’s wait point after mutating state MUST call `StateGuard::persist()`. Drop-on-exit MUST NOT be treated as sufficient for freeze/SIGKILL safety while the guard is held.
+When `on_persist` is configured, every path that returns to the actor wait point after mutating state MUST call `StateGuard::persist()`. Drop-on-exit MUST NOT stand in for `persist()` while the guard is still held.
 
 **Tier:** 0
 
@@ -85,7 +85,7 @@ When `on_persist` is configured, every path that returns to the actor’s wait p
 
 ss[state.dirty-at-park]
 
-`StateGuard` MUST track a dirty bit (set on `DerefMut`, cleared on successful `persist()`). Under `for_lambda` / `with_strict_persist`, arriving at the single wake point with a watched persistent guard that is dirty MUST be treated as a defect (debug panic / test failure).
+`StateGuard` MUST track a dirty bit (set on `DerefMut`, cleared on successful `persist()`). Under `for_lambda` or `with_strict_persist`, a watched persistent guard that is dirty at the single wake point MUST be a defect. The defect MUST be a debug panic or a test failure.
 
 **Tier:** 0
 
@@ -93,7 +93,7 @@ ss[state.dirty-at-park]
 
 ss[state.persist-hooks]
 
-The framework MUST provide `new_persistent_state_with` (or equivalent) that accepts user load/persist callbacks. File-backed `new_persistent_state` MAY remain. Lambda graphs MUST NOT assume process-local files (e.g. `/tmp`) outlive the sandbox.
+The framework MUST provide `new_persistent_state_with` (or the same hook API) that accepts user load and persist callbacks. File-backed `new_persistent_state` MUST remain available. Lambda graphs MUST NOT assume process-local files such as `/tmp` outlive the sandbox.
 
 **Tier:** 0
 
@@ -101,7 +101,7 @@ The framework MUST provide `new_persistent_state_with` (or equivalent) that acce
 
 ss[graph.lambda.shutdown-hook]
 
-Lambda graphs SHOULD register a SIGTERM / extension Shutdown path that calls `request_shutdown` with a sub-second drain bound. Clean shutdown while frozen on `/next` is best-effort.
+`GraphBuilder::build` MUST install a Ctrl-C handler that calls `request_shutdown`. When no shutdown timeout is set, that handler MUST use a drain bound of 1 second.
 
 **Tier:** 1
 
