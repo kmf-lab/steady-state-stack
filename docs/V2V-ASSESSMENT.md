@@ -43,7 +43,7 @@ Removed caps: overall.dead_cell; subsystems.hard_file
 Dead and unbalanced cells: none
 Missing evidence: Security (threat model, secret inventory, red-team report);
       DeliveryPipeline (rollback procedure, rehearsal log); Mutants (whole-crate run);
-      SystemsDesign (owner acceptance of ADR 006 and the failure model; 2 heavy choices)
+      SystemsDesign (owner acceptance of ADR 006 and the failure model; 1 heavy choice)
 Weakest: Spec (a raise lifts the overall by up to 0.7) · Action: ask human
 Evidence: commit a74f067 · scored 2026-12-01 · judge Grok Bot · signers none
 ```
@@ -100,7 +100,7 @@ Evidence: commit a74f067 · scored 2026-12-01 · judge Grok Bot · signers none
 - ADR 000 to 005 now have a Date (first commit in git history) and Status: Accepted.
 - Dr/D = 5/5 (provisional): ADR 006 records language (Rust), executor (no Tokio), transport (Aeron), wire format (FAST integers in raw byte streams) and public interface shape (builder plus `SteadyActor`). Each has a rejected choice and a reason. Status: Proposed.
 - Fm = 1 (provisional): `docs/arch/failure-model.md` lists OS threads, the Aeron media driver, the telemetry TCP port, the history file system and the Lambda Runtime API. For each: how it fails, how you see it, what the system does next. It also covers actor panic, backpressure and shutdown veto.
-- H = 3, Hj = 0. `no_local_run` is fixed (README has a `cargo run` line), so H is now 2: `other_language:py` (3 scripts, not run by pre-publish) and `many_dependencies` (52 direct, 5 optional). They need an owner decision. The 8.0 row fails. Cap `systems.unjustified_heavy` (overall at most 8.9) stays.
+- H = 1, Hj = 0. `no_local_run` is fixed (README has a `cargo run` line). `other_language:py` is fixed: on 2026-12-01 all Python was removed from the repo (see ADR 006). The one open heavy choice is `many_dependencies` (52 direct, 5 optional). It needs an owner decision. The 8.0 row fails. Cap `systems.unjustified_heavy` (overall at most 8.9) stays.
 
 ### 7. Coverage (weight 9): 8.6 (was 8.7)
 

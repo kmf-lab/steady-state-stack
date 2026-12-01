@@ -20,8 +20,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libbsd-dev \
     zlib1g-dev \
     openjdk-11-jdk-headless \
-    python3 \
-    python3-dev \
     file \
     wget \
     openssl-dev \

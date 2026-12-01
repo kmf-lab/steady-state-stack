@@ -71,8 +71,8 @@ Prefix is **`ss`** for all requirements in `docs/spec/`.
 Target **≥80%** mapped code units on `steady-state/rust-core` (see [`scripts/tracey-baseline.txt`](../../scripts/tracey-baseline.txt)).
 
 1. Edit [`scripts/tracey-file-requirements.yaml`](../../scripts/tracey-file-requirements.yaml) for file → requirement mapping.
-2. `python3 scripts/tracey_map_unmapped.py --all-core` — insert `ss[impl]` / `ss[related]` on unannotated items.
-3. `python3 scripts/annotate_tracey_tests.py` — insert `ss[verify]` before `#[test]`.
+2. `bash scripts/tracey-annotate.sh map --all-core` — insert `ss[impl]` / `ss[related]` on unannotated items.
+3. `bash scripts/tracey-annotate.sh tests` — insert `ss[verify]` before `#[test]` (extra rules: [`scripts/tracey-legacy-test-rules.tsv`](../../scripts/tracey-legacy-test-rules.tsv)).
 4. `bash scripts/tracey-unmapped-gate.sh` — CI gate (default threshold 80%, env `TRACEY_MAPPED_PERCENT`).
 5. `bash scripts/tracey-untested-gate.sh` — CI gate (0 untested for `distributed` and `stream.control-payload` prefixes).
 6. Per-file drill-down: `tracey query unmapped core/src/<file>.rs`

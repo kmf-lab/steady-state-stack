@@ -59,39 +59,47 @@ unviable="$(count_lines "${OUT_DIR}/unviable.txt")"
 
 # File lists (merged with the ledger) are the campaign source of truth.
 # outcomes.json is per-run and would shrink --iterate totals.
+# Bash, awk and jq only (no Python on release hosts).
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "ERROR: jq is required (install the jq package)" >&2
+  exit 1
+fi
+
+# JSON string literal for one value.
+jstr() { jq -n --arg v "$1" '$v'; }
 
 scored="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 git_sha="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
-crate_version="$(python3 - <<'PY' 2>/dev/null || echo unknown
-import re
-text = open("core/Cargo.toml", errors="replace").read()
-m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
-print(m.group(1) if m else "unknown")
-PY
-)"
+crate_version="$(awk -F'"' '/^version[ \t]*=[ \t]*"/ { print $2; found = 1; exit } END { if (!found) print "unknown" }' core/Cargo.toml 2>/dev/null || echo unknown)"
 file_label="${SS_MUTANTS_FILE:-examine_globs}"
 
-python3 - "${LEDGER}/score.json" "${scored}" "${git_sha}" "${crate_version}" "${file_label}" \
-  "${caught}" "${missed}" "${timeout}" "${unviable}" <<'PY'
-import json, sys
-path, scored, sha, ver, file_label, c, m, t, u = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], int(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8]), int(sys.argv[9])
-denom = c + t + m
-kill = round(100.0 * (c + t) / denom, 1) if denom else None
-data = {
-    "scored_at": scored,
-    "git_sha": sha,
-    "crate_version": ver,
-    "file": file_label,
-    "caught": c,
-    "missed": m,
-    "timeout": t,
-    "unviable": u,
-    "kill_rate_pct": kill,
-    "formula": "(caught + timeout) / (caught + timeout + missed)",
+denom=$((caught + timeout + missed))
+if [[ "${denom}" -gt 0 ]]; then
+  kill_json="$(awk -v k=$((caught + timeout)) -v d="${denom}" 'BEGIN { printf "%.1f", 100.0 * k / d }')"
+  kill_rate="${kill_json}"
+else
+  kill_json="null"
+  kill_rate="n/a"
+fi
+
+score_json="$(cat <<JSON
+{
+  "scored_at": $(jstr "${scored}"),
+  "git_sha": $(jstr "${git_sha}"),
+  "crate_version": $(jstr "${crate_version}"),
+  "file": $(jstr "${file_label}"),
+  "caught": ${caught},
+  "missed": ${missed},
+  "timeout": ${timeout},
+  "unviable": ${unviable},
+  "kill_rate_pct": ${kill_json},
+  "formula": "(caught + timeout) / (caught + timeout + missed)"
 }
-open(path, "w").write(json.dumps(data, indent=2) + "\n")
-print(json.dumps(data, indent=2))
-PY
+JSON
+)"
+printf '%s\n' "${score_json}" > "${LEDGER}/score.json"
+printf '%s\n' "${score_json}"
 
 for f in caught.txt missed.txt timeout.txt unviable.txt outcomes.json; do
   if [[ -f "${OUT_DIR}/${f}" ]]; then
@@ -102,66 +110,48 @@ for f in caught.txt missed.txt timeout.txt unviable.txt outcomes.json; do
 done
 
 # Slim outcomes.json for git: keep counts + last 20 scenario names, drop logs.
-if [[ -f "${OUT_DIR}/outcomes.json" ]] && command -v python3 >/dev/null 2>&1; then
-  python3 - "${OUT_DIR}/outcomes.json" "${LEDGER}/outcomes.json" <<'PY'
-import json, sys
-src, dst = sys.argv[1], sys.argv[2]
-d = json.load(open(src))
-slim_outcomes = []
-for o in d.get("outcomes", [])[-20:]:
-    slim_outcomes.append({
-        "scenario": o.get("scenario"),
-        "summary": o.get("summary"),
-    })
-slim = {
-    "caught": d.get("caught"),
-    "missed": d.get("missed"),
-    "timeout": d.get("timeout"),
-    "unviable": d.get("unviable"),
-    "total_mutants": d.get("total_mutants"),
-    "success": d.get("success"),
-    "start_time": d.get("start_time"),
-    "end_time": d.get("end_time"),
-    "cargo_mutants_version": d.get("cargo_mutants_version"),
-    "recent_outcomes": slim_outcomes,
-}
-open(dst, "w").write(json.dumps(slim, indent=2) + "\n")
-PY
+if [[ -f "${OUT_DIR}/outcomes.json" ]]; then
+  jq '{
+    caught: .caught,
+    missed: .missed,
+    timeout: .timeout,
+    unviable: .unviable,
+    total_mutants: .total_mutants,
+    success: .success,
+    start_time: .start_time,
+    end_time: .end_time,
+    cargo_mutants_version: .cargo_mutants_version,
+    recent_outcomes: [ (.outcomes // [])[-20:][] | { scenario: .scenario, summary: .summary } ]
+  }' "${OUT_DIR}/outcomes.json" > "${LEDGER}/outcomes.json.tmp"
+  mv "${LEDGER}/outcomes.json.tmp" "${LEDGER}/outcomes.json"
 fi
 
-kill_rate="$(python3 -c "import json; d=json.load(open('${LEDGER}/score.json')); print('n/a' if d['kill_rate_pct'] is None else d['kill_rate_pct'])")"
-
 if [[ -f "${DOC}" ]]; then
-  python3 - "${DOC}" "${LEDGER}/score.json" <<'PY'
-import json, re, sys
-doc_path, score_path = sys.argv[1], sys.argv[2]
-d = json.load(open(score_path))
-kill = "n/a" if d["kill_rate_pct"] is None else f"{d['kill_rate_pct']}%"
-row = (
-    f"| {d['scored_at'][:10]} | `{d['git_sha']}` | {d['file']} | {d['caught']} | "
-    f"{d['missed']} | {d['timeout']} | {d['unviable']} | {kill} |"
-)
-block = "\n".join([
-    f"- **When:** {d['scored_at']}",
-    f"- **git:** `{d['git_sha']}`  **crate:** {d['crate_version']}  **file:** `{d['file']}`",
-    f"- **caught:** {d['caught']}  **missed:** {d['missed']}  **timeout:** {d['timeout']}  **unviable:** {d['unviable']}",
-    f"- **kill-rate:** {kill}  (`(caught + timeout) / (caught + timeout + missed)`)",
-]) + "\n"
-text = open(doc_path, errors="replace").read()
-text, n = re.subn(
-    r"<!-- CAMPAIGN_CURRENT_START -->.*?<!-- CAMPAIGN_CURRENT_END -->",
-    "<!-- CAMPAIGN_CURRENT_START -->\n" + block + "<!-- CAMPAIGN_CURRENT_END -->",
-    text,
-    count=1,
-    flags=re.S,
-)
-if n != 1:
-    sys.stderr.write("WARNING: CAMPAIGN_CURRENT markers missing in docs/mutants.md\n")
-marker = "<!-- CAMPAIGN_LOG_ROWS -->"
-if marker in text and row not in text:
-    text = text.replace(marker, marker + "\n" + row, 1)
-open(doc_path, "w").write(text)
-PY
+  if [[ "${kill_rate}" == "n/a" ]]; then kill_txt="n/a"; else kill_txt="${kill_rate}%"; fi
+  row="| ${scored:0:10} | \`${git_sha}\` | ${file_label} | ${caught} | ${missed} | ${timeout} | ${unviable} | ${kill_txt} |"
+  block="- **When:** ${scored}
+- **git:** \`${git_sha}\`  **crate:** ${crate_version}  **file:** \`${file_label}\`
+- **caught:** ${caught}  **missed:** ${missed}  **timeout:** ${timeout}  **unviable:** ${unviable}
+- **kill-rate:** ${kill_txt}  (\`(caught + timeout) / (caught + timeout + missed)\`)
+"
+  # Replace the first CAMPAIGN_CURRENT block, then add the log row once.
+  BLOCK="${block}" ROW="${row}" awk '
+    BEGIN { block = ENVIRON["BLOCK"]; row = ENVIRON["ROW"] }
+    { text = (NR == 1) ? $0 : text "\n" $0 }
+    END {
+      S = "<!-- CAMPAIGN_CURRENT_START -->"; E = "<!-- CAMPAIGN_CURRENT_END -->"; M = "<!-- CAMPAIGN_LOG_ROWS -->"
+      s = index(text, S); e = (s > 0) ? index(substr(text, s), E) : 0
+      if (s > 0 && e > 0) {
+        text = substr(text, 1, s - 1) S "\n" block E substr(text, s + e - 1 + length(E))
+      } else {
+        print "WARNING: CAMPAIGN_CURRENT markers missing in docs/mutants.md" > "/dev/stderr"
+      }
+      m = index(text, M)
+      if (m > 0 && index(text, row) == 0) text = substr(text, 1, m - 1 + length(M)) "\n" row substr(text, m + length(M))
+      printf "%s\n", text
+    }
+  ' "${DOC}" > "${DOC}.tmp"
+  mv "${DOC}.tmp" "${DOC}"
 fi
 
 echo "snapshot: kill-rate=${kill_rate}  ledger=${LEDGER}"

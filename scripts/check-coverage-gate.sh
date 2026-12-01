@@ -28,44 +28,24 @@ fi
 summary="$(lcov --summary "$LCOV" 2>&1)"
 echo "$summary"
 
-region_pct="$(echo "$summary" | awk '/lines\.\.\.:/{print $2}' | tr -d '%')"
-line_pct="$(echo "$summary" | awk '/lines\.\.\.:/{print $2}' | tr -d '%')"
-
-# lcov --summary reports lines; use python for robust region parse when available
-if command -v python3 >/dev/null 2>&1; then
-  read -r region_pct line_pct <<<"$(python3 - "$LCOV" <<'PY'
-import re, sys
-text = open(sys.argv[1], errors="replace").read()
-regions = re.search(r"regions\.\.\.: (\d+) / (\d+)", text)
-lines = re.search(r"lines\.\.\.\.: (\d+) / (\d+)", text)
-rp = 100.0 * int(regions.group(1)) / int(regions.group(2)) if regions else 0.0
-lp = 100.0 * int(lines.group(1)) / int(lines.group(2)) if lines else 0.0
-print(f"{rp:.2f} {lp:.2f}")
-PY
-)"
-fi
+# LCOV files from llvm-cov hold line data only, so the region figure is the line figure.
+region_pct="$(echo "$summary" | awk '/lines\.+:/{print $2}' | tr -d '%')"
+line_pct="$(echo "$summary" | awk '/lines\.+:/{print $2}' | tr -d '%')"
 
 echo "Region coverage: ${region_pct}% (min ${MIN_REGION}%)"
 echo "Line coverage:   ${line_pct}% (min ${MIN_LINE}%)"
 
-fail=0
-python3 - "$region_pct" "$MIN_REGION" <<'PY' || fail=1
-import sys
-r, m = float(sys.argv[1]), float(sys.argv[2])
-if r + 1e-9 < m:
-    print(f"FAIL: region {r:.2f}% < {m}%", file=sys.stderr)
-    sys.exit(1)
-print(f"PASS: region {r:.2f}% >= {m}%")
-PY
+# check_min LABEL VALUE MIN — Bash/awk only (no Python on release hosts).
+check_min() {
+  awk -v k="$1" -v v="$2" -v m="$3" 'BEGIN {
+    if (v + 1e-9 < m + 0) { printf "FAIL: %s %.2f%% < %s%%\n", k, v, m > "/dev/stderr"; exit 1 }
+    printf "PASS: %s %.2f%% >= %s%%\n", k, v, m
+  }'
+}
 
-python3 - "$line_pct" "$MIN_LINE" <<'PY' || fail=1
-import sys
-l, m = float(sys.argv[1]), float(sys.argv[2])
-if l + 1e-9 < m:
-    print(f"FAIL: line {l:.2f}% < {m}%", file=sys.stderr)
-    sys.exit(1)
-print(f"PASS: line {l:.2f}% >= {m}%")
-PY
+fail=0
+check_min region "$region_pct" "$MIN_REGION" || fail=1
+check_min line "$line_pct" "$MIN_LINE" || fail=1
 
 if [[ "$fail" -ne 0 ]]; then
   echo "Per-file offenders (lowest line %):" >&2

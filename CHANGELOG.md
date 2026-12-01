@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Tooling: no Python
+
+- All Python is removed from the repository. `scripts/tracey-annotate.sh` (Bash and awk) replaces `tracey_map_unmapped.py` (`map`) and `annotate_tracey_tests.py` (`tests`); the inline test rules moved to `scripts/tracey-legacy-test-rules.tsv`. `annotate_tracey_cargo.py` had no caller and is deleted.
+- `scripts/check-coverage-gate.sh` compares with awk. It also reads the `lcov --summary` line again (the old pattern did not match, so the gate always read 0%).
+- `scripts/snapshot-mutants-score.sh` writes `score.json`, the slim `outcomes.json` and the `docs/mutants.md` block with jq and awk. jq is now required.
+- The aeronmd Debian Dockerfile no longer installs `python3` and `python3-dev`.
+
 ## 0.4.0
 
 ### Dependencies (security release)

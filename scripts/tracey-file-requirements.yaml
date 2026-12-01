@@ -1,12 +1,12 @@
 # File → Tracey requirement mapping for steady-state/rust-core.
-# Used by tracey_map_unmapped.py and annotate_tracey_tests.py.
+# Used by scripts/tracey-annotate.sh (map and tests).
 #
 # Fields per file:
 #   primary: default requirement id
 #   verb: impl | related (default related)
 #   requirements: extra ids (file-level related on unmapped units)
 #   test_default_verify: apply to all tests in file when set
-#   test_rules: [{substr, id}] for annotate_tracey_tests.py
+#   test_rules: [{substr, id}] for `tracey-annotate.sh tests`
 #   impl_patterns: [{substr, id, verb?}] prefer impl on name match
 
 defaults:

@@ -44,7 +44,7 @@ V2V 2.3 SystemsDesign asks for one decision record for each choice that is hard 
 | Heavy id | Measured fact (2026-12-01) | State |
 |----------|----------------------------|-------|
 | `no_local_run` | README had no `cargo run` line. | Fixed: README now has `cargo run -p steady_state --example simple_widgets -- --duration 30`. |
-| `other_language:py` | 3 tracked files: `scripts/annotate_tracey_cargo.py`, `scripts/annotate_tracey_tests.py`, `scripts/tracey_map_unmapped.py`. `pre-publish.sh` does not run them. | Open. Nathan must decide: port to Bash or Rust, delete, or record a measured need. |
+| `other_language:py` | Was 3 tracked `.py` files in `scripts/`. On 2026-12-01 (owner decision) all Python was removed: `annotate_tracey_cargo.py` had no caller and was deleted; `tracey_map_unmapped.py` and `annotate_tracey_tests.py` became `scripts/tracey-annotate.sh` (Bash and awk); the inline Python in `check-coverage-gate.sh` and `snapshot-mutants-score.sh` became awk and jq. The V2V `find` command now finds no file. | Resolved: the project uses no Python. |
 | `many_dependencies` | `core/Cargo.toml` has 52 direct dependencies; 5 are optional. The limit is 40. | Open. Nathan must decide: move more dependencies behind features, or record a measured need. |
 
-This record does not write a `Measured need:` line for the two open items, because that is a decision for the owner.
+This record does not write a `Measured need:` line for the open item, because that is a decision for the owner.
