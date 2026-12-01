@@ -1,5 +1,8 @@
 # ADR 003: Graph testing side channel
 
+- **Date:** 2026-09-03 (first commit `c0adff0`; date taken from git history)
+- **Status:** Accepted
+
 ## Context
 
 Full-graph tests need to inject and observe messages without rewriting production actors. Calling `run()` under `GraphBuilder::for_testing()` enters `simulated_behavior` and waits for StageManager — unit tests that only use `testing_send_all` hang.

@@ -71,6 +71,16 @@ steady_state = "0.2"
 
 Default features include built-in telemetry and Prometheus metrics. See [getting started](docs/getting_started.md) for the optional `tokio` current-thread reactor.
 
+### Run an example locally
+
+Run the `simple_widgets` example for 30 seconds. While it runs, open the telemetry UI at <http://127.0.0.1:9900>.
+
+```bash
+cargo run -p steady_state --example simple_widgets -- --duration 30
+```
+
+The architecture decision records are in [docs/arch](docs/arch). The failure model is in [docs/arch/failure-model.md](docs/arch/failure-model.md).
+
 Crate: [crates.io/crates/steady_state](https://crates.io/crates/steady_state)
 
 ## Live telemetry

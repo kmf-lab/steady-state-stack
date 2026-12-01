@@ -1,5 +1,8 @@
 # ADR 005: Lambda warm graph (no Tokio)
 
+- **Date:** 2026-09-16 (first commit `3fcdfd5`; date taken from git history)
+- **Status:** Accepted
+
 ## Context
 
 AWS Lambda freezes and thaws the whole execution environment between invokes. Steady State already maps actors to OS threads (SOLO/TROUP) that park at 0% CPU on `wait_avail`. That matches freeze/thaw better than a Tokio work-stealing pool: idle waiters resume on the same thread with the same channels and `SteadyState`.

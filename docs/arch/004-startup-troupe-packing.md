@@ -1,5 +1,8 @@
 # ADR 004: Startup troupe packing
 
+- **Date:** 2026-09-16 (first commit `3fcdfd5`; date taken from git history)
+- **Status:** Accepted
+
 ## Context
 
 Steady State maps actors to **OS threads** (SoloAct or cooperative troupes), not to a work-stealing pool. Deployments often share one binary across differently sized hosts (Kubernetes CPU requests, appliance SKUs, Lambda memory→vCPU). Today, authors hard-code `MemberOf` / linedance / Solo counts. That either under-uses cores or oversubscribes a cgroup when `NPROCESSORS_ONLN` reports host CPUs.

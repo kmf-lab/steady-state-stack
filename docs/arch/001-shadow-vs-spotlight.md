@@ -1,5 +1,8 @@
 # ADR 001: Shadow vs spotlight
 
+- **Date:** 2026-09-03 (first commit `c0adff0`; date taken from git history)
+- **Status:** Accepted
+
 ## Context
 
 Every Steady actor needs a Graph-owned handle (for wiring and restart) and a live execution context (for channels, waits, and telemetry). Collapsing those into one type mixed orchestration with domain logic and broke simulation.

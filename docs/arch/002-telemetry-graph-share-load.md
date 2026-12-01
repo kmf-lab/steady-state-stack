@@ -1,5 +1,8 @@
 # ADR 002: Telemetry graph-share Avg load
 
+- **Date:** 2026-09-03 (first commit `c0adff0`; date taken from git history)
+- **Status:** Accepted
+
 ## Context
 
 Avg **mCPU** is a local busy fraction (0–1024). Avg **load %** was wrongly computed as local CPU % after a rollup change, then broke further when the collector sent sparse batches (only a subset of actors per message). Consumers expected a hotspot metric: this actor’s share of all graph mCPU.

@@ -1,5 +1,8 @@
 # ADR 000: Module size and split policy
 
+- **Date:** 2026-09-03 (first commit `c0adff0`; date taken from git history)
+- **Status:** Accepted
+
 ## Context
 
 V2V SubsystemsDesign and `verify.process.file-size` require Rust sources under `core/src/` to stay below **1,200 lines** (soft) and never exceed **1,800** (hard). Large “god files” made reviews and Tracey anchoring harder.
