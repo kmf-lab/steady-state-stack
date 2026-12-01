@@ -46,6 +46,8 @@ if ! cargo tree -p steady_state --features tokio | grep -q tokio; then
 else
     echo "Success: --features tokio pulls in tokio."
 fi
+# Python is forbidden in this repository (AGENTS.md, ADR 006).
+bash scripts/check-no-python.sh || exit 1
 
 # Run tests with optimized threads
 # Adjust RUST_TEST_THREADS based on your system's core count for optimal performance (e.g., number of physical cores)

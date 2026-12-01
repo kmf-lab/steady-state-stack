@@ -48,3 +48,7 @@ V2V 2.3 SystemsDesign asks for one decision record for each choice that is hard 
 | `many_dependencies` | `core/Cargo.toml` has 52 direct dependencies; 5 are optional. The limit is 40. | Open. Nathan must decide: move more dependencies behind features, or record a measured need. |
 
 This record does not write a `Measured need:` line for the open item, because that is a decision for the owner.
+
+## Policy: no Python
+
+Python is forbidden in this repository, always (owner decision, 2026-12-01). Use Bash, Rust, Julia (math), or TypeScript only when the owner approves one case. `scripts/check-no-python.sh` enforces the rule in `pre-publish.sh`. See also `AGENTS.md`.
