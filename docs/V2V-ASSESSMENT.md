@@ -1,55 +1,51 @@
-# V2V assessment: steady_state (2026-12-01)
+# V2V assessment: steady_state (2026-12-01, rescore)
 
-- Rubric: V2V 2.3, rubric `v2v-judge/5`. Source: `rhetor8-acceptance/.cursor/skills/v2v-project-review/SKILL.md` (2026-11-29). Weights and caps also agree with `rhetor8-acceptance/docs/spec/v2v/standard.md`.
-- Commit scored: `7903c04` (steady_state 0.4.0, main).
+- Rubric: V2V 2.3, rubric `v2v-judge/5`. Source: `rhetor8-acceptance/.cursor/skills/v2v-project-review/SKILL.md` (2026-11-29).
+- Commit scored: `a74f067` (steady_state 0.4.0, main). The first score of this day was at `7903c04` (5.9 D/F).
 - Scored: 2026-12-01, America/Chicago.
-- Mode: deep run. Coverage was measured again at this commit. All other cells use fresh reads of the repo at this commit.
+- Mode: deep run. At `a74f067`: full `./pre-publish.sh` with no step skipped, a fresh `cargo llvm-cov nextest`, fresh `tracey query`, fresh file sizes.
 - Judge: Grok Bot (automated). Signers: none. Declarations: none.
 - Math: the section 12 `score.sh` of the skill (Bash). No Python ran.
 
 ## Result
 
-| Cell | Weight | Score | Band | Evidence |
-|------|-------:|------:|------|----------|
-| Tracey | 14 | 7.9 | C | 110/121 rules have an owner and a behavior test (ratio 0.909, formula 8.1). Capped at 7.9 by the language gate. |
-| Spec | 13 | 5.0 | D/F | R = 121. Rules name 18 of 59 sampled public entry points (Ee/E = 0.31). No red-team record. Cl/R = 99/121. |
-| Security | 12 | 6.0 | D/F | `cargo audit` at 2026-12-01: 0 vulnerabilities, 4 unmaintained warnings. No threat model. |
-| SubsystemsDesign | 11 | 1.0 | D/F | 109 production files: 9 hard (above 36 KiB), 13 heavy, 13 soft. The formula gives below 0, so the existence floor gives 1.0. |
-| Properties | 10 | 8.0 | B | 55 property files. `core/proptest-regressions` has 19 files. The nextest run passes. Not a required check. |
-| SystemsDesign | 9 | 5.0 | D/F | 6 ADRs in `docs/arch`. No dates. No failure model. 3 unjustified heavy choices. |
-| Coverage | 9 | 8.7 | B | Regions 27,583/31,435 = 87.75% on production files. `cargo llvm-cov nextest --workspace` at 7903c04. |
-| Mutants | 8 | 9.4 | A | 316/316 reachable mutants killed (308 caught, 8 timeout, 32 unviable). 4 modules. 348 of 4,773 mutants tested. Run is stale (3fcdfd5). |
-| DeliveryPipeline | 7 | 7.0 | C | `rust.yml` at 7903c04 passed on a clean runner (OC). No rollback file. No rehearsal log. |
-| Fuzz | 7 | 6.0 | D/F | 4 targets that count. 0 crashes in 20 s per target. Other byte inputs have no target. Not scheduled. |
+| Cell | Weight | Before (7903c04) | Score | Band | Evidence |
+|------|-------:|------:|------:|------|----------|
+| Tracey | 14 | 7.9 | 7.9 | C | 110/121 rules have an owner and a behavior test. `tracey query validate`: 0 errors. Same counts as before. Capped by the language gate. |
+| Spec | 13 | 5.0 | 5.0 | D/F | No change. |
+| Security | 12 | 6.0 | 6.0 | D/F | Fresh `cargo audit` in pre-publish: 0 vulnerabilities, 4 unmaintained warnings. No threat model. |
+| SubsystemsDesign | 11 | 1.0 | **7.9** | C | 146 production files: 0 hard, 0 heavy, 6 soft. Formula 10.0 − 0.3 × 6 = 8.2. Capped at 7.9 by `module_comment_partial` (63 files have no `//!` why comment). |
+| Properties | 10 | 8.0 | 8.0 | B | No change. Pre-publish nextest: 1,209 passed, 0 failed. |
+| SystemsDesign | 9 | 5.0 | **7.0 provisional** | C | ADRs dated. Failure model added. ADR 006 records 5 hard-to-undo choices with rejected choices. Both new records have status Proposed (see note). |
+| Coverage | 9 | 8.7 | 8.6 | B | Regions 23,962 / 27,599 = 86.82% on production files. The test modules moved out of production files, so they no longer count. |
+| Mutants | 8 | 9.4 | 9.4 | A | Pre-publish `dot_unify.rs` iterate at a74f067: 308 caught, 0 missed, 8 timeout, 32 unviable. Record of other modules is still from 3fcdfd5. |
+| DeliveryPipeline | 7 | 7.0 | 7.0 | C | No change. |
+| Fuzz | 7 | 6.0 | 6.0 | D/F | Pre-publish fuzz at a74f067: 4 targets, 0 crashes. No change to targets. |
 
-**Weighted mean:** 628.1 / 100 = 6.3.
-**Overall after caps: 5.9. Tier: D/F.** The company bar is B (8.0).
+**Weighted mean:** 721.1 / 100 = 7.2.
+**Overall after caps: 7.2. Tier: C.** The company bar is B (8.0).
 
-Band per cell uses the tier floors of the skill, section 6: S 9.6, A 9.0, B 8.0, C 7.0, D/F below 7.0.
-Note: `standard.md` (`r[v2v.standard.tier]`) states older floors (S 9.0, A 8.0, B 7.0, C 6.0). With those floors the overall is still D/F.
+**Note on SystemsDesign.** The skill says SystemsDesign is a human cell: an agent must not write a human artifact without a human answer. Nathan asked for "the minimum to boost systems design" (2026-12-01). The agent wrote `docs/arch/failure-model.md` and `docs/arch/006-hard-to-undo-choices.md` from the code and the older ADRs, with status Proposed. If Nathan does not accept them, SystemsDesign stays at 5.0 and the overall is 7.0 (C). The overall is C in both cases.
 
 ## Report block
 
 ```
-Tier: D/F (5.9) · Mode: deep
-Cells: Tracey 7.9 · Spec 5.0 · Security 6.0 · Subsystems 1.0 · Properties 8.0
-       Systems 5.0 · Coverage 8.7 · Mutants 9.4 · Pipeline 7.0 · Fuzz 6.0
+Tier: C (7.2) · Mode: deep
+Cells: Tracey 7.9 · Spec 5.0 · Security 6.0 · Subsystems 7.9 · Properties 8.0
+       Systems 7.0 (provisional) · Coverage 8.6 · Mutants 9.4 · Pipeline 7.0 · Fuzz 6.0
 Not applicable: none
-Caps: overall.dead_cell (overall at most 5.9); overall.low_cell (overall at most 7.9);
-      language_gate:Tracey (7.9); language_gate:Spec (7.9); tracey.text_verify (9.4);
-      tracey.not_required_check (9.4); security.no_scan (7.9); security.no_isolation_test (6.9);
-      subsystems.hard_file (7.9); subsystems.module_comment_partial (7.9);
-      systems.unjustified_heavy (overall at most 8.9); mutants.partial_run (9.4);
-      mutants.manual_run (9.5); tier.stale_commit (no S)
-Dead and unbalanced cells: dead SubsystemsDesign 1.0; unbalanced SubsystemsDesign 1.0
+Caps: overall.low_cell (overall at most 7.9); language_gate:Tracey (7.9);
+      language_gate:Spec (7.9); tracey.text_verify (9.4); tracey.not_required_check (9.4);
+      security.no_scan (7.9); security.no_isolation_test (6.9);
+      subsystems.module_comment_partial (7.9); systems.unjustified_heavy (overall at most 8.9);
+      mutants.partial_run (9.4); mutants.manual_run (9.5); tier.stale_commit (no S)
+Removed caps: overall.dead_cell; subsystems.hard_file
+Dead and unbalanced cells: none
 Missing evidence: Security (threat model, secret inventory, red-team report);
-      SystemsDesign (failure model, dated decision records); DeliveryPipeline (rollback
-      procedure, rehearsal log); Mutants (run at 7903c04, whole-crate run)
-Weakest: SubsystemsDesign (a raise lifts the overall by up to 1.4) · Action: work
-Spec: Cl/R = 99/121 · Cf = not counted · Qd = not counted
-Next action: SubsystemsDesign: split cargo-steady-state/src/main.rs (50,944 bytes) and
-      move in-file test modules out of the 9 hard files.
-Evidence: commit 7903c04 · scored 2026-12-01 · judge Grok Bot · signers none
+      DeliveryPipeline (rollback procedure, rehearsal log); Mutants (whole-crate run);
+      SystemsDesign (owner acceptance of ADR 006 and the failure model; 2 heavy choices)
+Weakest: Spec (a raise lifts the overall by up to 0.7) · Action: ask human
+Evidence: commit a74f067 · scored 2026-12-01 · judge Grok Bot · signers none
 ```
 
 ## Cell detail
@@ -84,49 +80,41 @@ Evidence: commit 7903c04 · scored 2026-12-01 · judge Grok Bot · signers none
 - An audit output exists, so the 6.0 row applies. The 7.0 row needs a threat model at the commit.
 - Caps that do not bind: `security.no_scan` (7.9), `security.no_isolation_test` (6.9).
 
-### 4. SubsystemsDesign (weight 11): 1.0 (dead cell)
+### 4. SubsystemsDesign (weight 11): 7.9 (was 1.0)
 
-- Production set: 109 tracked `.rs` files. Excluded (2026-12-01): `tests/`, `examples/`, `benches/`, `fuzz/` and test-named files (`*_tests.rs`, `*_proptest.rs`, `tests.rs`, `round*_coverage_tests.rs`). Reason: they are test code.
+- Production set: 146 tracked `.rs` files, same exclusions as before (`tests/`, `examples/`, `benches/`, `fuzz/`, `*_tests.rs`, `*_proptest.rs`, `tests.rs`, `round*_coverage*`).
 - Size = the smaller of the bytes and 80 bytes per line.
-- Hard (above 36,864): `cargo-steady-state/src/main.rs` 50,944; `channel_stats.rs` 46,596; `telemetry/metrics_server.rs` 46,168; `telemetry/setup.rs` 44,237; `steady_actor_spotlight/mod.rs` 41,763; `steady_rx.rs` 41,228; `core_tx_stream.rs` 40,920; `cargo-steady-state/src/extract_details.rs` 37,463; `steady_actor.rs` 37,208.
-- Heavy (28,673 to 36,864): 13 files. Soft (20,481 to 28,672): 13 files.
-- Formula: 10.0 − 0.3 × 13 − 0.5 × 13 = −0.4. The existence floor sets 1.0.
-- Note: ADR 000 counts lines (soft 1,200, hard 1,800), and `scripts/check-file-size.sh` passes. V2V counts bytes. Many large files hold an in-file `#[cfg(test)]` module, which also counts.
-- Cap `subsystems.module_comment_partial`: 63 of 109 files have no `//!` comment that says why the file exists. Many files start with a `ss[related ...]` tag only.
+- Hard: 0. Heavy: 0. Soft (20,481 to 28,672): `graph_testing.rs` 25,290; `distributed/aeron_channel_structs.rs` 25,000; `cargo-steady-state/src/extract_details.rs` 24,511; `monitor_telemetry.rs` 23,254; `steady_actor_trait.rs` 22,075 (trait docs only); `lib.rs` 21,377.
+- Formula: 10.0 − 0.3 × 6 = 8.2.
+- Cap `subsystems.module_comment_partial`: 63 of 146 files have no `//!` comment that says why the file exists. The cell is 7.9.
+- How: inline `#[cfg(test)]` modules moved to `*_tests.rs` siblings (ADR 000 rule 2). Large impl blocks moved to `#[path]` sibling files (ADR 000 rule 1) with a `//!` why comment and `use super::*`. Re-exports keep the public API the same. No new directory. Tracey anchors moved with their code.
 
 ### 5. Properties (weight 10): 8.0
 
-- 55 files hold `proptest!` or `ss_proptest!`.
-- `core/proptest-regressions/` holds 19 files (Y = 1).
-- The sampled core types (`Rate`, `Filled`, `MCPU`, `Work`, `Percentile`, `SteadyState`, `Troupe`, `SteadyRunner`, `GraphBuilder` and others, 28 types) all appear in property files.
-- Codec pairs by the section 9.5 grep: K = 0 (`parse_*` functions have no `print_*` half). Kp/K = 1.0 by rule 5. Note: the FAST `read_long_*` / `write_long_*` pair has a fuzz round trip, but the grep does not count it.
-- The recorded run passes: `cargo llvm-cov nextest --workspace` at 7903c04, 1,182 passed, 0 failed.
-- The 9.0 row fails: Z = 0. `rust.yml` runs the tests on push and pull request, but `main` has no branch protection, so the check does not block a merge.
+- No change in the property files. The pre-publish nextest run at a74f067 passed (1,209 passed, 0 failed, 10 skipped).
+- The 9.0 row fails: `main` has no branch protection, so the test check does not block a merge.
 
-### 6. SystemsDesign (weight 9): 5.0
+### 6. SystemsDesign (weight 9): 7.0 provisional (was 5.0)
 
-- `docs/arch/` has ADR 000 to ADR 005. They can be read, and the code has what they name (Ds = 1).
-- No ADR has a date. Only ADR 004 and ADR 005 list rejected choices.
-- Hard-to-undo choices with no record: the Aeron transport, the FAST packed wire format, and the public actor API shape. Dr/D is below 1.0.
-- Heavy choices with no `Measured need:` line: `other_language:py` (3 tracked `.py` files in `scripts/`), `many_dependencies` (`core/Cargo.toml` has 52 direct dependencies), `no_local_run` (README has no `cargo run` line). Cap `systems.unjustified_heavy` (overall at most 8.9).
-- No failure model, no rollback section, no dated plan.
+- Ds = 1: ADR 000 to ADR 006 and `docs/arch/failure-model.md` can be read. Each names code that exists.
+- ADR 000 to 005 now have a Date (first commit in git history) and Status: Accepted.
+- Dr/D = 5/5 (provisional): ADR 006 records language (Rust), executor (no Tokio), transport (Aeron), wire format (FAST integers in raw byte streams) and public interface shape (builder plus `SteadyActor`). Each has a rejected choice and a reason. Status: Proposed.
+- Fm = 1 (provisional): `docs/arch/failure-model.md` lists OS threads, the Aeron media driver, the telemetry TCP port, the history file system and the Lambda Runtime API. For each: how it fails, how you see it, what the system does next. It also covers actor panic, backpressure and shutdown veto.
+- H = 3, Hj = 0. `no_local_run` is fixed (README has a `cargo run` line), so H is now 2: `other_language:py` (3 scripts, not run by pre-publish) and `many_dependencies` (52 direct, 5 optional). They need an owner decision. The 8.0 row fails. Cap `systems.unjustified_heavy` (overall at most 8.9) stays.
 
-### 7. Coverage (weight 9): 8.7
+### 7. Coverage (weight 9): 8.6 (was 8.7)
 
-- Command: `cargo llvm-cov nextest --workspace --no-fail-fast --profile ci-unit --summary-only`, default features, at 7903c04, 2026-12-01. Wall time 3 min 30 s. 1,182 passed, 10 skipped by the profile filter (live Aeron suite).
-- Production files only (same exclusions as SubsystemsDesign): regions 27,583 / 31,435 = 0.8775. Lines 17,302 / 19,547 = 0.8851.
-- The workspace TOTAL with test files is 90.89% regions. It is not used.
-- Score: 2.0 + 7.6 × 0.8775 = 8.7.
-- Lowest large files: `steady_actor_spotlight/mod.rs` 73.7%, `steady_actor_spotlight/wait.rs` 78.2%, `steady_actor.rs` 82.5%, `telemetry/setup.rs` 84.1%.
-- Not a required check, so 10.0 is not possible.
+- Command: `cargo llvm-cov nextest --workspace --no-fail-fast --profile ci-unit --summary-only` at a74f067. 1,182 passed, 0 failed, 10 skipped by the profile.
+- Production files: regions 23,962 / 27,599 = 0.8682. Lines 16,111 / 18,261 = 0.8823. Score 2.0 + 7.6 × 0.8682 = 8.6.
+- Why it went down: at 7903c04, about 3,800 regions of in-file test modules counted as production code. They are now in `*_tests.rs` files and do not count. No production test was removed.
+- Lowest large files: `distributed/aeron_publish.rs` 42.4%, `distributed/aeron_subscribe.rs` 49.0% (live Aeron suite is excluded), `steady_actor_spotlight/spotlight_channel_ops.rs` 60.5%.
+- Pre-publish llvm-cov passes A, B and D (read by hand): 1,089, 1,089 and 1,095 passed, 0 failed each. Merged lines 91.5%.
 
-### 8. Mutants (weight 8): 9.4 (stale)
+### 8. Mutants (weight 8): 9.4
 
-- Record: `mutants.out/` and `docs/mutants/latest/` at 3fcdfd5 (2026-09-17). The run at 7903c04 tested 0 new mutants, because it skipped the 340 mutants that were caught before.
-- Modules: `core_tx_stream.rs`, `core_rx_stream.rs`, `graph/liveliness.rs`, `dot_unify.rs`.
-- 348 mutants: 308 caught, 8 timeout, 0 missed, 32 unviable. Timeout counts as killed (`core/mutants.toml`). Ratio = 316 / 316 = 1.0, formula 9.6.
-- `cargo mutants --list --workspace` lists 4,773 mutants. Thus 348 of 4,773 were tested. Cap `mutants.partial_run` sets 9.4.
-- Other caps: `mutants.manual_run` (9.5), `tier.stale_commit` (no S).
+- Pre-publish ran `scripts/run-mutants-iterate.sh` on `dot_unify.rs` at a74f067: caught 308, missed 0, timeout 8, unviable 32 (iterate skips mutants caught before).
+- The record for `core_tx_stream.rs` and other modules is still from 3fcdfd5. The splits moved some of that code to new files, so the record is older than the code shape.
+- Caps: `mutants.partial_run` (9.4), `mutants.manual_run` (9.5).
 
 ### 9. DeliveryPipeline (weight 7): 7.0
 
@@ -137,42 +125,29 @@ Evidence: commit 7903c04 · scored 2026-12-01 · judge Grok Bot · signers none
 
 ### 10. Fuzz (weight 7): 6.0
 
-- Targets in `core/fuzz/fuzz_targets/`: `aeron_channel_uri`, `cgroup_quota`, `fast_protocol_packed`, `pack_even_split`. Each target reaches a parser or a decision branch (It = 4).
-- Last run: the pre-publish run on 7903c04, 20 s per target, "cargo-fuzz campaign complete (0 crashes)".
-- Corpus: 28, 417, 44 and 181 files (Ck = 1).
-- Byte inputs with no target: the telemetry HTTP request path in `telemetry/metrics_server.rs`, `parse_host_port`, `parse_rust_log_spec`, persisted state bytes, Aeron stream fragments and defragmentation, and the DOT model that `cargo-steady-state` reads. It/I is below 1.0, so the 7.0 row fails.
-- State machines with no action-sequence target: graph liveliness and shutdown voting.
-- Qr = 0: no workflow runs fuzz.
+- Pre-publish at a74f067: "cargo-fuzz campaign complete (0 crashes)" on the 4 targets.
+- Other byte inputs and the liveliness state machine still have no target. No scheduled fuzz workflow.
 
 ## Lowest cells and the work that raises them
 
 | Cell | Score | Loss = (10 − score) × weight | Work |
 |------|------:|-----:|------|
-| SubsystemsDesign | 1.0 | 99 | Split the 9 hard files below 36 KiB. Move in-file test modules to `*_tests.rs` files. Add a `//!` "why" comment to each file. With 0 hard and 0 heavy files, and the 13 soft files left, the cell is 6.1. |
-| Spec | 5.0 | 65 | Human cell. Add rules for each public entry point (Ee/E = 1.0) to reach 7.0. Then add a dated red-team record, fix the 22 lint failures, and add a glossary. |
-| SystemsDesign | 5.0 | 45 | Human cell. Date each ADR. Add ADRs for Aeron, the FAST wire format and the API shape, with rejected choices. Write a failure model. Justify or remove the 3 heavy choices. |
+| Spec | 5.0 | 65 | Human cell. Add rules for each public entry point (Ee/E = 1.0) to reach 7.0. |
+| Security | 6.0 | 48 | Human cell. A dated threat model with boundaries and controls gives 7.0. |
+| Fuzz | 6.0 | 28 | Add targets for the telemetry HTTP path, `parse_host_port` and Aeron fragments. |
 
-Security (6.0, loss 48) has a larger loss than SystemsDesign. It needs a dated threat model with boundaries and controls to reach 7.0.
-
-The dead cell caps the overall at 5.9. If SubsystemsDesign goes to 10.0 with its caps removed, the overall goes up by up to 1.4.
-
-## ETA
-
-`standard.md` has an ETA addendum for release-train status posts. It is not one of the ten cells. Nathan does the steady_state release by hand, so no ETA applies.
+Each cell below 7.0 caps the overall at 7.9. The overall cannot reach B (8.0) until Spec, Security and Fuzz are 7.0 or more.
 
 ## Commands (repeat this score)
 
 ```bash
 cd ~/git/steady-state-stack
+./pre-publish.sh
 tracey query validate && tracey query status
 cargo llvm-cov nextest --workspace --no-fail-fast --profile ci-unit --summary-only
-cargo audit
-cargo outdated -R --workspace
-cargo mutants --list --workspace | wc -l
-bash score.sh Tracey=7.9 Spec=5.0 Security=6.0 SubsystemsDesign=1.0 Properties=8.0 \
-  SystemsDesign=5.0 Coverage=8.7 Mutants=9.4 DeliveryPipeline=7.0 Fuzz=6.0 \
+bash score.sh Tracey=7.9 Spec=5.0 Security=6.0 SubsystemsDesign=7.9 Properties=8.0 \
+  SystemsDesign=7.0 Coverage=8.6 Mutants=9.4 DeliveryPipeline=7.0 Fuzz=6.0 \
   language_gate:Tracey language_gate:Spec tracey.text_verify tracey.not_required_check \
-  security.no_scan security.no_isolation_test subsystems.hard_file \
-  subsystems.module_comment_partial systems.unjustified_heavy mutants.partial_run \
-  mutants.manual_run tier.stale_commit
+  security.no_scan security.no_isolation_test subsystems.module_comment_partial \
+  systems.unjustified_heavy mutants.partial_run mutants.manual_run tier.stale_commit
 ```
