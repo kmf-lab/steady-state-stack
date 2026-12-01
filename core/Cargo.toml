@@ -54,7 +54,7 @@ core_display = ["libc", "winapi"]
 disable_actor_restart_on_failure = []
 
 # Blocking AWS Lambda Runtime API client (ureq only — does NOT enable Steady `tokio`).
-lambda = ["dep:ureq", "dep:rustls", "dep:rustls-webpki", "dep:webpki-roots"]
+lambda = ["dep:ureq", "dep:rustls", "dep:rustls-webpki", "dep:webpki-roots", "libc"]
 
 # Re-export parse/protocol internals for `core/fuzz` cargo-fuzz targets only.
 # Not a default feature; do not enable in production graphs.

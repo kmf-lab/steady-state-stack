@@ -107,6 +107,14 @@ ss[graph.lambda.shutdown-hook]
 
 ---
 
+ss[graph.lambda.sigterm-shutdown]
+
+When the `lambda` feature is enabled, `GraphBuilder::for_lambda` MUST install a Unix SIGTERM handler. On SIGTERM the graph MUST call `request_shutdown`. The drain bound MUST be `LAMBDA_SIGTERM_DRAIN` (500 milliseconds). That bound matches the AWS Lambda function window before SIGKILL. If the graph already has a shorter shutdown timeout, that shorter bound MUST apply.
+
+**Tier:** 0
+
+---
+
 ## Requirement index
 
 | ID | Summary | Tier |
@@ -121,4 +129,5 @@ ss[graph.lambda.shutdown-hook]
 | `state.persist-before-park` | Persist before await | 0 |
 | `state.dirty-at-park` | Dirty bit + strict check | 0 |
 | `state.persist-hooks` | User persist callbacks | 0 |
-| `graph.lambda.shutdown-hook` | Short SIGTERM drain | 1 |
+| `graph.lambda.shutdown-hook` | Ctrl-C 1s drain | 1 |
+| `graph.lambda.sigterm-shutdown` | SIGTERM 500ms drain | 0 |

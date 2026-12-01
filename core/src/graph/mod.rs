@@ -20,6 +20,8 @@ mod shutdown;
 mod testing_guard;
 // ss[impl graph.lambda.host-bridge]
 mod lambda_bridge;
+// ss[impl graph.lambda.sigterm-shutdown]
+mod lambda_sigterm;
 
 // ss[related graph.for-testing]
 pub use identity::*;
@@ -43,3 +45,5 @@ pub(crate) use shutdown::{effective_block_until_stopped_timeout, watch_shutdown}
 pub use testing_guard::*;
 // ss[impl graph.lambda.host-bridge]
 pub use lambda_bridge::{LambdaEgress, LambdaHost, LambdaIngress, IngressWait, lambda_bridge};
+// ss[impl graph.lambda.sigterm-shutdown]
+pub use lambda_sigterm::LAMBDA_SIGTERM_DRAIN;

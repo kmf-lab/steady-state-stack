@@ -69,6 +69,8 @@ fi
 # Gate A: unit + examples; live Aeron binaries excluded (see .config/nextest.toml + SS_AERON_GATE_C guard).
 # Do NOT add SS_AERON_GATE_C=1 here — that runs the 15+ minute driver suite.
 RUST_BACKTRACE=1 RUST_LOG=warn cargo nextest run --workspace --profile ci-unit --examples --tests | tee cargo_test.txt
+# Lambda SIGTERM handler (Unix). Default nextest does not enable the lambda feature.
+RUST_BACKTRACE=1 cargo nextest run -p steady_state --lib --features lambda --profile ci-unit lambda_sigterm | tee cargo_test_lambda_sigterm.txt
 exit_code=$?
 
 if [ $exit_code -ne 0 ]; then

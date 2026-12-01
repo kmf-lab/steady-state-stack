@@ -49,6 +49,9 @@ pub struct GraphBuilder {
     // ss[impl graph.for-lambda]
     // ss[impl state.dirty-at-park]
     pub(crate) strict_persist: bool,
+    /// When true, `build` installs the Lambda SIGTERM handler (`lambda` feature, Unix).
+    // ss[impl graph.lambda.sigterm-shutdown]
+    pub(crate) lambda_sigterm: bool,
     /// Actor base names that use real `internal_behavior` in test graphs (StageManager on edges).
     // ss[related philosophy.structural-hierarchy]
     pub(crate) test_pipeline_internal_names: HashSet<&'static str>,
@@ -99,6 +102,7 @@ impl GraphBuilder {
             test_pipeline_internal_names: HashSet::new(),
             pack_slots: None,
             strict_persist: false,
+            lambda_sigterm: false,
         }
     }
 
@@ -132,6 +136,7 @@ impl GraphBuilder {
             test_pipeline_internal_names: HashSet::new(),
             pack_slots: None,
             strict_persist: true,
+            lambda_sigterm: true,
         }
     }
 
@@ -161,6 +166,7 @@ impl GraphBuilder {
             // Tests must not inherit host core count (`troupe.dynamic-for-testing`).
             pack_slots: Some(1),
             strict_persist: false,
+            lambda_sigterm: false,
         }
     }
 
@@ -172,6 +178,16 @@ impl GraphBuilder {
     pub fn with_strict_persist(&self) -> Self {
         let mut result = self.clone();
         result.strict_persist = true;
+        result
+    }
+
+    /// Opt in to the Lambda SIGTERM handler (Unix, `lambda` feature) on `build`.
+    ///
+    /// Use this on `for_testing()` graphs. `for_lambda()` already sets the flag.
+    // ss[impl graph.lambda.sigterm-shutdown]
+    pub fn with_lambda_sigterm_hook(&self) -> Self {
+        let mut result = self.clone();
+        result.lambda_sigterm = true;
         result
     }
 
@@ -367,6 +383,14 @@ impl GraphBuilder {
         });
         if let Err(e) = result {
             trace!("Error setting up CTRL-C hook: {}", e);
+        }
+        #[cfg(all(unix, feature = "lambda"))]
+        if self.lambda_sigterm {
+            // ss[impl graph.lambda.sigterm-shutdown]
+            super::lambda_sigterm::install_lambda_sigterm_handler(
+                g.runtime_state.clone(),
+                tel_prod_rate,
+            );
         }
         g
     }
