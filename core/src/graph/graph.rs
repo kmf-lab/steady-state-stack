@@ -332,7 +332,7 @@ impl Graph {
     /// This method is active only in debug builds and can be disabled via configuration.
     #[cfg(feature = "disable_actor_restart_on_failure")]
     // ss[related graph.for-testing]
-    fn apply_fail_fast(&self) {
+    pub(crate) fn apply_fail_fast(&self) {
             let default_hook = std::panic::take_hook();
             std::panic::set_hook(Box::new(move |panic_info| {
                 default_hook(panic_info);

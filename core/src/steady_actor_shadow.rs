@@ -1,4 +1,5 @@
 // ss[related actor.shadow-spotlight]
+use ringbuf::traits::Raw as _; // ringbuf 0.6: advance_read_index/advance_write_index live on Raw
 use std::time::{Duration, Instant};
 // ss[related philosophy.structural-hierarchy]
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};

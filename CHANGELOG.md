@@ -2,7 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 0.4.0
+
+### Dependencies (security release)
+
+- All direct dependencies are at the latest released versions. `cargo audit` shows 0 vulnerabilities.
+- Fixed advisories (transitive, by upgrade): libz-sys RUSTSEC-2026-0544 and -0418; rustls RUSTSEC-2026-0346, -0347, -0348, -0349; rustls-webpki RUSTSEC-2026-0382; url RUSTSEC-2026-0592; webpki-roots RUSTSEC-2026-0381. Also fixed: rustix unsound RUSTSEC-2026-0486, tokio unsound RUSTSEC-2026-0386, yanked yoke-derive.
+- Major bumps: ringbuf 0.6 + async-ringbuf 0.4, ureq 3 (feature `lambda`), flexi_logger 0.32, parking_lot 0.13, dirs 7, askama 0.16 (build), isahc 2 (build/dev), rand 0.10 (dev), dot-parser 0.6 (cargo-steady-state).
+- Removed unused dependencies: `bincode` (unmaintained, RUSTSEC-2025-0141) and `rand_distr` (dev).
+- flexi_logger 0.32 no longer pulls `chrono`.
+- Known unmaintained crates that stay (no vulnerability): `chrono`, `memmap`, `humantime` come from `aeron` 0.2.0 (latest release); `basic-toml` comes from `askama_derive` 0.16.1 (build time only).
+- Minimum Rust: parking_lot 0.13 needs Rust 1.95; flexi_logger 0.32 needs Rust 1.91. This is the reason for 0.4.0.
+- Code: `lambda_runtime_api.rs` uses the ureq 3 API. Ring buffer index advance uses `ringbuf::traits::Raw`. `apply_fail_fast` is `pub(crate)` so `--all-features` builds.
+- cargo-steady-state template: generated projects use steady_state 0.4.0 and flexi_logger 0.32.
 
 ### Telemetry: open-wait mCPU
 

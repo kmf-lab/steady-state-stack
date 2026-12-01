@@ -3,6 +3,7 @@
 //! execution monitoring for actors and channels within the Steady framework.
 
 // ss[related actor.shadow-spotlight]
+use ringbuf::traits::Raw as _; // ringbuf 0.6: advance_read_index/advance_write_index live on Raw
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 // ss[related philosophy.structural-hierarchy]
 use log::*;

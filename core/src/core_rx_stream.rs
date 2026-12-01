@@ -1,4 +1,5 @@
 // ss[related channel.stream-dual-buffer]
+use ringbuf::traits::Raw as _; // ringbuf 0.6: advance_read_index/advance_write_index live on Raw
 use std::time::Duration;
 // ss[related philosophy.structural-hierarchy]
 use futures_timer::Delay;

@@ -1,7 +1,7 @@
 [package]
 name = "steady_state"   # rename from sss
-version = "0.3.1"
-documentation = "https://docs.rs/steady_state/0.3.1/steady_state/"
+version = "0.4.0"
+documentation = "https://docs.rs/steady_state/0.4.0/steady_state/"
 authors = ["Nathan Tippy <nathan@tippy.name>"]
 edition = "2024"
 description = "Framework for building long running low latency actor based services on Linux. Provides visual telemetry to watch data flows between actors. Uses Erlang style supervisors to defend against panics and uses non blocking async ringbuffers for inter actor communication."
@@ -74,29 +74,29 @@ no-default-features = true
 cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
 
 [dependencies]
-ringbuf          = "0.5.2"  # keep aligned with async-ringbuf (RUSTSEC-2026-0293 fixed in >=0.5.2)
-async-ringbuf    = "0.3.9"  # pulls ringbuf 0.5.x; upgrade both together (platform.ringbuf-pin)
-log              = "0.4"  # common logging traits
-flexi_logger     = { version="0.31", features=["colors", "async"] }  # default flexable logging implementation
+ringbuf          = "0.6"    # keep aligned with async-ringbuf (RUSTSEC-2026-0293 fixed in >=0.5.2)
+async-ringbuf    = "0.4"    # pulls ringbuf 0.6.x; upgrade both together (platform.ringbuf-pin)
+log              = "0.4.35" # common logging traits
+flexi_logger     = { version="0.32", features=["colors", "async"] }  # default flexable logging implementation
 futures-timer    = "3.0"   # for async Delay::new(check_rate).await used places where we poll
 hdrhistogram     = "7.5"  # for latency histograms
-bytes            = { version = "1.11", features = [] }
-lazy_static      = "1.5"
-uuid             = { version = "1.23", features = ["v4"] }
+bytes            = { version = "1.12", features = [] }
+lazy_static      = "1.5.1"
+uuid             = { version = "1.29", features = ["v4"] }
 num-traits       = "0.2" # for num::Zero and other generic math traits
-itoa             = "1.0"
-ctrlc            = "3.5"
+itoa             = "1.0.19"
+ctrlc            = "3.5.3"
 time             = { version = "0.3", features = ["macros", "formatting", "parsing"] } # used in dot regardles of what IDE reports
-dirs             = "6.0.0"
-clap             = { version = "4.6", features = ["derive"] }  # Use clap with derive feature
+dirs             = "7.0"
+clap             = { version = "4.6.10", features = ["derive"] }  # Use clap with derive feature
 futures          = "0.3"  # for Select! Barrier etc and lock::Mutex
 futures-util     = "0.3"
-parking_lot      = "0.12"
+parking_lot      = "0.13"
 tempfile         = "3.27"
 
-ahash            = "0.8" # fastest hash map so far
+ahash            = "0.8.15" # fastest hash map so far
 async-io         = "2.6"
-async-lock       = "3.4"  # Use the latest version
+async-lock       = "3.5"  # Use the latest version
 #socket2 = { version = "0.6", default-features = false }
 
 # HTTP Web solution is built on this stack of crates
@@ -125,19 +125,18 @@ async-lock       = "3.4"  # Use the latest version
 aeron = "0.2"
 winapi = "0.3"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-bincode = "2.0"
+serde_json = "1.0.154"
 futures-lite = "2.6"
-tokio            = { version = "1", optional = true, default-features = false, features = ["rt", "time", "net"] }
+tokio            = { version = "1.54.1", optional = true, default-features = false, features = ["rt", "time", "net"] }
 # Blocking HTTP for optional `lambda` Runtime API (no Tokio).
-ureq             = { version = "2.12", optional = true, default-features = false, features = ["tls"] }
+ureq             = { version = "3.5", optional = true, default-features = false, features = ["rustls"] }
 #futures-lite = "2.6.0"
 #backtrace = "0.3.74"
 #async-trait = "0.1.88"
 # steady_state_aeron    = { path = "../../aeron-rs", version="0.1.6-kmf1" }
 # Dependencies for Unix-like systems (Linux, macOS, etc.)
 [target.'cfg(unix)'.dependencies]
-libc = { version = "0.2", optional = true }
+libc = { version = "0.2.191", optional = true }
 
 # Dependencies for Windows
 [target.'cfg(windows)'.dependencies]
@@ -182,10 +181,10 @@ optional = true
 # disruptor        = "0.2.0"
 
 [build-dependencies]
-isahc            = "1.7"
-askama           = "0.14"
-tempfile         = "3.24"  # for testing
-flate2           = "1.1"
+isahc            = "2.0"
+askama           = "0.16"
+tempfile         = "3.27"  # for testing
+flate2           = "1.1.11"
 #regex            = "1.11.1" # future testing
 #daachorse        = "1.0.0" # future testing
 #xz2              = "0.1.7" # future testing
@@ -225,9 +224,8 @@ path = "examples/simple_aeron_subscriber/main.rs"
 
 
 [dev-dependencies]
-proptest         = "1.10"
-rand_distr       = "0.5" # for random number generation
-rand             = "0.9" # for random number generation
-isahc            = "1.7"
-flate2           = "1.1" # gzip-decode telemetry fixture bytes in tests
+proptest         = "1.12"
+rand             = "0.10" # for random number generation
+isahc            = "2.0"
+flate2           = "1.1.11" # gzip-decode telemetry fixture bytes in tests
 #testcontainers   = "0.15.0" # for integration testing, DO NOT upgrade to 0.16.0 since Tokio is not supported here

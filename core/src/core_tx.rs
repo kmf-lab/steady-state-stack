@@ -1,4 +1,5 @@
 // ss[related channel.backpressure-never-drop]
+use ringbuf::traits::Raw as _; // ringbuf 0.6: advance_read_index/advance_write_index live on Raw
 use std::fmt::Debug;
 // ss[related philosophy.structural-hierarchy]
 use log::{error, trace, warn};

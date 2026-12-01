@@ -1,19 +1,19 @@
 [package]
 name = "cargo-steady-state" # This name is crucial for Cargo to recognize the subcommand.
-version = "0.3.1"
-documentation = "https://docs.rs/cargo-steady-state/0.3.1/cargo-steady-state/"
+version = "0.4.0"
+documentation = "https://docs.rs/cargo-steady-state/0.4.0/cargo-steady-state/"
 edition = "2024"
 description = "Code generator for steady_state projects based on a structured dot file."
 license = "MIT"
 repository = "https://github.com/kmf-lab/steady-state-stack"
 
 [dependencies]
-flexi_logger = "0.31"
-log = "0.4"
-dot-parser = "0.5"
+flexi_logger = "0.32"
+log = "0.4.35"
+dot-parser = "0.6"
 askama = "0.16"
 num-traits = "0.2"
-clap = { version = "4.6", features = ["derive"] }
+clap = { version = "4.6.10", features = ["derive"] }
 
 [dev-dependencies]
 colored = "3.1"

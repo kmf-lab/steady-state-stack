@@ -4,6 +4,13 @@
 
 ---
 
+## 0.4.0
+
+- Security release. All dependencies are upgraded. Use Rust 1.95 or later.
+- If you use ringbuf or async-ringbuf types directly with steady_state, move to ringbuf 0.6 and async-ringbuf 0.4.
+- If you use flexi_logger in your app, move to flexi_logger 0.32.
+- Feature `lambda` now uses ureq 3. The `LambdaRuntimeApi` API does not change.
+
 ## 0.3.1
 
 ### Lambda warm graph
@@ -26,7 +33,7 @@
 
 - Remove Cargo features `exec_async_std`, `proactor_nuclei`, and `proactor_tokio`. The default crate uses OS-thread `block_on`.
 - Remove public `ProactorConfig` and `GraphBuilder::with_iouring_queue_length`.
-- To use Tokio I/O in an actor: `steady_state = { version = "0.3.1", features = ["tokio"] }`. That is a current-thread reactor on the actor's OS thread, not a Tokio pool.
+- To use Tokio I/O in an actor: `steady_state = { version = "0.4.0", features = ["tokio"] }`. That is a current-thread reactor on the actor's OS thread, not a Tokio pool.
 
 ### Dependencies
 

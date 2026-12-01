@@ -41,10 +41,14 @@ impl LambdaRuntimeApi {
     // ss[impl graph.lambda.runtime-api]
     pub fn with_base(base: impl Into<String>) -> Result<Self, String> {
         let base = base.into().trim_end_matches('/').to_string();
-        let agent = ureq::AgentBuilder::new()
-            .timeout_connect(Duration::from_secs(2))
-            .timeout_read(Duration::from_secs(900))
-            .build();
+        // ureq 3: the long-poll `next` call may block up to the Lambda timeout (900 s max).
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .timeout_connect(Some(Duration::from_secs(2)))
+            .timeout_recv_response(Some(Duration::from_secs(900)))
+            .timeout_recv_body(Some(Duration::from_secs(900)))
+            .http_status_as_error(true)
+            .build()
+            .into();
         Ok(Self { base, agent })
     }
 
@@ -61,11 +65,14 @@ impl LambdaRuntimeApi {
             .call()
             .map_err(|e| format!("GET next: {e}"))?;
         let request_id = resp
-            .header("Lambda-Runtime-Aws-Request-Id")
+            .headers()
+            .get("Lambda-Runtime-Aws-Request-Id")
+            .and_then(|v| v.to_str().ok())
             .ok_or_else(|| "missing Lambda-Runtime-Aws-Request-Id".to_string())?
             .to_string();
         let mut body = Vec::new();
-        resp.into_reader()
+        resp.into_body()
+            .into_reader()
             .read_to_end(&mut body)
             .map_err(|e| format!("read body: {e}"))?;
         Ok(LambdaInvocation { request_id, body })
@@ -77,8 +84,8 @@ impl LambdaRuntimeApi {
         let path = format!("/invocation/{request_id}/response");
         self.agent
             .post(&self.url(&path))
-            .set("Content-Type", "application/json")
-            .send_bytes(body)
+            .header("Content-Type", "application/json")
+            .send(body)
             .map_err(|e| format!("POST response: {e}"))?;
         Ok(())
     }
@@ -89,8 +96,8 @@ impl LambdaRuntimeApi {
         let path = format!("/invocation/{request_id}/error");
         self.agent
             .post(&self.url(&path))
-            .set("Content-Type", "application/json")
-            .send_bytes(error_json)
+            .header("Content-Type", "application/json")
+            .send(error_json)
             .map_err(|e| format!("POST error: {e}"))?;
         Ok(())
     }
