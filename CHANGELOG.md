@@ -15,6 +15,9 @@ All notable changes to this project are documented in this file.
 - Minimum Rust: parking_lot 0.13 needs Rust 1.95; flexi_logger 0.32 needs Rust 1.91. This is the reason for 0.4.0.
 - Code: `lambda_runtime_api.rs` uses the ureq 3 API. Ring buffer index advance uses `ringbuf::traits::Raw`. `apply_fail_fast` is `pub(crate)` so `--all-features` builds.
 - cargo-steady-state template: generated projects use steady_state 0.4.0 and flexi_logger 0.32.
+- Security floors: the manifests cannot resolve the vulnerable versions. Feature `lambda` sets rustls >= 0.23.46, rustls-webpki >= 0.103.17, webpki-roots >= 1.0.12. Unix sets rustix >= 1.1.6. Build and dev set url >= 2.5.9, libz-sys >= 1.1.33, yoke-derive >= 0.8.4. Feature `tokio` sets tokio >= 1.54.1. These add no new crates. All other direct dependencies have the current version as the minimum, and `-Z direct-minimal-versions` resolves with 0 vulnerabilities.
+- `rust-version = "1.95"` in steady_state, cargo-steady-state and the generated project template.
+- scripts/run-mutants-iterate.sh: the stale-run check uses Bash, not Python.
 
 ### Telemetry: open-wait mCPU
 

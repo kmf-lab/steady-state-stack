@@ -3,20 +3,21 @@ name = "cargo-steady-state" # This name is crucial for Cargo to recognize the su
 version = "0.4.0"
 documentation = "https://docs.rs/cargo-steady-state/0.4.0/cargo-steady-state/"
 edition = "2024"
+rust-version = "1.95"
 description = "Code generator for steady_state projects based on a structured dot file."
 license = "MIT"
 repository = "https://github.com/kmf-lab/steady-state-stack"
 
 [dependencies]
-flexi_logger = "0.32"
+flexi_logger = "0.32.0"
 log = "0.4.35"
-dot-parser = "0.6"
-askama = "0.16"
-num-traits = "0.2"
+dot-parser = "0.6.1"
+askama = "0.16.1"
+num-traits = "0.2.19"
 clap = { version = "4.6.10", features = ["derive"] }
 
 [dev-dependencies]
-colored = "3.1"
+colored = "3.1.1"
 
 
 

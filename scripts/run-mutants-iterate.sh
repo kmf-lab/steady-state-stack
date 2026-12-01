@@ -79,16 +79,10 @@ export CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT
 
 # Stale June 2026 run (0.2.13 baseline failure, 0 mutants scored) must not drive --iterate.
 if [[ -f "${OUT_DIR}/outcomes.json" ]]; then
-  if python3 - "${OUT_DIR}/outcomes.json" <<'PY'
-import json, sys
-try:
-    d = json.load(open(sys.argv[1]))
-except Exception:
-    sys.exit(1)
-text = open(sys.argv[1], errors="replace").read()
-stale = d.get("total_mutants", 0) == 0 or "steady_state@0.2.13" in text
-sys.exit(0 if stale else 1)
-PY
+  # Bash only (no Python on release hosts). Stale when total_mutants is 0/absent or 0.2.13 baseline.
+  oj="${OUT_DIR}/outcomes.json"
+  total="$(grep -oE '"total_mutants"[[:space:]]*:[[:space:]]*[0-9]+' "${oj}" | head -n 1 | grep -oE '[0-9]+$' || true)"
+  if [[ -z "${total}" || "${total}" == "0" ]] || grep -q 'steady_state@0.2.13' "${oj}"
   then
     stale_dest="${REPO_ROOT}/mutants.out.stale-$(date +%Y%m%d%H%M%S)"
     echo "Archiving stale mutants.out (baseline-failure / 0.2.13) to ${stale_dest}"
