@@ -6,7 +6,7 @@ use clap::*;
 pub struct Args {
 
     #[arg(short = 'l', long = "loglevel"
-                , default_value = "Info")]
+                , default_value = "info")]
     pub(crate) loglevel: String,
 
     #[arg(short = 'd', long = "dotfile"
@@ -49,7 +49,7 @@ mod tests {
     #[test]
     fn test_default_values() {
         let args = Args::parse_from([""]);
-        assert_eq!(args.loglevel, "Info");
+        assert_eq!(args.loglevel, "info");
         assert_eq!(args.dotfile, "graph.dot");
         assert_eq!(args.name, "unnamed");
     }

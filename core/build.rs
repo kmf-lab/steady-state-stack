@@ -122,79 +122,51 @@ fn main() {
             &cdn_source // CDN URL when using external resources
         };
 
-        let folder_base = PathBuf::from("static/telemetry/");
+        // Rendered HTML/JS is written only under OUT_DIR so `cargo publish` is clean.
+        // Optionally also refresh the committed copies when SS_WRITE_TELEMETRY_STATIC=1.
+        let write_static = env::var("SS_WRITE_TELEMETRY_STATIC")
+            .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
 
-        // Generate and write index.html from the template
         let index_content = IndexTemplate { script_source: source }
             .render()
             .expect("Failed to render index.html template");
-
-        let index_path = folder_base.join("index.html");
-
-        // Check if we need to write the file
-        let should_write = if Path::new(&index_path).exists() {
-            match fs::read_to_string(&index_path) {
-                Ok(existing_content) => existing_content != index_content,
-                Err(_) => true, // If reading fails, assume it's different
-            }
-        } else {
-            true // File doesn't exist, so need to write
-        };
-
+        let index_plain = out_dir.join("index.html");
         let index_gz_out = out_dir.join(OUT_INDEX_HTML_GZ);
-        // The rendered static/telemetry/index.html is shared across per-feature-set build
-        // instances, each with its own OUT_DIR. Another instance may have already updated the
-        // shared file (should_write == false) while THIS instance's gz is still stale, so
-        // content comparison alone is insufficient: also recompress when the template is
-        // newer than our cached gz.
-        let index_needs_gzip = should_write
-            || !index_gz_out.exists()
-            || source_newer_than_gz(Path::new("templates/index.html.txt"), &index_gz_out);
-
-        // Only write and gzip if necessary
-        if should_write {
-            fs::write(&index_path, &index_content).expect("Failed to write index.html");
+        let index_needs_gzip = !index_gz_out.exists()
+            || source_newer_than_gz(Path::new("templates/index.html.txt"), &index_gz_out)
+            || fs::read_to_string(&index_plain).ok().as_deref() != Some(index_content.as_str());
+        if index_needs_gzip {
+            fs::write(&index_plain, &index_content).expect("Failed to write index.html under OUT_DIR");
         }
-        gzip_source_to_out_dir(
-            &out_dir,
-            Path::new("static/telemetry/index.html"),
-            OUT_INDEX_HTML_GZ,
-            index_needs_gzip,
-        );
+        if write_static {
+            fs::create_dir_all("static/telemetry").expect("Failed to create static/telemetry");
+            fs::write("static/telemetry/index.html", &index_content)
+                .expect("Failed to write static/telemetry/index.html");
+        }
+        gzip_source_to_out_dir(&out_dir, &index_plain, OUT_INDEX_HTML_GZ, index_needs_gzip);
 
-        // Generate and write webworker.js from the template
         let webworker_content = WebWorkerTemplate { script_source: source }
             .render()
             .expect("Failed to render webworker.js template");
-        let webworker_path = folder_base.join("webworker.js");
-
-        // Check if we need to write the file
-        let should_write = if Path::new(&webworker_path).exists() {
-            match fs::read_to_string(&webworker_path) {
-                Ok(existing_content) => existing_content != webworker_content,
-                Err(_) => true, // If reading fails, assume it's different
-            }
-        } else {
-            true // File doesn't exist, so need to write
-        };
-
+        let webworker_plain = out_dir.join("webworker.js");
         let webworker_gz_out = out_dir.join(OUT_WEBWORKER_JS_GZ);
-        // Same cross-instance staleness hazard as index.html above.
-        let webworker_needs_gzip = should_write
-            || !webworker_gz_out.exists()
-            || source_newer_than_gz(Path::new("templates/webworker.js.txt"), &webworker_gz_out);
-
-        // Only write and gzip if necessary
-        if should_write {
-            fs::write(&webworker_path, &webworker_content).expect("Failed to write webworker.js");
+        let webworker_needs_gzip = !webworker_gz_out.exists()
+            || source_newer_than_gz(Path::new("templates/webworker.js.txt"), &webworker_gz_out)
+            || fs::read_to_string(&webworker_plain).ok().as_deref() != Some(webworker_content.as_str());
+        if webworker_needs_gzip {
+            fs::write(&webworker_plain, &webworker_content)
+                .expect("Failed to write webworker.js under OUT_DIR");
+        }
+        if write_static {
+            fs::write("static/telemetry/webworker.js", &webworker_content)
+                .expect("Failed to write static/telemetry/webworker.js");
         }
         gzip_source_to_out_dir(
             &out_dir,
-            Path::new("static/telemetry/webworker.js"),
+            &webworker_plain,
             OUT_WEBWORKER_JS_GZ,
             webworker_needs_gzip,
         );
-
         // Encode static files; recompress when source is newer than the OUT_DIR artifact.
         let dot_viewer_js = Path::new("static/telemetry/dot-viewer.js");
         gzip_source_to_out_dir(

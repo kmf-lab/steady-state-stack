@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Publish and codegen
+
+- `core/build.rs` writes rendered `index.html` and `webworker.js` only under `OUT_DIR`. `cargo publish` no longer sees a modified source tree. Set `SS_WRITE_TELEMETRY_STATIC=1` if you also want the committed copies under `static/telemetry/` refreshed.
+- `cargo-steady-state` default log level is `info` (clap values are lowercase). Generated stub actors accept shutdown with the usual `is_running` veto (`is_closed_and_empty` / `mark_closed`). They drain remaining RX messages so the veto can succeed, and they do not try_send after the await returns early. The generated `main` demo runs 5 seconds, then `block_until_stopped` waits up to 15 seconds.
+
 ### Tooling: no Python
 
 - All Python is removed from the repository. `scripts/tracey-annotate.sh` (Bash and awk) replaces `tracey_map_unmapped.py` (`map`) and `annotate_tracey_tests.py` (`tests`); the inline test rules moved to `scripts/tracey-legacy-test-rules.tsv`. `annotate_tracey_cargo.py` had no caller and is deleted.

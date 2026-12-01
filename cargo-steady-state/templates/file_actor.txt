@@ -89,45 +89,47 @@ async fn internal_behavior<A: SteadyActor{%- if has_bundles -%},{% endif -%}
 
    //this is the main loop of the actor, will run until shutdown is requested.
    //the closure is called upon shutdown to determine if we need to postpone the shutdown
-   while actor.is_running(&mut || {%- for channel in rx_channels -%}
-        {{channel[0].name}}_rx.is_closed_and_empty()
-        {%- if loop.last %}{% else %} && {% endif -%}{% endfor %}{%- for channel in tx_channels %}
-        {%- if loop.first && !rx_channels.is_empty() %} && {% else %}{% endif -%}
-        {{channel[0].name}}_tx.mark_closed()
-        {%- if loop.last %}{% else %} && {% endif -%}
-   {% endfor %}) {
+   while actor.is_running(&mut || {
+        {%- if rx_channels.is_empty() && tx_channels.is_empty() -%}
+        true
+        {%- else -%}
+        {%- for channel in rx_channels -%}
+        i!({{channel[0].name}}_rx.is_closed_and_empty())
+        {%- if !loop.last || !tx_channels.is_empty() %} && {% endif -%}
+        {%- endfor -%}
+        {%- for channel in tx_channels -%}
+        i!({{channel[0].name}}_tx.mark_closed())
+        {%- if !loop.last %} && {% endif -%}
+        {%- endfor -%}
+        {%- endif -%}
+   }) {
 
      // our loop avoids spinning by using await here on multiple criteria. clean is false if await
      // returned early due to a shutdown request or closed channel.
      {{full_driver_block}}
 
+     // Drain RX even when clean is false so is_closed_and_empty can succeed on shutdown.
+     // Do not produce (try_send) after the await returns early.
  {%- for channel in rx_channels %}
   {% if 1==channel.len() %}
           {{note_for_the_user}} here is an example reading from {{channel[0].name}}_rx
-          match actor.try_take(&mut {{channel[0].name}}_rx) {
-              Some(rec) => {
+          while let Some(rec) = actor.try_take(&mut {{channel[0].name}}_rx) {
+              if clean {
                   trace!("got rec: {:?}", rec);
-              }
-              None => {
-                  if clean {
-                     //this could be an error if we expected a value
-                  }
               }
           }
   {% else %}
-         {{note_for_the_user}} here is an example reading from one of the {{channel[0].name}}_rx bundle of {{channel.len()}}
-         match actor.try_take(&mut {{channel[0].name}}_rx[0]) {
-             Some(rec) => {
+         {{note_for_the_user}} here is an example reading from the {{channel[0].name}}_rx bundle of {{channel.len()}}
+         {% for i in 0..channel.len() %}
+         while let Some(rec) = actor.try_take(&mut {{channel[0].name}}_rx[{{i}}]) {
+             if clean {
                  trace!("got rec: {:?}", rec);
              }
-             None => {
-                 if clean {
-                    //this could be an error if we expected a value
-                 }
-             }
          }
+         {% endfor %}
   {% endif -%}
 {%- endfor %}
+     if clean {
 {%- for channel in tx_channels %}
   {% if 1==channel.len() %}
         {{note_for_the_user}} here is an example writing to {{channel[0].name}}_tx
@@ -161,6 +163,7 @@ async fn internal_behavior<A: SteadyActor{%- if has_bundles -%},{% endif -%}
         }
   {% endif -%}
 {%- endfor %}
+     }
 
       }
 
