@@ -136,6 +136,7 @@ mod index_wait_pure {
         /// Property: when len > 1 and candidate repeats last_stored, prefer another ready lane.
         #[test]
         // ss[verify actor.index-wait-repeat-bypass]
+        // ss[verify bundle.index-wait-repeat-bypass]
         // ss[verify verify.process.proptest]
         fn proptest_avoid_repeat_lane_prefers_alternate(
             len in 2usize..16,

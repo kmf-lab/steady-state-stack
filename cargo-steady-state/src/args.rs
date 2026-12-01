@@ -3,6 +3,7 @@ use clap::*;
 
 #[derive(Parser, Debug, PartialEq, Clone)]
 // ss[related tooling.cargo-driver-strings]
+// ss[impl api.cli]
 pub struct Args {
 
     #[arg(short = 'l', long = "loglevel"
@@ -47,6 +48,7 @@ mod tests {
     
     // ss[related tooling.cargo-driver-strings]
     #[test]
+    // ss[verify api.cli]
     fn test_default_values() {
         let args = Args::parse_from([""]);
         assert_eq!(args.loglevel, "info");

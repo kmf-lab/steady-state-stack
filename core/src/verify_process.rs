@@ -37,5 +37,5 @@ pub(crate) const FUZZ_CAMPAIGN_SCRIPT: &str = "scripts/run-fuzz.sh";
 /// Resumable file-scoped cargo-mutants campaign (Stage-1 globs in `core/mutants.toml`).
 pub(crate) const MUTANTS_CAMPAIGN_SCRIPT: &str = "scripts/run-mutants-iterate.sh";
 
-// ss[related platform.aeron-out-of-scope-coverage]
+// ss[impl platform.aeron-out-of-scope-coverage]
 // Waiver: docs/spec/00-conventions.md (`platform.aeron-out-of-scope-coverage`)
