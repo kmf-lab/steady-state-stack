@@ -139,6 +139,33 @@ fn find_start_position(label: &str) -> usize {
         .unwrap_or(label.len()) // Default
 }
 
+/// Parse `10ms)`, `10sec)`, or `1hr)` after `AtLeastEvery(` / `AtMostEvery(`.
+/// Tolerates trailing junk after `)` (DOT label values often keep a closing `"`).
+fn parse_duration_suffix(inner_with_paren: &str) -> Option<Duration> {
+    let s = inner_with_paren.trim();
+    let s = s
+        .strip_suffix(')')
+        .or_else(|| s.split_once(')').map(|(n, _)| n))?
+        .trim();
+    if let Some(ms) = s.strip_suffix("ms") {
+        ms.trim().parse::<u64>().ok().map(Duration::from_millis)
+    } else if let Some(sec) = s.strip_suffix("sec") {
+        sec.trim().parse::<u64>().ok().map(|n| Duration::from_millis(n * 1000))
+    } else if let Some(hr) = s.strip_suffix("hr") {
+        hr.trim().parse::<u64>().ok().map(|n| Duration::from_millis(n * 3_600_000))
+    } else {
+        None
+    }
+}
+
+/// DOT attribute values from `dot_parser` often retain surrounding quotes.
+fn strip_dot_quotes(s: &str) -> &str {
+    let s = s.trim();
+    s.strip_prefix('"')
+        .and_then(|s| s.strip_suffix('"'))
+        .unwrap_or(s)
+}
+
 // ss[impl tooling.cargo-driver-strings]
 fn extract_actor_driver_from_label(label: &str) -> Vec<ActorDriver> {
 
@@ -149,15 +176,11 @@ fn extract_actor_driver_from_label(label: &str) -> Vec<ActorDriver> {
         let part = part.trim();
         if part.starts_with("AtMostEvery") { //Timeout, Countdown. AtLestEvery, AtMostEvery
             part.strip_prefix("AtMostEvery(")
-                .and_then(|s| s.strip_suffix("ms)"))
-                .and_then(|ms| ms.trim().parse::<u64>().ok())
-                .map(Duration::from_millis)
+                .and_then(parse_duration_suffix)
                 .map(ActorDriver::AtMostEvery)
         } else if part.starts_with("AtLeastEvery") { //Timeout, Countdown. AtLestEvery, AtMostEvery
                 part.strip_prefix("AtLeastEvery(")
-                    .and_then(|s| s.strip_suffix("ms)"))
-                    .and_then(|ms| ms.trim().parse::<u64>().ok())
-                    .map(Duration::from_millis)
+                    .and_then(parse_duration_suffix)
                     .map(ActorDriver::AtLeastEvery)
         } else if part.starts_with("OnEvent") {
             if let Some(parts) = parse_parts(part, "OnEvent") {
@@ -269,7 +292,7 @@ pub(crate) fn extract_project_model(name: &str, dot_graph: Graph<(String, String
         )
         .map(|(a,b)| {
                 let (name, instance) = extract_trailing_number(a);
-                (name, instance, b.as_str())
+                (name, instance, strip_dot_quotes(b.as_str()))
             }
         )
         .collect();
@@ -284,7 +307,7 @@ pub(crate) fn extract_project_model(name: &str, dot_graph: Graph<(String, String
         .map(|(a,b,c)| {
             let (a_name, a_instance) = extract_trailing_number(a);
             let (b_name, b_instance) = extract_trailing_number(b);
-            (a_name, a_instance, b_name, b_instance, c.as_str())
+            (a_name, a_instance, b_name, b_instance, strip_dot_quotes(c.as_str()))
         }
         )
         .collect();
@@ -369,8 +392,12 @@ fn build_pm(mut pm: ProjectModel, mut nodes: Vec<(&str, Option<usize>, &str)>, m
                     a.driver.iter().for_each(|f| {
                         if let ActorDriver::CapacityDriven(pairs) = f {
                             pairs.iter()
-                                .filter(|v| v[0].eq(&channel.name))
-                                .for_each(|v| channel.batch_write = v[1].parse().expect("expected int"));
+                                .filter(|v| v.first().is_some_and(|n| n.eq(&channel.name)))
+                                .for_each(|v| {
+                                    if let Some(n) = v.get(1).and_then(|s| s.parse().ok()) {
+                                        channel.batch_write = n;
+                                    }
+                                });
                         };
                     });
 
@@ -386,8 +413,12 @@ fn build_pm(mut pm: ProjectModel, mut nodes: Vec<(&str, Option<usize>, &str)>, m
                     a.driver.iter().for_each(|f| {
                         if let ActorDriver::EventDriven(pairs) = f {
                             pairs.iter()
-                                .filter(|v| v[0].eq(&channel.name))
-                                .for_each(|v| channel.batch_read = v[1].parse().expect("expected int"));
+                                .filter(|v| v.first().is_some_and(|n| n.eq(&channel.name)))
+                                .for_each(|v| {
+                                    if let Some(n) = v.get(1).and_then(|s| s.parse().ok()) {
+                                        channel.batch_read = n;
+                                    }
+                                });
                         };
                     });
                     let mut insert_me_rx_channel = channel.clone();
@@ -451,7 +482,7 @@ fn build_pm(mut pm: ProjectModel, mut nodes: Vec<(&str, Option<usize>, &str)>, m
         for main_channel in c {
             //println!("checking main channel {}", main_channel.name);
            //find the actor that has this channel in its tx_channels
-            if let Some(a) = pm.actors.iter_mut().find(|f| f.display_name.eq(&main_channel.from_node)) {
+            if let Some(a) = pm.actors.iter_mut().find(|f| f.formal_name().eq(&main_channel.from_node)) {
                 //find the channel in the tx_channels and mark it as a bundle
                 if let Some(x) = a.tx_channels.iter_mut().find(|f| f[0].name.eq(&main_channel.name)) {
                     x.iter_mut().for_each(|actor_channel| {
@@ -472,7 +503,7 @@ fn build_pm(mut pm: ProjectModel, mut nodes: Vec<(&str, Option<usize>, &str)>, m
                 }
             }
             //find the actor that has this channel in its rx_channels
-            if let Some(a) = pm.actors.iter_mut().find(|f| f.display_name.eq(&main_channel.to_node)) {
+            if let Some(a) = pm.actors.iter_mut().find(|f| f.formal_name().eq(&main_channel.to_node)) {
                 //find the channel in the rx_channels and mark it as a bundle
                 if let Some(x) = a.rx_channels.iter_mut().find(|f| f[0].name.eq(&main_channel.name)) {
                     x.iter_mut().for_each(|f| {

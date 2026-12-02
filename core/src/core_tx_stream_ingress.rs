@@ -1,4 +1,4 @@
-//! Part of `core/src/core_tx_stream.rs`: TxCore for StreamTx<StreamIngress> (inbound stream send path with defrag).
+//! Part of `core/src/core_tx_stream.rs`: TxCore for `StreamTx<StreamIngress>` (inbound stream send path with defrag).
 //!
 //! Why: ADR 000 keeps each source file small. This file holds one cohesive group of items.
 //! Invariant: names, signatures and behavior are the same as before the split; the parent re-imports them.

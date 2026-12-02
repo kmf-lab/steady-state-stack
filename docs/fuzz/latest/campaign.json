@@ -1,0 +1,16 @@
+{
+  "scored_at": "2026-09-18T20:21:33Z",
+  "git_sha": "ac01dde",
+  "crate_version": "0.3.1",
+  "seconds_per_target": 60,
+  "targets": [
+    "aeron_channel_uri",
+    "fast_protocol_packed",
+    "cgroup_quota",
+    "pack_even_split",
+    "pack_kruskal",
+    "packed_vec"
+  ],
+  "crashes": 0,
+  "formula": "0 crashes = pass"
+}

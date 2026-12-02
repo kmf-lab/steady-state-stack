@@ -1,4 +1,4 @@
-//! Part of `core/src/core_tx_stream.rs`: TxCore for StreamTx<StreamEgress> (outbound stream send path).
+//! Part of `core/src/core_tx_stream.rs`: TxCore for `StreamTx<StreamEgress>` (outbound stream send path).
 //!
 //! Why: ADR 000 keeps each source file small. This file holds one cohesive group of items.
 //! Invariant: names, signatures and behavior are the same as before the split; the parent re-imports them.

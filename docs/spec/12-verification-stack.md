@@ -32,7 +32,7 @@ Property tests cover Tier-0 channel, actor, stats, graph, and telemetry invarian
 
 ss[verify.process.fuzz]
 
-The repository MUST contain `cargo-fuzz` targets under `core/fuzz`. The targets MUST cover Aeron channel URI construction, packed-protocol longs, cgroup CPU quota strings, and even-split troupe packing. Release and local campaigns MUST run via `scripts/run-fuzz.sh`. The script MUST honor `SS_SKIP_FUZZ=1` when nightly or clang is not present. Campaign duration MUST be at least 20 seconds per target, set by `SS_FUZZ_SECONDS`.
+The repository MUST contain `cargo-fuzz` targets under `core/fuzz`. The targets MUST cover Aeron channel URI construction, packed-protocol longs, cgroup CPU quota strings, even-split troupe packing, Kruskal incidence packing, and packed telemetry vectors. Release and local campaigns MUST run via `scripts/run-fuzz.sh`. The script MUST honor `SS_SKIP_FUZZ=1` when nightly or clang is not present. The default campaign duration MUST be 60 seconds per target, set by `SS_FUZZ_SECONDS`. A local smoke run MAY set 20 seconds. The crash count MUST be recorded in `docs/fuzz.md` and `docs/fuzz/latest/campaign.json`. Zero crashes is a pass.
 
 **Tier:** 1
 
@@ -69,7 +69,7 @@ Rust sources under `core/src/` MUST NOT exceed 1,800 lines (hard cap). The soft 
 | `verify.process.nextest` | nextest in CI | 1 |
 | `verify.process.llvm-cov` | llvm-cov merge | 1 |
 | `verify.process.proptest` | proptest (deferred) | 1 |
-| `verify.process.fuzz` | cargo-fuzz parse/protocol targets | 1 |
+| `verify.process.fuzz` | cargo-fuzz hang-safe parse/pack/protocol targets | 1 |
 | `verify.process.mutants` | cargo-mutants Stage-1 campaign | 1 |
 | `verify.process.tracey-gate` | Tracey on PR | 1 |
 | `verify.process.file-size` | per-file line cap | 1 |

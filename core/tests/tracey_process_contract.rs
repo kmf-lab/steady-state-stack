@@ -209,14 +209,28 @@ fn fuzz_targets_exist_and_skip_flag_is_honored() {
     let script = root.join("scripts/run-fuzz.sh");
     assert!(script.is_file(), "scripts/run-fuzz.sh must exist");
     assert!(
+        root.join("scripts/snapshot-fuzz-campaign.sh").is_file(),
+        "scripts/snapshot-fuzz-campaign.sh must exist"
+    );
+    assert!(
         root.join("core/fuzz/Cargo.toml").is_file(),
         "core/fuzz/Cargo.toml must exist"
+    );
+    assert!(
+        root.join("docs/fuzz.md").is_file(),
+        "docs/fuzz.md must record the campaign"
+    );
+    assert!(
+        root.join("docs/fuzz/latest/campaign.json").is_file(),
+        "docs/fuzz/latest/campaign.json must exist"
     );
     for target in [
         "aeron_channel_uri",
         "fast_protocol_packed",
         "cgroup_quota",
         "pack_even_split",
+        "pack_kruskal",
+        "packed_vec",
     ] {
         let path = root
             .join("core/fuzz/fuzz_targets")
@@ -238,6 +252,12 @@ fn fuzz_targets_exist_and_skip_flag_is_honored() {
     assert!(
         text.contains("SS_SKIP_FUZZ=1"),
         "skip path must honor SS_SKIP_FUZZ=1, got: {text}"
+    );
+    let script_text =
+        std::fs::read_to_string(root.join("scripts/run-fuzz.sh")).expect("run-fuzz.sh");
+    assert!(
+        script_text.contains("SS_FUZZ_SECONDS:=60"),
+        "scored campaign default must be 60 seconds per target"
     );
 }
 

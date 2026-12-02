@@ -51,7 +51,8 @@
 
 ### Codegen
 
-- `cargo-steady-state`: CapacityDriven bundle fix (no out-of-bounds driver vector access). Index-wait emission in generated actors remains deferred until template pins a release with index APIs.
+- `cargo-steady-state`: CapacityDriven bundle fix (no out-of-bounds driver vector access).
+- Index-wait emission: multi-lane **OnEvent** with no third field emits `wait_for_index!` + `wait_avail_index` + `index_wait_counts_uniform_usize`; percent / explicit K-of-N and full-girth **OnCapacity** keep deprecated `wait_*_bundle` (`#[allow(deprecated)]` on generated `internal_behavior`). Single-lane stays `wait_avail` / `wait_vacant`. Do not emit `wait_avail_vacant_index`. Example bodies still use `try_take` / lane `[0]` in this step.
 
 ---
 

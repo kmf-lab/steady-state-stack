@@ -47,3 +47,17 @@ path = "fuzz_targets/pack_even_split.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "pack_kruskal"
+path = "fuzz_targets/pack_kruskal.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "packed_vec"
+path = "fuzz_targets/packed_vec.rs"
+test = false
+doc = false
+bench = false

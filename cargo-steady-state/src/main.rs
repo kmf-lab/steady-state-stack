@@ -215,125 +215,211 @@ fn write_project_files(pm: ProjectModel
 // ss[impl tooling.cargo-driver-strings]
 // ss[impl tooling.cargo-bundle-codegen]
 // ss[impl tooling.cargo-capacity-driven]
-// ss[impl tooling.cargo-index-wait-deferred]
-fn build_driver_block(actor: &Actor) -> String {
+// ss[impl tooling.cargo-index-wait]
+/// Plan for emitting a wait on one OnEvent / OnCapacity channel part.
+enum BundleWaitPlan {
+    /// Single-lane bool wait (`wait_avail` / `wait_vacant`).
+    Single { threshold: String },
+    /// Multi-lane OnEvent with no third field → index wait (ready lane).
+    Index { threshold: String },
+    /// Multi-lane K-of-N via deprecated `wait_*_bundle` (percent / explicit / full girth).
+    Bundle { threshold: String, ready: usize },
+}
 
+/// Shared girth + parts → wait plan for Event and Capacity (stops duplicated lookup).
+/// `prefer_index_when_no_third`: true for OnEvent (index wait), false for OnCapacity (full-girth bundle).
+fn bundle_wait_plan(girth: usize, parts: &[String], prefer_index_when_no_third: bool) -> BundleWaitPlan {
+    let threshold = parts.get(1).cloned().unwrap_or_else(|| "1".to_string());
+    if girth <= 1 {
+        return BundleWaitPlan::Single { threshold };
+    }
+    if parts.len() <= 2 {
+        if prefer_index_when_no_third {
+            BundleWaitPlan::Index { threshold }
+        } else {
+            BundleWaitPlan::Bundle {
+                threshold,
+                ready: girth,
+            }
+        }
+    } else {
+        let ready = ready_count_from_third(girth, &parts[2]);
+        BundleWaitPlan::Bundle { threshold, ready }
+    }
+}
+
+/// Percent or explicit count for K-of-N, clamped to `[1, girth]`.
+fn ready_count_from_third(girth: usize, third: &str) -> usize {
+    let raw = if let Some(p) = extract_percent(third.to_string()) {
+        (girth as f32 * p) as usize
+    } else if let Ok(n) = third.parse::<usize>() {
+        n
+    } else {
+        girth
+    };
+    raw.clamp(1, girth.max(1))
+}
+
+fn emit_event_wait(name: &str, plan: BundleWaitPlan, index_decls: &mut Vec<String>) -> String {
+    match plan {
+        BundleWaitPlan::Single { threshold } => {
+            format!("actor.wait_avail(&mut {name}_rx,{threshold})")
+        }
+        BundleWaitPlan::Index { threshold } => {
+            let idx_var = format!("{name}_idx");
+            let decl = format!("    let mut {idx_var} = None;\n");
+            if !index_decls.iter().any(|d| d.contains(&idx_var)) {
+                index_decls.push(decl);
+            }
+            let girth_const = format!("{}_RX_GIRTH", name.to_uppercase());
+            format!(
+                "wait_for_index!(actor.wait_avail_index(&mut {name}_rx, &index_wait_counts_uniform_usize({threshold}, {girth_const})) => {idx_var})"
+            )
+        }
+        BundleWaitPlan::Bundle { threshold, ready } => {
+            format!("actor.wait_avail_bundle(&mut {name}_rx,{threshold},{ready})")
+        }
+    }
+}
+
+fn emit_capacity_wait(name: &str, plan: BundleWaitPlan) -> String {
+    match plan {
+        BundleWaitPlan::Single { threshold } => {
+            format!("actor.wait_vacant(&mut {name}_tx,{threshold})")
+        }
+        BundleWaitPlan::Bundle { threshold, ready } => {
+            format!("actor.wait_vacant_bundle(&mut {name}_tx,{threshold},{ready})")
+        }
+        BundleWaitPlan::Index { threshold } => {
+            // Unreachable for OnCapacity; never emit wait_vacant_index.
+            warn!("internal: Capacity plan unexpectedly Index for {name}; emitting vacant bundle");
+            format!("actor.wait_vacant_bundle(&mut {name}_tx,{threshold},1)")
+        }
+    }
+}
+
+fn build_driver_block(actor: &Actor) -> String {
     let mut at_least_every: Option<String> = None;
     let mut andy_drivers: Vec<String> = Vec::new();
+    let mut index_decls: Vec<String> = Vec::new();
 
     actor.driver.iter().for_each(|f| {
         match f {
             ActorDriver::AtLeastEvery(d) => {
-                at_least_every = Some(format!("actor.wait_periodic(Duration::from_millis({:?}))",d.as_millis()));
+                at_least_every = Some(format!(
+                    "actor.wait_periodic(Duration::from_millis({:?}))",
+                    d.as_millis()
+                ));
             }
             ActorDriver::AtMostEvery(d) => {
-                andy_drivers.push(format!("actor.wait_periodic(Duration::from_millis({:?}))",d.as_millis()));
+                andy_drivers.push(format!(
+                    "actor.wait_periodic(Duration::from_millis({:?}))",
+                    d.as_millis()
+                ));
             }
             ActorDriver::EventDriven(t) => {
-                let mut each: Vec<String> = t.iter().map(|v| {
-
-                    let girth = actor.rx_channels.iter()
-                            .find(|f| f[0].name == v[0])
-                            .map(|f| f.len()).unwrap_or(1);
-
-                    //validate the name
-                    if actor.rx_channels.iter().all(|f| f[0].name != v[0]) {
-                        warn!("Failed to find channel: {}, please fix dot file node label for actor: {}", v[0], actor.display_name);
-                    }
-
-                    //2 may want the default channels_count or this may be a single
-                    //  we ensure girth is 1 to confirm this choice.
-                    if v.len()==2 && 1==girth {
-                        format!("actor.wait_avail(&mut {}_rx,{})", v[0], v[1])
-                    } else {
-                        let channels_count = if girth>1 && v.len()>2 {
-                            if let Some(p) = extract_percent(v[2].clone()) {
-                                (girth as f32 * p) as usize
-                            } else {
-                                girth //default
-                            }
-                        } else {
-                            1 //if we got no girth assume 1 by default
-                        };
-                        format!("actor.wait_avail_bundle(&mut {}_rx,{},{})", v[0], v[1], channels_count)
-                    }
-                }).collect();
+                let mut each: Vec<String> = t
+                    .iter()
+                    .map(|v| {
+                        let name = &v[0];
+                        let girth = actor
+                            .rx_channels
+                            .iter()
+                            .find(|f| f[0].name == *name)
+                            .map(|f| f.len())
+                            .unwrap_or(1);
+                        if actor.rx_channels.iter().all(|f| f[0].name != *name) {
+                            warn!(
+                                "Failed to find channel: {}, please fix dot file node label for actor: {}",
+                                name, actor.display_name
+                            );
+                        }
+                        let plan = bundle_wait_plan(girth, v, true);
+                        emit_event_wait(name, plan, &mut index_decls)
+                    })
+                    .collect();
                 andy_drivers.append(&mut each);
             }
             ActorDriver::CapacityDriven(t) => {
-                let mut each: Vec<String> = t.iter().map(|v| {
-
-                    let girth = actor.tx_channels.iter()
-                        .find(|f| f[0].name == v[0])
-                        .map(|f| f.len()).unwrap_or(1);
-                    
-                    //validate the name
-                    if actor.tx_channels.iter().all(|f| f[0].name != v[0]) {
-                        warn!("Failed to find channel: {}, please fix dot file node label for actor: {}", v[0], actor.display_name);
-                    }
-
-                    if v.len() == 2 && 1==girth {
-                        format!("actor.wait_vacant(&mut {}_tx,{})", v[0], v[1])
-                    } else {
-                        let girth = actor.tx_channels
+                let mut each: Vec<String> = t
+                    .iter()
+                    .map(|v| {
+                        let name = &v[0];
+                        let girth = actor
+                            .tx_channels
                             .iter()
-                            .find(|f| f[0].name == v[0])
-                            .map(|f| f.len());
-                        let channels_count = if let Some(g) = girth {
-                            if v.len() > 2 {
-                                if let Some(p) = extract_percent(v[2].clone()) {
-                                    (g as f32 * p) as usize
-                                } else {
-                                    g //if we can not get pct or not provided so assume 100%
-                                }
-                            } else {
-                                g
-                            }
-                        } else {
-                            warn!("Failed to find more than one channel in the bundle: {}", v[0]);
-                            1 //if we got no girth assume 1 by default
-                        };
-                        format!("actor.wait_vacant_bundle(&mut {}_tx,{},{})", v[0], v[1], channels_count)
-                    }
-                }).collect();
+                            .find(|f| f[0].name == *name)
+                            .map(|f| f.len())
+                            .unwrap_or(1);
+                        if actor.tx_channels.iter().all(|f| f[0].name != *name) {
+                            warn!(
+                                "Failed to find channel: {}, please fix dot file node label for actor: {}",
+                                name, actor.display_name
+                            );
+                        }
+                        let plan = bundle_wait_plan(girth, v, false);
+                        emit_capacity_wait(name, plan)
+                    })
+                    .collect();
                 andy_drivers.append(&mut each);
             }
             ActorDriver::Other(t) => {
-                let mut each: Vec<String> = t.iter().map(|name| {
-                    format!("actor.call_async({}())", name)
-                }).collect();
+                let mut each: Vec<String> = t
+                    .iter()
+                    .map(|name| format!("actor.call_async({name}())"))
+                    .collect();
                 andy_drivers.append(&mut each);
             }
         }
     });
 
     let mut full_driver_block = String::new();
+    for decl in &index_decls {
+        full_driver_block.push_str(decl);
+    }
 
     if let Some(t) = at_least_every {
-        //this block must be a wrapping select around the others
-
         if andy_drivers.is_empty() {
             full_driver_block.push_str("    let clean = await_for_all!(");
             full_driver_block.push_str(&t);
             full_driver_block.push_str(");\n");
         } else {
+            // Cap await_for_all_or_proceed_upon! at 5 futures; nest extras in wait_for_all!.
             full_driver_block.push_str("    let clean = await_for_all_or_proceed_upon!(");
-
             full_driver_block.push_str(&t);
             full_driver_block.push('\n');
 
-            //setup for the join
-            andy_drivers.iter().for_each(|t| {
-                full_driver_block.push(',');
-                full_driver_block.push_str(t);
-                full_driver_block.push('\n');
-            });
+            if andy_drivers.len() <= 4 {
+                for drv in &andy_drivers {
+                    full_driver_block.push(',');
+                    full_driver_block.push_str(drv);
+                    full_driver_block.push('\n');
+                }
+            } else {
+                warn!(
+                    "await_for_all_or_proceed_upon! supports at most 5 futures; nesting {} extras in wait_for_all!",
+                    andy_drivers.len() - 3
+                );
+                for drv in &andy_drivers[..3] {
+                    full_driver_block.push(',');
+                    full_driver_block.push_str(drv);
+                    full_driver_block.push('\n');
+                }
+                full_driver_block.push_str(",wait_for_all!(");
+                for (i, drv) in andy_drivers[3..].iter().enumerate() {
+                    if i > 0 {
+                        full_driver_block.push_str(", ");
+                    }
+                    full_driver_block.push_str(drv);
+                }
+                full_driver_block.push_str(")\n");
+            }
             full_driver_block.push_str("    );\n");
         }
     } else {
         full_driver_block.push_str("    let clean = await_for_all!(");
-        andy_drivers.iter().enumerate().for_each(|(i,t)| {
-            if i>0 {
+        andy_drivers.iter().enumerate().for_each(|(i, t)| {
+            if i > 0 {
                 full_driver_block.push_str(",\n");
             }
             full_driver_block.push_str(t);
@@ -374,30 +460,17 @@ fn extract_percent(text: String) -> Option<f32> {
 }
 
 // ss[related tooling.cargo-driver-strings]
-const DISABLE:bool = false;
-
 fn monitor_defs(direction: &str, channels: &[Vec<Channel>]) -> Vec<String> {
   let mut result = Vec::new();
-  let is_alone = channels.len()==1 && DISABLE;
   channels.iter().for_each(|c| {
-
       if c.len()>1 {
-         //  am I alone if so just write else we must do each one.
-         //NOTE: this feature disabled until we get better support for use of
-          // generic constants to sum two together to build a new constant array.
-         if is_alone {//  tx.def_slice(), does not require & or surrounding []
-             result.push(format!("{}_{}.def_slice()",c[0].name,direction));
-         } else {
-             //NOTE: once we have simple expressions of generic constants to sum arrays this
-             //     code can be removed
              c.iter()
                  .enumerate()
-                 .for_each(|(i,f)| { //NOTE: each requies an index
+                 .for_each(|(i,f)| {
                  result.push(format!("{}_{}[{}]",f.name,direction,i));
              });
-         }
       } else {
-          result.push(format!("{}_{}",c[0].name,direction).to_string());
+          result.push(format!("{}_{}",c[0].name,direction));
       }
   });
 

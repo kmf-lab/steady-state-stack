@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Bounded cargo-fuzz campaign for parse/protocol targets (V2V Fuzz ≥ 6).
+# Bounded cargo-fuzz campaign for hang-safe parse/protocol/pack targets (V2V Fuzz B).
 #
 # Usage (from repository root):
 #   bash scripts/run-fuzz.sh
 #
 # Optional environment:
 #   SS_SKIP_FUZZ=1          Exit 0 without running (no nightly/clang, or release skip).
-#   SS_FUZZ_SECONDS=20      libFuzzer -max_total_time per target (default 20).
-#   SS_FUZZ_TARGETS         Space-separated target list (default: all four).
+#   SS_FUZZ_SECONDS=60      libFuzzer -max_total_time per target (default 60).
+#                           Use 20 for a local smoke.
+#   SS_FUZZ_TARGETS         Space-separated target list (default: all six).
 #
 # Requires nightly Rust and clang (libFuzzer). Does not run on GitHub PRs.
 
@@ -22,8 +23,11 @@ if [[ "${SS_SKIP_FUZZ:-0}" == "1" ]]; then
   exit 0
 fi
 
-: "${SS_FUZZ_SECONDS:=20}"
-: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split}"
+: "${SS_FUZZ_SECONDS:=60}"
+: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec}"
+
+# Isolate from a shared CARGO_TARGET_DIR (cargo-fuzz owns this workspace).
+export CARGO_TARGET_DIR="${REPO_ROOT}/core/fuzz/target"
 
 if ! command -v rustup >/dev/null 2>&1; then
   echo "ERROR: rustup is required to run cargo +nightly fuzz." >&2
@@ -56,6 +60,7 @@ fi
 
 echo "cargo-fuzz campaign: ${SS_FUZZ_SECONDS}s per target"
 echo "targets: ${SS_FUZZ_TARGETS}"
+echo "CARGO_TARGET_DIR=${CARGO_TARGET_DIR}"
 
 cd "${REPO_ROOT}/core"
 fail=0

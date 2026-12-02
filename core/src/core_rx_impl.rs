@@ -1,4 +1,4 @@
-//! Part of `core/src/core_rx.rs`: the RxCore impl for Rx<T> (take, peek, wait and telemetry paths).
+//! Part of `core/src/core_rx.rs`: the RxCore impl for `Rx<T>` (take, peek, wait and telemetry paths).
 //!
 //! Why: ADR 000 keeps each source file small. This file holds one cohesive group of items.
 //! Invariant: names, signatures and behavior are the same as before the split; the parent re-imports them.

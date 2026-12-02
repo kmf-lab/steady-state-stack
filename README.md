@@ -54,7 +54,7 @@ In-tree distributed example: [`core/examples/steady-state-distributed`](core/exa
 | Bundles & index waits | [lesson-on-bundles.md](lesson-on-bundles.md) |
 | Verification (proptest, fuzz, mutants) | [lesson_on_proptest.md](lesson_on_proptest.md) · [lesson-on-fuzz-testing.md](lesson-on-fuzz-testing.md) · [lesson_on_mutations_testing.md](lesson_on_mutations_testing.md) |
 
-API docs: [docs.rs/steady_state](https://docs.rs/steady_state/0.2.13/steady_state/)
+API docs: [docs.rs/steady_state](https://docs.rs/steady_state/0.3.1/steady_state/)
 
 ## Install
 
@@ -66,7 +66,7 @@ Or in `Cargo.toml`:
 
 ```toml
 [dependencies]
-steady_state = "0.2"
+steady_state = "0.3.1"
 ```
 
 Default features include built-in telemetry and Prometheus metrics. See [getting started](docs/getting_started.md) for the optional `tokio` current-thread reactor.

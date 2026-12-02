@@ -21,6 +21,18 @@ All notable changes to this project are documented in this file.
 - The stream backpressure warning text was "the payload of the stream should be larger". It now reads "stream payload channel is full: need N bytes, M vacant; waiting for room". Two backpressure tests trigger it on purpose (one ingress, one egress).
 - `pre-publish.sh`: build, test, rustdoc, and coverage output now goes to the `cargo_*.txt` files with `2>&1`. Before, cargo wrote to stderr and those files were empty. The script now checks the exit code of the main nextest run and of the coverage script. At the end, a warning gate counts `use of deprecated` and `test data is larger than` in those files and fails if either count is not 0.
 
+### cargo-steady-state (generator alignment)
+
+- Emit **`wait_for_index!` / `wait_avail_index` / `index_wait_counts_uniform_usize`** for multi-lane OnEvent with no third field; keep deprecated **`wait_*_bundle`** for percent/explicit K-of-N and for full-girth OnCapacity; single-lane stays **`wait_avail` / `wait_vacant`**.
+- Generated `internal_behavior` gets **`#[allow(deprecated)]`**. Does not emit `wait_avail_vacant_index`; example bodies still use `try_take` / lane `[0]`.
+- Fixes: short OnEvent (missing second field) no longer panics; `AtLeastEvery(10sec)` parses as 10000 ms (DOT label quotes stripped; duration parse tolerates trailing junk after `)`); percent ready count clamped to `[1, girth]`; `await_for_all_or_proceed_upon!` capped at 5 futures (extras nested in `wait_for_all!`); suffix bundle indexes match `display_name` + `display_suffix`.
+
+### Fuzz and rustdoc
+
+- Fuzz: two more `cargo-fuzz` targets, `pack_kruskal` and `packed_vec`, with seed corpora. `scripts/run-fuzz.sh` runs all six targets for 60 seconds each by default. `scripts/snapshot-fuzz-campaign.sh` writes `docs/fuzz/latest/campaign.json` and the `docs/fuzz.md` block with jq and awk (no Python).
+- `packed_vec` grow and zero-chunk fix in `core/src/serialize/byte_buffer_packer.rs`.
+- rustdoc: eight module headers put `Tx<T>`, `Rx<T>` and `StreamTx<...>` in backticks. `cargo rustdoc` has no "unclosed HTML tag" warnings.
+
 ### Tooling: no Python
 
 - All Python is removed from the repository. `scripts/tracey-annotate.sh` (Bash and awk) replaces `tracey_map_unmapped.py` (`map`) and `annotate_tracey_tests.py` (`tests`); the inline test rules moved to `scripts/tracey-legacy-test-rules.tsv`. `annotate_tracey_cargo.py` had no caller and is deleted.
@@ -71,12 +83,13 @@ All notable changes to this project are documented in this file.
 - Optional Cargo feature **`lambda`**: blocking Runtime API client via `ureq` only (does **not** enable Steady `tokio`). Example: `cargo run -p steady_state --example lambda_warm --features lambda`.
 - Spec: `docs/spec/14-lambda.md`. ADR: `docs/arch/005-lambda-warm-graph.md`.
 
-### Fuzz (cargo-fuzz, parse/protocol)
+### Fuzz (cargo-fuzz, hang-safe parse/pack/protocol)
 
-- `core/fuzz` libFuzzer targets: `aeron_channel_uri`, `fast_protocol_packed`, `cgroup_quota`, `pack_even_split`.
-- Non-default `fuzzing` feature re-exports cgroup/pack/FAST internals for those targets only.
-- Local/pre-publish campaign: `bash scripts/run-fuzz.sh` (`SS_FUZZ_SECONDS`, skip with `SS_SKIP_FUZZ=1`).
-- Spec: `verify.process.fuzz` waiver lifted. Notes: `docs/fuzz.md`.
+- `core/fuzz` libFuzzer targets: `aeron_channel_uri`, `fast_protocol_packed`, `cgroup_quota`, `pack_even_split`, `pack_kruskal`, `packed_vec`.
+- Non-default `fuzzing` feature re-exports cgroup/pack/FAST/packed-vec internals for those targets only.
+- Scored local/pre-publish campaign: `bash scripts/run-fuzz.sh` (**60s**/target, skip with `SS_SKIP_FUZZ=1`). Ledger: `docs/fuzz.md` / `docs/fuzz/latest/campaign.json`. No GitHub PR fuzz job.
+- Packed-vec grow: `add_vec` full-syncs when length changes (delta path dropped the tail). Identical-vector delta: `restore_vec` keeps previous when chunk-count is 0 (was treated as empty full sync). Both found by the `packed_vec` fuzzer.
+- Spec: `verify.process.fuzz` names the six hang-safe targets. Notes: `docs/fuzz.md`.
 
 ### Telemetry
 
@@ -145,7 +158,7 @@ All notable changes to this project are documented in this file.
 
 ### Tooling (`cargo-steady-state`)
 
-- Regression tests for multi-lane **EventDriven** / **CapacityDriven** driver string emission (`wait_avail_bundle` / `wait_vacant_bundle`); single-lane drivers emit **`wait_avail`** / **`wait_vacant`**. (Emitting **`wait_*_index`** in generated actors is deferred until templates pin a **`steady_state`** release that includes those APIs.)
+- Regression tests for multi-lane **EventDriven** / **CapacityDriven** driver string emission (`wait_avail_bundle` / `wait_vacant_bundle`); single-lane drivers emit **`wait_avail`** / **`wait_vacant`**. (Superseded in **Unreleased**: multi-lane OnEvent no-third-field now emits index waits.)
 
 ### Deprecations
 

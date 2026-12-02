@@ -1,4 +1,4 @@
-//! Part of `core/src/steady_rx.rs`: take, peek, wait and shutdown helpers of Rx<T>.
+//! Part of `core/src/steady_rx.rs`: take, peek, wait and shutdown helpers of `Rx<T>`.
 //!
 //! Why: ADR 000 keeps each source file small. This file holds one cohesive group of methods.
 //! Invariant: the methods keep the same names, signatures and visibility as before the split.

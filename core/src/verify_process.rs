@@ -30,7 +30,7 @@ pub(crate) const FILE_SIZE_GATE_SCRIPT: &str = "scripts/check-file-size.sh";
 pub(crate) const MERGED_LCOV_OUTPUT: &str = "merged.lcov";
 
 // ss[impl verify.process.fuzz]
-/// Bounded cargo-fuzz campaign script (parse/protocol targets under `core/fuzz`).
+/// Bounded cargo-fuzz campaign script (six hang-safe parse/pack/protocol targets under `core/fuzz`).
 pub(crate) const FUZZ_CAMPAIGN_SCRIPT: &str = "scripts/run-fuzz.sh";
 
 // ss[impl verify.process.mutants]

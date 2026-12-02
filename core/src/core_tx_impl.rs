@@ -1,4 +1,4 @@
-//! Part of `core/src/core_tx.rs`: the TxCore impl for Tx<T> (send, vacancy wait and telemetry paths).
+//! Part of `core/src/core_tx.rs`: the TxCore impl for `Tx<T>` (send, vacancy wait and telemetry paths).
 //!
 //! Why: ADR 000 keeps each source file small. This file holds one cohesive group of items.
 //! Invariant: names, signatures and behavior are the same as before the split; the parent re-imports them.

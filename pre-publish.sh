@@ -87,9 +87,9 @@ echo "============ success all tests ran well ==================================
 echo "====================================================================================================================="
 
 echo "---------------------------------------------------------------------------------"
-echo "------------ bounded cargo-fuzz (parse/protocol) — scripts/run-fuzz.sh -----------"
+echo "------------ bounded cargo-fuzz (hang-safe parse/pack/protocol) — scripts/run-fuzz.sh -----------"
 echo "---------------------------------------------------------------------------------"
-echo "Skip with SS_SKIP_FUZZ=1 if nightly Rust or clang is unavailable."
+echo "Default 60s/target. Smoke: SS_FUZZ_SECONDS=20. Skip with SS_SKIP_FUZZ=1 if nightly Rust or clang is unavailable."
 bash scripts/run-fuzz.sh
 exit_code=$?
 if [ $exit_code -ne 0 ]; then

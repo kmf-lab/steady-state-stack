@@ -1,4 +1,4 @@
-//! Part of `core/src/core_tx_stream_egress.rs`: the async send core loop for StreamTx<StreamEgress>.
+//! Part of `core/src/core_tx_stream_egress.rs`: the async send core loop for `StreamTx<StreamEgress>`.
 //!
 //! Why: ADR 000 keeps each source file small. The trait impl keeps one-line delegates; the bodies live here.
 //! Invariant: each `*_impl` method has the same signature and behavior as the trait method that calls it.

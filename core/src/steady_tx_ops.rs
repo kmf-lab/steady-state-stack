@@ -1,4 +1,4 @@
-//! Part of `core/src/steady_tx.rs`: capacity queries, waits, full-warning and telemetry helpers of Tx<T>.
+//! Part of `core/src/steady_tx.rs`: capacity queries, waits, full-warning and telemetry helpers of `Tx<T>`.
 //!
 //! Why: ADR 000 keeps each source file small. This file holds one cohesive group of methods.
 //! Invariant: the methods keep the same names, signatures and visibility as before the split.

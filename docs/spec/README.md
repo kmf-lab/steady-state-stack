@@ -168,7 +168,7 @@ Target **≥80%** mapped code units on `steady-state/rust-core` (see [`scripts/t
 | `tooling.cargo-percent-parse` | Percent parse | 10 |
 | `tooling.cargo-bundle-codegen` | Safe bundle codegen | 10 |
 | `tooling.cargo-capacity-driven` | CapacityDriven driver blocks | 10 |
-| `tooling.cargo-index-wait-deferred` | Index wait codegen deferred | 10 |
+| `tooling.cargo-index-wait` | Index wait codegen | 10 |
 | `platform.ringbuf-pin` | ringbuf 0.4 pin | 11 |
 | `platform.executor-features` | Bare-metal block_on; optional tokio reactor | 11 |
 | `troupe.dynamic-is-a-bag` | Dynamic troupe is not an OS thread | 13 |
@@ -212,7 +212,7 @@ Target **≥80%** mapped code units on `steady-state/rust-core` (see [`scripts/t
 | `telemetry.live-title` | 1 | 09 |
 | `verify.process.nextest` | 1 | 12 |
 | `tooling.cargo-capacity-driven` | 1 | 10 |
-| `tooling.cargo-index-wait-deferred` | 1 | 10 |
+| `tooling.cargo-index-wait` | 1 | 10 |
 | `distributed.aeron-uri` | 2 | 08 |
 | `distributed.media-driver-testing` | 2 | 08 |
 | `platform.aeron-out-of-scope-coverage` | 2 | 11 |

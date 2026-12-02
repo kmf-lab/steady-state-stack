@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 use std::str::FromStr;
 // ss[related tooling.cargo-driver-strings]
 use crate::process_dot_file;
-use log::{LevelFilter, error, info, trace};
+use log::{error, info, trace, LevelFilter};
 
 // ss[related tooling.cargo-driver-strings]
 fn build_and_parse(
@@ -338,6 +338,65 @@ fn test_unnamed1_project() {
         false,
         std::env::var("GITHUB_ACTIONS").is_err(),
     );
+}
+
+// ss[verify tooling.cargo-driver-strings]
+#[test]
+fn test_pbft_model_drivers_before_write() {
+    use super::build_driver_block;
+    use crate::extract_details::extract_project_model;
+    use crate::templates::ActorDriver;
+    use dot_parser::{ast, canonical};
+    let g = r#"
+digraph PBFTDemo {
+ Client [label="Initiates requests\nmod::client AtLeastEvery(5sec)"];
+ Primary [label="Orders requests and initiates consensus\nmod::primary AtLeastEvery(2ms)&&OnEvent(original_request:1||feedback:1)"];
+ Client -> Primary [label="name::original_request <TransactionRequest> >>PeekCopy #20"];
+ Replica1 [label="Participates in consensus\nmod::replica OnEvent(pbft_message:1)&&AtMostEvery(1ms)"];
+ Replica2 [label="Participates in consensus\nmod::replica OnEvent(pbft_message:1)&&AtMostEvery(1ms)"];
+ Replica3 [label="Participates in consensus\nmod::replica OnEvent(pbft_message:1)&&AtMostEvery(1ms)"];
+ Primary -> Replica1 [label="name::pbft_message <PbftMessage> >>PeekCopy #30"];
+ Primary -> Replica2 [label="name::pbft_message <PbftMessage> >>PeekCopy #30"];
+ Primary -> Replica3 [label="name::pbft_message <PbftMessage> >>PeekCopy #30"];
+ Replica1 -> Primary [label="name::feedback <PbftFeedback> >>PeekCopy #10"];
+ Replica2 -> Primary [label="name::feedback <PbftFeedback> >>PeekCopy #10"];
+ Replica3 -> Primary [label="name::feedback <PbftFeedback> >>PeekCopy #10"];
+}
+"#;
+    let path = std::env::temp_dir().join("css_pbft_driver_check.dot");
+    std::fs::write(&path, g).unwrap();
+    let ast = ast::Graph::from_file(path.to_str().unwrap()).expect("parse");
+    let pm = extract_project_model("pbft_check", canonical::Graph::from(ast)).expect("model");
+    let client = pm
+        .actors
+        .iter()
+        .find(|a| a.display_name == "Client")
+        .unwrap();
+    assert!(
+        matches!(client.driver.as_slice(), [ActorDriver::AtLeastEvery(d)] if d.as_millis() == 5000),
+        "Client drivers: {:?}",
+        client.driver
+    );
+    for a in pm.actors.iter().filter(|a| a.display_name == "Replica") {
+        assert!(
+            a.driver
+                .iter()
+                .any(|d| matches!(d, ActorDriver::AtMostEvery(_))),
+            "Replica{:?} drivers: {:?}",
+            a.display_suffix,
+            a.driver
+        );
+        let block = build_driver_block(a);
+        assert!(
+            block.contains("wait_periodic"),
+            "Replica emit missing periodic: {block}"
+        );
+        // This reduced graph has only Primary→Replica (girth 1) so bool wait_avail is correct.
+        assert!(
+            block.contains("wait_avail("),
+            "Replica emit missing wait_avail: {block}"
+        );
+    }
 }
 
 // ss[verify tooling.cargo-driver-strings]

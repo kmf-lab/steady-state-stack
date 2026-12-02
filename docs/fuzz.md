@@ -1,6 +1,8 @@
 # Coverage-guided fuzz (cargo-fuzz)
 
-Parse and protocol edges are fuzzed with **libFuzzer** via `cargo-fuzz`. Actor graphs and live Aeron are **out of scope** for this first campaign (too slow / hang-prone).
+Hang-safe parse, protocol, and packing edges are fuzzed with **libFuzzer** via `cargo-fuzz`. Actor graphs and live Aeron are **out of scope** (too slow / hang-prone).
+
+A scored campaign is **60 seconds per target** (`SS_FUZZ_SECONDS`). Use `SS_FUZZ_SECONDS=20` for a local smoke. There is no GitHub PR fuzz job.
 
 ## Requirements
 
@@ -16,13 +18,17 @@ From the repository root:
 bash scripts/run-fuzz.sh
 ```
 
-Defaults to **20 seconds per target** (`SS_FUZZ_SECONDS`). Skip when nightly or clang is missing:
+Skip when nightly or clang is missing:
 
 ```bash
 SS_SKIP_FUZZ=1 bash scripts/run-fuzz.sh
 ```
 
-`pre-publish.sh` calls the same script after Gate A. Seed corpora live under `core/fuzz/corpus/<target>/`. Crashes land in `core/fuzz/artifacts/` (gitignored).
+`pre-publish.sh` calls the same script after Gate A. Seed corpora live under `core/fuzz/corpus/<target>/seed_*` (hash-named files stay gitignored). Crashes land in `core/fuzz/artifacts/` (gitignored). After a campaign:
+
+```bash
+bash scripts/snapshot-fuzz-campaign.sh
+```
 
 ## Targets
 
@@ -32,6 +38,8 @@ SS_SKIP_FUZZ=1 bash scripts/run-fuzz.sh
 | `fast_protocol_packed` | FAST signed/unsigned long codec | `--features fuzzing` |
 | `cgroup_quota` | cgroup v1/v2 CPU quota parse | `--features fuzzing` |
 | `pack_even_split` | even-split / empty-edge pack | `--features fuzzing` |
+| `pack_kruskal` | Kruskal incidence packing | `--features fuzzing` |
+| `packed_vec` | telemetry packed-vector round-trip | `--features fuzzing` |
 
 Single target:
 
@@ -39,10 +47,21 @@ Single target:
 cd core && cargo +nightly fuzz run aeron_channel_uri -- -max_total_time=60
 ```
 
+## Current score
+
+<!-- CAMPAIGN_CURRENT_START -->
+- **When:** 2026-09-18T20:21:33Z
+- **git:** `ac01dde`  **crate:** 0.3.1
+- **seconds / target:** 60  **targets:** 6
+- **crashes:** 0  (`0 crashes = pass`)
+<!-- CAMPAIGN_CURRENT_END -->
+
 ## Campaign log
 
-| Date | Seconds / target | Crashes | Notes |
-|------|------------------|---------|-------|
-| 2026-09-10 | 20 | (see run output) | Initial four-target program; local/pre-publish only |
+| Date | git | Seconds / target | Crashes | Notes |
+|------|-----|------------------|---------|-------|
+<!-- CAMPAIGN_LOG_ROWS -->
+| 2026-09-18 | `ac01dde` | 60 | 0 | 6 hang-safe targets; local/pre-publish |
+| 2026-09-10 | | 20 | (see run output) | Initial four-target program; local/pre-publish only |
 
-Update this table after each campaign. A crash is a defect: fix the production code, then re-run. Do not weaken the harness to hide `CString::new` failures on `Channel::cstring`.
+Update this table after each campaign (`scripts/snapshot-fuzz-campaign.sh`). A crash is a defect: fix the production code, then re-run. Do not weaken the harness to hide `CString::new` failures on `Channel::cstring`. Do not call `add_vec` with a shorter vector than the previous (documented panic).

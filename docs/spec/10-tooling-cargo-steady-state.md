@@ -2,13 +2,19 @@
 
 **Who should read this:** Contributors to the CLI/codegen crate.
 
-**See also:** `cargo-steady-state/src/`, CHANGELOG **0.3.1** tooling section.
+**See also:** `cargo-steady-state/src/`, CHANGELOG **Unreleased** / **0.3.1** tooling section.
 
 ---
 
 ss[tooling.cargo-driver-strings]
 
-Generated actors MUST emit `wait_avail` / `wait_vacant` for single-lane drivers and `wait_avail_bundle` / `wait_vacant_bundle` for multi-lane EventDriven/CapacityDriven paths per current templates.
+Generated actors MUST emit waits per the current driver contract:
+
+- **Single lane:** `wait_avail` / `wait_vacant`.
+- **Multi-lane OnEvent with no third field** (ready count defaults to 1): `wait_for_index!(actor.wait_avail_index(&mut name_rx, &index_wait_counts_uniform_usize(threshold, GIRTH)) => name_idx)`.
+- **Multi-lane OnEvent/OnCapacity with a third field** (percent or explicit count): deprecated `wait_*_bundle` (K-of-N). Generated `internal_behavior` carries `#[allow(deprecated)]`.
+- **Multi-lane OnCapacity with no third field:** full-girth `wait_vacant_bundle`. MUST NOT map to `wait_vacant_index`.
+- MUST NOT emit `wait_avail_vacant_index`.
 
 **Tier:** 0 (CLI impl)
 
@@ -16,7 +22,7 @@ Generated actors MUST emit `wait_avail` / `wait_vacant` for single-lane drivers 
 
 ss[tooling.cargo-percent-parse]
 
-`extract_percent` and bundle percent parsing MUST handle decimal edge cases without panicking on short driver vectors.
+`extract_percent` and bundle percent parsing MUST handle decimal edge cases without panicking on short driver vectors. Ready counts from percent or explicit third fields MUST clamp to `[1, girth]`.
 
 **Tier:** 0
 
@@ -24,7 +30,7 @@ ss[tooling.cargo-percent-parse]
 
 ss[tooling.cargo-bundle-codegen]
 
-CapacityDriven bundle codegen MUST NOT read past the end of the driver vector (no `v[2]` when len == 2).
+CapacityDriven / EventDriven bundle codegen MUST NOT read past the end of the driver vector (use `v.get(1)` / `v.get(2)`; no `v[2]` when len == 2). Suffix actors MUST match `display_name` + `display_suffix` (formal name), not the bare display name against a unified node id.
 
 **Tier:** 0
 
@@ -32,15 +38,15 @@ CapacityDriven bundle codegen MUST NOT read past the end of the driver vector (n
 
 ss[tooling.cargo-capacity-driven]
 
-`build_driver_block` MUST cover `AtMostEvery`, `Other`, and `AtLeastEvery` + `EventDriven` combinations used in production templates.
+`build_driver_block` MUST cover `AtMostEvery`, `Other`, and `AtLeastEvery` + `EventDriven` combinations used in production templates. `await_for_all_or_proceed_upon!` MUST stay within 5 futures (nest extras in `wait_for_all!` with a warning).
 
 **Tier:** 1
 
 ---
 
-ss[tooling.cargo-index-wait-deferred]
+ss[tooling.cargo-index-wait]
 
-Codegen MUST NOT emit `wait_*_index` until templates pin a `steady_state` release that exports those APIs (documented deferral).
+Codegen MUST emit `wait_for_index!` + `wait_avail_index` + `index_wait_counts_uniform_usize` for multi-lane OnEvent with no third field, and MUST keep deprecated `wait_*_bundle` for percent / explicit K-of-N and for full-girth OnCapacity.
 
 **Tier:** 1
 
@@ -54,4 +60,4 @@ Codegen MUST NOT emit `wait_*_index` until templates pin a `steady_state` releas
 | `tooling.cargo-percent-parse` | Percent parsing | 0 |
 | `tooling.cargo-bundle-codegen` | Safe bundle codegen | 0 |
 | `tooling.cargo-capacity-driven` | CapacityDriven blocks | 1 |
-| `tooling.cargo-index-wait-deferred` | Index wait deferral | 1 |
+| `tooling.cargo-index-wait` | Index wait emission | 1 |

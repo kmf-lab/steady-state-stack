@@ -67,6 +67,7 @@ pub async fn run{%- if has_bundles -%}<{% endif -%}
   } {% endif %}
 }
 
+#[allow(deprecated)]
 async fn internal_behavior<A: SteadyActor{%- if has_bundles -%},{% endif -%}
     {%- for channel in rx_channels -%}
         {%- if channel.len()>1 %}const {{channel[0].name|uppercase}}_RX_GIRTH:usize

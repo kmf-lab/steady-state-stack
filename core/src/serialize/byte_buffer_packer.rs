@@ -109,7 +109,9 @@ impl<T> PackedVecWriter<T>
             self.previous.len()
         );
 
-        if !self.sync_required.load(Ordering::SeqCst) {
+        if !self.sync_required.load(Ordering::SeqCst)
+            && source.len() == self.previous.len()
+        {
             // Compute which numbers changed (1 if changed, 0 otherwise)
             let zero = T::zero();
             let previous_iter = self.previous.iter().chain(std::iter::repeat(&zero));
@@ -143,7 +145,9 @@ impl<T> PackedVecWriter<T>
 
             self.delta_write_count += 1;
         } else {
-            // Negative length denotes a full record
+            // Full record when sync is required *or* the vector grew.
+            // Delta encoding only covers `previous.len()` slots; a longer
+            // `source` would drop the tail on restore (fuzz: empty then grow).
             write_long_signed(-(source.len() as i64), target);
             source.iter().for_each(|s| write_long_signed((*s).into() as i64, target));
 
@@ -185,12 +189,12 @@ impl<T> PackedVecReader<T>
     /// An `Option` containing the restored vector or `None` if the read failed.
     #[allow(dead_code)]
     // ss[impl stream.control-payload]
-    fn restore_vec(&mut self, buffer: &mut Bytes) -> Option<Vec<T>> {
+    pub(crate) fn restore_vec(&mut self, buffer: &mut Bytes) -> Option<Vec<T>> {
         // Read the length of chunks
         let chunks_len = read_long_signed(buffer)?;
 
         let mut result: Vec<T> = Vec::with_capacity(self.previous.len());
-        if chunks_len.is_positive() {
+        if chunks_len > 0 {
             // Read the bitmask chunks and reconstruct the bitmask
             let mut bitmask: Vec<u8> = Vec::new();
             for _ in 0..chunks_len {
@@ -214,11 +218,16 @@ impl<T> PackedVecReader<T>
                     result.push(prev);
                 }
             }
-        } else {
-            // Read the full vector
+        } else if chunks_len < 0 {
+            // Negative length denotes a full record
             for _ in 0..(-chunks_len) {
                 result.push(T::from(read_long_signed(buffer)?));
             }
+        } else {
+            // Zero chunks: no-change delta (all bits truncated), or empty full sync.
+            // Must keep previous; treating 0 as "full record of length 0" wipes history
+            // (fuzz: first=[-1], second=[-1]).
+            result.extend_from_slice(&self.previous);
         }
         self.previous.clear();
         self.previous.extend_from_slice(&result);
@@ -310,6 +319,86 @@ mod tests {
         assert_eq!(restored_vec.expect("iternal error"), new_vec);
     }
 
+    #[test]
+    // ss[verify stream.control-payload]
+    // ss[verify verify.process.fuzz]
+    fn packed_vec_sync_then_delta_round_trip() {
+        let mut writer = PackedVecWriter::<i64>::new();
+        let mut reader: PackedVecReader<i64> = PackedVecReader {
+            previous: Vec::new(),
+        };
+
+        let first = vec![1i64, 2, 3];
+        let mut buffer = BytesMut::new();
+        writer.add_vec(&mut buffer, &first);
+        let got = reader
+            .restore_vec(&mut buffer.freeze())
+            .expect("first restore");
+        assert_eq!(got, first);
+
+        let second = vec![1i64, 2, 4, 5];
+        let mut buffer = BytesMut::new();
+        writer.add_vec(&mut buffer, &second);
+        let got = reader
+            .restore_vec(&mut buffer.freeze())
+            .expect("second restore");
+        assert_eq!(got, second);
+    }
+
+    #[test]
+    // ss[verify stream.control-payload]
+    // ss[verify verify.process.fuzz]
+    fn packed_vec_empty_then_grow_round_trip() {
+        // libFuzzer seed `two-i16-vecs`: empty first write, then a longer second.
+        let mut writer = PackedVecWriter::<i64>::new();
+        let mut reader: PackedVecReader<i64> = PackedVecReader {
+            previous: Vec::new(),
+        };
+
+        let first: Vec<i64> = Vec::new();
+        let mut buffer = BytesMut::new();
+        writer.add_vec(&mut buffer, &first);
+        let got = reader
+            .restore_vec(&mut buffer.freeze())
+            .expect("empty restore");
+        assert_eq!(got, first);
+
+        let second = vec![26925i64, 11574];
+        let mut buffer = BytesMut::new();
+        writer.add_vec(&mut buffer, &second);
+        let got = reader
+            .restore_vec(&mut buffer.freeze())
+            .expect("grow restore");
+        assert_eq!(got, second);
+    }
+
+    #[test]
+    // ss[verify stream.control-payload]
+    // ss[verify verify.process.fuzz]
+    fn packed_vec_identical_delta_keeps_values() {
+        // libFuzzer: first=[-1], second=[-1] wrote chunk-count 0 (no changes).
+        let mut writer = PackedVecWriter::<i64>::new();
+        let mut reader: PackedVecReader<i64> = PackedVecReader {
+            previous: Vec::new(),
+        };
+
+        let first = vec![-1i64];
+        let mut buffer = BytesMut::new();
+        writer.add_vec(&mut buffer, &first);
+        let got = reader
+            .restore_vec(&mut buffer.freeze())
+            .expect("first restore");
+        assert_eq!(got, first);
+
+        let second = vec![-1i64];
+        let mut buffer = BytesMut::new();
+        writer.add_vec(&mut buffer, &second);
+        let got = reader
+            .restore_vec(&mut buffer.freeze())
+            .expect("identical delta restore");
+        assert_eq!(got, second);
+    }
+
     // Add more tests to cover different scenarios
     #[test]
     // ss[verify stream.control-payload]
@@ -398,6 +487,55 @@ mod tests {
             let restored = reader
                 .restore_vec(&mut buffer.freeze())
                 .expect("delta round-trip");
+            prop_assert_eq!(&restored, &next);
+        }
+
+        /// Property: a no-change delta (chunk-count 0) restores the previous vector.
+        #[test]
+        // ss[verify stream.control-payload]
+        // ss[verify verify.process.proptest]
+        // ss[verify verify.process.fuzz]
+        fn proptest_packed_vec_roundtrip_unchanged(
+            prev in prop::collection::vec(-1000i64..1000, 1..16),
+        ) {
+            let mut writer: PackedVecWriter<i64> = PackedVecWriter {
+                previous: prev.clone(),
+                sync_required: Arc::new(AtomicBool::from(false)),
+                delta_write_count: 0,
+            };
+            let mut reader: PackedVecReader<i64> = PackedVecReader {
+                previous: prev.clone(),
+            };
+            let mut buffer = BytesMut::new();
+            writer.add_vec(&mut buffer, &prev);
+            let restored = reader
+                .restore_vec(&mut buffer.freeze())
+                .expect("unchanged delta round-trip");
+            prop_assert_eq!(&restored, &prev);
+        }
+
+        /// Property: growing the vector (length change) round-trips via a full sync.
+        #[test]
+        // ss[verify stream.control-payload]
+        // ss[verify verify.process.proptest]
+        // ss[verify verify.process.fuzz]
+        fn proptest_packed_vec_roundtrip_grow(
+            prev in prop::collection::vec(-1000i64..1000, 0..12),
+            extra in prop::collection::vec(-1000i64..1000, 1..8),
+        ) {
+            let mut next = prev.clone();
+            next.extend(extra);
+            let mut writer: PackedVecWriter<i64> = PackedVecWriter {
+                previous: prev.clone(),
+                sync_required: Arc::new(AtomicBool::from(false)),
+                delta_write_count: 0,
+            };
+            let mut reader: PackedVecReader<i64> = PackedVecReader { previous: prev };
+            let mut buffer = BytesMut::new();
+            writer.add_vec(&mut buffer, &next);
+            let restored = reader
+                .restore_vec(&mut buffer.freeze())
+                .expect("grow round-trip");
             prop_assert_eq!(&restored, &next);
         }
 
