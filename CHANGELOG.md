@@ -35,6 +35,7 @@ All notable changes to this project are documented in this file.
 - Security floor: `rustls-ffi` 0.15.7 or later in the build and dev dependencies of `steady_state` (RUSTSEC-2026-0413). `curl-sys` pulls `rustls-ffi` for `isahc`; without the floor, Cargo can select 0.15.0.
 - Security floor: pin `rustls` to 0.23.46. `rustls-ffi` 0.15.7 requires that exact version; without the pin, `cargo outdated` selects 0.23.47 and fails. `pre-publish.sh` runs `cargo outdated --exclude rustls` for the same reason.
 - Tooling: `tempfile` is only a dev-dependency. It was unused in `[dependencies]` and `[build-dependencies]` (`cargo::unused_dependencies`). All uses are in `#[cfg(test)]` modules.
+- Tooling: remove the unused always-on `winapi` dependency. Windows still uses the optional `[target.'cfg(windows)'.dependencies]` entry, which `core_affinity` and `core_display` enable.
 
 ### Tooling: no Python
 
