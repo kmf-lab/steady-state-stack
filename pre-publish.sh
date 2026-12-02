@@ -103,9 +103,13 @@ fi
 echo "---------------------------------------------------------------------------------"
 echo "------------ scoped cargo-mutants — scripts/run-mutants-iterate.sh ---------------"
 echo "---------------------------------------------------------------------------------"
-echo "File-scoped (not whole crate). Default SS_MUTANTS_FILE=dot_unify.rs."
+echo "Stage-1 modules from core/mutants.toml examine_globs. Set SS_MUTANTS_FILE=<file> for one file."
 echo "Skip with SS_SKIP_MUTANTS=1 if cargo-mutants is unavailable."
-bash scripts/run-mutants-iterate.sh -f "${SS_MUTANTS_FILE:-dot_unify.rs}"
+if [ -n "${SS_MUTANTS_FILE:-}" ]; then
+    bash scripts/run-mutants-iterate.sh -f "${SS_MUTANTS_FILE}"
+else
+    bash scripts/run-mutants-iterate.sh
+fi
 exit_code=$?
 if [ $exit_code -ne 0 ]; then
     echo "cargo-mutants campaign failed with exit code $exit_code"
