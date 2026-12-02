@@ -132,7 +132,7 @@ tokio            = { version = "1.54.1", optional = true, default-features = fal
 # Blocking HTTP for optional `lambda` Runtime API (no Tokio).
 ureq             = { version = "3.5.2", optional = true, default-features = false, features = ["rustls"] }
 # Security floors (lambda only, no new crates): ureq pulls these; the minimums block known advisories.
-rustls           = { version = "0.23.46", optional = true, default-features = false }   # RUSTSEC-2026-0346..0349
+rustls           = { version = "=0.23.46", optional = true, default-features = false }  # RUSTSEC-2026-0346..0349; rustls-ffi 0.15.7 pins =0.23.46
 rustls-webpki    = { version = "0.103.17", optional = true, default-features = false }  # RUSTSEC-2026-0382
 webpki-roots     = { version = "1.0.12", optional = true, default-features = false }    # RUSTSEC-2026-0381
 #futures-lite = "2.6.0"

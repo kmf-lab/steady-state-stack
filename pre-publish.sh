@@ -130,7 +130,7 @@ fi
 # Build documentation like on docs.rs server
 # Consider running this only when documentation changes to save time
 cd core
-RUSTDOCFLAGS="--cfg=docsrs" cargo rustdoc 2>&1 | tee cargo_rustdoc.txt
+RUSTDOCFLAGS="--cfg=docsrs" cargo rustdoc 2>&1 | tee ../cargo_rustdoc.txt
 exit_code=$?
 if [ $exit_code -ne 0 ]; then
     echo "Docs build failed with exit code $exit_code"
@@ -145,7 +145,8 @@ cd ..
 # Consider running these periodically rather than before every release to save time
 cargo install cargo-outdated
 echo "cargo outdated"
-cargo outdated | tee cargo_outdated.txt
+# rustls-ffi 0.15.7 pins rustls =0.23.46. cargo outdated rewrites the rustls floor to 0.23.47 and then fails to resolve.
+cargo outdated --exclude rustls 2>&1 | tee cargo_outdated.txt
 
 if ! command -v cargo-audit &> /dev/null; then
     echo "cargo-audit not found, installing..."

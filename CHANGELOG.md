@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file.
 - `packed_vec` grow and zero-chunk fix in `core/src/serialize/byte_buffer_packer.rs`.
 - rustdoc: eight module headers put `Tx<T>`, `Rx<T>` and `StreamTx<...>` in backticks. `cargo rustdoc` has no "unclosed HTML tag" warnings.
 - Security floor: `rustls-ffi` 0.15.7 or later in the build and dev dependencies of `steady_state` (RUSTSEC-2026-0413). `curl-sys` pulls `rustls-ffi` for `isahc`; without the floor, Cargo can select 0.15.0.
+- Security floor: pin `rustls` to 0.23.46. `rustls-ffi` 0.15.7 requires that exact version; without the pin, `cargo outdated` selects 0.23.47 and fails. `pre-publish.sh` runs `cargo outdated --exclude rustls` for the same reason.
 
 ### Tooling: no Python
 
