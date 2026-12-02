@@ -1,0 +1,5 @@
+digraph G {
+  A [label="mod::a\nAtLeastEvery(1ms)"];
+  B [label="mod::b\nOnEvent(x:1)"];
+  A -> B [label="name::x <u64> >>Take #8"];
+}

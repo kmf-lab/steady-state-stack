@@ -1,0 +1,3 @@
+# The fuzz crate compiles ../src/templates.rs, so askama must find ../templates.
+[general]
+dirs = ["../templates"]

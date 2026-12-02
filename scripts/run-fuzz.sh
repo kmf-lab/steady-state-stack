@@ -8,7 +8,7 @@
 #   SS_SKIP_FUZZ=1          Exit 0 without running (no nightly/clang, or release skip).
 #   SS_FUZZ_SECONDS=60      libFuzzer -max_total_time per target (default 60).
 #                           Use 20 for a local smoke.
-#   SS_FUZZ_TARGETS         Space-separated target list (default: all nine).
+#   SS_FUZZ_TARGETS         Space-separated target list (default: all twelve; dot_project_model runs in cargo-steady-state/fuzz).
 #
 # Requires nightly Rust and clang (libFuzzer). Does not run on GitHub PRs.
 
@@ -24,7 +24,7 @@ if [[ "${SS_SKIP_FUZZ:-0}" == "1" ]]; then
 fi
 
 : "${SS_FUZZ_SECONDS:=60}"
-: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec telemetry_host_port telemetry_http aeron_fragments}"
+: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec telemetry_host_port telemetry_http aeron_fragments rust_log_spec persistent_state dot_project_model}"
 
 # Isolate from a shared CARGO_TARGET_DIR (cargo-fuzz owns this workspace).
 export CARGO_TARGET_DIR="${REPO_ROOT}/core/fuzz/target"
@@ -62,9 +62,16 @@ echo "cargo-fuzz campaign: ${SS_FUZZ_SECONDS}s per target"
 echo "targets: ${SS_FUZZ_TARGETS}"
 echo "CARGO_TARGET_DIR=${CARGO_TARGET_DIR}"
 
-cd "${REPO_ROOT}/core"
 fail=0
 for target in ${SS_FUZZ_TARGETS}; do
+  # The DOT reader fuzz crate lives beside the generator, not beside the core crate.
+  if [[ "${target}" == "dot_project_model" ]]; then
+    fuzz_dir="${REPO_ROOT}/cargo-steady-state"
+  else
+    fuzz_dir="${REPO_ROOT}/core"
+  fi
+  export CARGO_TARGET_DIR="${fuzz_dir}/fuzz/target"
+  cd "${fuzz_dir}"
   echo "---------------------------------------------------------------------------------"
   echo "fuzz target: ${target}  (-max_total_time=${SS_FUZZ_SECONDS})"
   start_ns="$(date +%s%N)"

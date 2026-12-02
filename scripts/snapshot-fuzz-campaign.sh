@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# ss[impl verify.process.fuzz+3]
+# ss[impl verify.process.fuzz+4]
 # Record a slim cargo-fuzz campaign ledger (0 crashes = pass).
 #
 # Usage (from repository root):
 #   bash scripts/snapshot-fuzz-campaign.sh
 #
-# Reads core/fuzz/artifacts/ (gitignored). Writes docs/fuzz/latest/campaign.json
+# Reads core/fuzz/artifacts/ and cargo-steady-state/fuzz/artifacts/ (gitignored). Writes docs/fuzz/latest/campaign.json
 # and refreshes the current-score block in docs/fuzz.md.
 
 set -euo pipefail
@@ -17,18 +17,20 @@ cd "${REPO_ROOT}"
 LEDGER="${REPO_ROOT}/docs/fuzz/latest"
 DOC="${REPO_ROOT}/docs/fuzz.md"
 ART="${REPO_ROOT}/core/fuzz/artifacts"
+ART_CLI="${REPO_ROOT}/cargo-steady-state/fuzz/artifacts"
 mkdir -p "${LEDGER}"
 
 : "${SS_FUZZ_SECONDS:=60}"
-: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec}"
+: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec telemetry_host_port telemetry_http aeron_fragments rust_log_spec persistent_state dot_project_model}"
 
 count_crashes() {
-  if [[ ! -d "${ART}" ]]; then
-    echo 0
-    return
-  fi
-  # libFuzzer crash/leak files, not seed corpora.
-  find "${ART}" -type f \( -name 'crash-*' -o -name 'leak-*' -o -name 'timeout-*' -o -name 'oom-*' \) 2>/dev/null | wc -l | tr -d ' '
+  local dir total=0 n
+  for dir in "${ART}" "${ART_CLI}"; do
+    [[ -d "${dir}" ]] || continue
+    n="$(find "${dir}" -type f \( -name 'crash-*' -o -name 'leak-*' -o -name 'timeout-*' -o -name 'oom-*' \) 2>/dev/null | wc -l | tr -d ' ')"
+    total=$((total + n))
+  done
+  echo "${total}"
 }
 
 scored="$(date -u +%Y-%m-%dT%H:%M:%SZ)"

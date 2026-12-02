@@ -11,6 +11,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 arbitrary = { version = "1", features = ["derive"] }
 bytes = "1"
+serde_json = "1"
 
 [dependencies.steady_state]
 path = ".."
@@ -79,6 +80,20 @@ bench = false
 [[bin]]
 name = "aeron_fragments"
 path = "fuzz_targets/aeron_fragments.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rust_log_spec"
+path = "fuzz_targets/rust_log_spec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "persistent_state"
+path = "fuzz_targets/persistent_state.rs"
 test = false
 doc = false
 bench = false

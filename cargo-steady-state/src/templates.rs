@@ -197,6 +197,15 @@ impl Actor {
     
 }
 
+/// The project that the generator writes: its name, its actors, and its channel bundles.
+#[derive(Default)]
+// ss[related tooling.cargo-driver-strings]
+pub(crate) struct ProjectModel {
+    pub(crate) name: String,
+    pub(crate) actors: Vec<Actor>,
+    pub(crate) channels: Vec<Vec<Channel>>,
+}
+
 
 
 

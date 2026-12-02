@@ -43,6 +43,11 @@ bash scripts/snapshot-fuzz-campaign.sh
 | `telemetry_host_port` | telemetry bind address `host:port` parse | `--features fuzzing` |
 | `telemetry_http` | telemetry HTTP request handler (one raw request in, response out) | `--features fuzzing` |
 | `aeron_fragments` | Aeron fragment reassembly into a stream channel (no media driver) | `--features fuzzing` |
+| `rust_log_spec` | `RUST_LOG` level parse; bare names and module prefix | `--features fuzzing` |
+| `persistent_state` | persistent-state JSON load; must agree with a plain JSON parse | `--features fuzzing` |
+| `dot_project_model` | `cargo-steady-state` DOT file read and project model extract (crate `cargo-steady-state/fuzz`) | in-tree source |
+
+The `dot_project_model` target has its own fuzz crate in `cargo-steady-state/fuzz`. `scripts/run-fuzz.sh` runs it, and its crashes land in `cargo-steady-state/fuzz/artifacts/`.
 
 Single target:
 

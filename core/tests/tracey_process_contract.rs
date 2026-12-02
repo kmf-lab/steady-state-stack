@@ -202,7 +202,7 @@ fn coverage_merge_combines_feature_set_lcov_fixtures() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// ss[verify verify.process.fuzz+3]
+// ss[verify verify.process.fuzz+4]
 #[test]
 fn fuzz_targets_exist_and_skip_flag_is_honored() {
     let root = repo_root();
@@ -234,12 +234,16 @@ fn fuzz_targets_exist_and_skip_flag_is_honored() {
         "telemetry_host_port",
         "telemetry_http",
         "aeron_fragments",
+        "rust_log_spec",
+        "persistent_state",
     ] {
         let path = root
             .join("core/fuzz/fuzz_targets")
             .join(format!("{target}.rs"));
         assert!(path.is_file(), "missing fuzz target {}", path.display());
     }
+    let dot_target = root.join("cargo-steady-state/fuzz/fuzz_targets/dot_project_model.rs");
+    assert!(dot_target.is_file(), "missing fuzz target {}", dot_target.display());
     let skip = output_ok(
         Command::new("bash")
             .arg(&script)

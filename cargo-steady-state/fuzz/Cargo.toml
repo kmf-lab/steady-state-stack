@@ -1,0 +1,28 @@
+[package]
+name = "cargo-steady-state-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+# The fuzz target compiles the generator source files from ../src with #[path].
+# Keep these versions the same as in ../Cargo.toml.
+[dependencies]
+libfuzzer-sys = "0.4"
+log = "0.4.35"
+dot-parser = "0.6.1"
+askama = "0.16.1"
+num-traits = "0.2.19"
+
+# Isolated from the workspace so cargo-fuzz owns this package graph.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "dot_project_model"
+path = "fuzz_targets/dot_project_model.rs"
+test = false
+doc = false
+bench = false

@@ -5,40 +5,40 @@
 use bytes::{Bytes, BytesMut};
 
 /// Parse cgroup v2 `cpu.max` quota/period into a core count.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl troupe.dynamic-slot-budget+2]
 pub fn parse_cgroup_v2_quota(quota: &str, period: &str) -> Option<usize> {
     crate::actor_builder::slot_budget::parse_cgroup_v2_quota(quota, period)
 }
 
 /// Parse cgroup v1 `cpu.cfs_quota_us` / `cpu.cfs_period_us` into a core count.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl troupe.dynamic-slot-budget+2]
 pub fn parse_cgroup_v1_quota_us(quota: &str, period: &str) -> Option<usize> {
     crate::actor_builder::slot_budget::parse_cgroup_v1_quota_us(quota, period)
 }
 
 /// Even-split packable actor ids into at most `slots` clusters.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl troupe.dynamic-no-incidence-fallback+2]
 pub fn even_split(actor_ids: &[usize], slots: usize) -> Vec<Vec<usize>> {
     crate::actor_builder::pack::even_split(actor_ids, slots)
 }
 
 /// Pack actor ids; empty incidence falls back to [`even_split`].
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl troupe.dynamic-no-incidence-fallback+2]
 pub fn pack_actors(actor_ids: &[usize], slots: usize) -> Vec<Vec<usize>> {
     crate::actor_builder::pack::pack_actors(actor_ids, &[], slots)
 }
 
 /// Kruskal incidence edge (`troupe.dynamic-kruskal-capacity`).
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl troupe.dynamic-kruskal-capacity+2]
 pub use crate::actor_builder::pack::{BundleFamily, PackEdge};
 
 /// Kruskal-style clustering on incidence edges (no OS threads).
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl troupe.dynamic-kruskal-capacity+2]
 pub fn pack_kruskal(
     actor_ids: &[usize],
@@ -52,7 +52,7 @@ pub fn pack_kruskal(
 ///
 /// A `second` shorter than `first` is skipped: [`PackedVecWriter::add_vec`]
 /// documents a panic on shrink, and that contract is not a fuzz finding.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl stream.control-payload]
 pub fn packed_vec_round_trip(first: &[i64], second: Option<&[i64]>) {
     use crate::serialize::byte_buffer_packer::{PackedVecReader, PackedVecWriter};
@@ -84,42 +84,42 @@ pub fn packed_vec_round_trip(first: &[i64], second: Option<&[i64]>) {
 }
 
 /// Read a FAST signed long; `None` on empty or invalid data.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl stream.control-payload]
 pub fn read_long_signed(byte_buffer: &mut Bytes) -> Option<i64> {
     crate::serialize::fast_protocol_packed::read_long_signed(byte_buffer)
 }
 
 /// Read a FAST unsigned long; `None` on empty or invalid data.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl stream.control-payload]
 pub fn read_long_unsigned(byte_buffer: &mut Bytes) -> Option<u64> {
     crate::serialize::fast_protocol_packed::read_long_unsigned(byte_buffer)
 }
 
 /// Write a FAST signed long.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl stream.control-payload]
 pub fn write_long_signed(value: i64, byte_buffer: &mut BytesMut) {
     crate::serialize::fast_protocol_packed::write_long_signed(value, byte_buffer)
 }
 
 /// Write a FAST unsigned long.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl stream.control-payload]
 pub fn write_long_unsigned(value: u64, byte_buffer: &mut BytesMut) {
     crate::serialize::fast_protocol_packed::write_long_unsigned(value, byte_buffer)
 }
 
 /// Parse a telemetry bind address of the form `host:port`.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl telemetry.builtin-server+2]
 pub fn parse_host_port(addr: &str) -> Option<(String, u16)> {
     crate::telemetry::metrics_server::parse_host_port(addr)
 }
 
 /// Serve one raw request through the telemetry HTTP handler; return the response bytes.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl telemetry.builtin-server+2]
 pub fn telemetry_http_response(request: &[u8]) -> Vec<u8> {
     crate::telemetry::metrics_server::fuzz_serve_request(request)
@@ -145,7 +145,7 @@ pub struct AeronFragment {
 /// - No message is larger than the payload channel.
 ///
 /// The function panics if the stream stalls, loses bytes, or mixes sessions.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl distributed.aqueduct-stream]
 pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
     use std::collections::HashMap;
@@ -208,4 +208,32 @@ pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
     assert!(tx.ready_msg_session.is_empty(), "ready messages left after flush and drain");
     expected.retain(|_, v| !v.is_empty());
     assert_eq!(got, expected, "reassembled bytes per session");
+}
+
+/// Parse a `RUST_LOG` style spec into a log level.
+// ss[impl verify.process.fuzz+4]
+// ss[impl api.log-capture+2]
+pub fn parse_rust_log_level(spec: &str) -> crate::LogLevel {
+    crate::logging_util::steady_logger::parse_rust_log_spec(spec)
+}
+
+/// Load persistent state from raw file bytes; `None` when the bytes are not a valid state file.
+///
+/// The bytes go through a temp file and `new_persistent_state`, the same path as a real restart.
+// ss[impl verify.process.fuzz+4]
+// ss[impl state.persistent-load]
+pub fn load_persistent_state(bytes: &[u8]) -> Option<Vec<i64>> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+    let path = std::env::temp_dir().join(format!(
+        "ss-fuzz-state-{}-{}.json",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::write(&path, bytes).expect("write fuzz state file");
+    let state = crate::state_management::new_persistent_state::<Vec<i64>, _>(&path);
+    let loaded = state.try_lock_sync().map(|guard| guard.clone());
+    drop(state);
+    let _ = std::fs::remove_file(&path);
+    loaded
 }

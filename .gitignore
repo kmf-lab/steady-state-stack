@@ -80,3 +80,9 @@ cargo_build_release.txt
 .aider*
 cargo_llvm_cov.txt
 cargo_test_lambda_sigterm.txt
+# cargo-steady-state DOT reader fuzz crate: same rules as core/fuzz.
+cargo-steady-state/fuzz/target/
+cargo-steady-state/fuzz/artifacts/
+cargo-steady-state/fuzz/corpus/**
+!cargo-steady-state/fuzz/corpus/**/
+!cargo-steady-state/fuzz/corpus/**/seed_*

@@ -480,7 +480,7 @@ impl futures::io::AsyncWrite for FuzzStream {
 /// Serves one raw request through the telemetry HTTP handler and returns the response bytes.
 ///
 /// The disk write of `logs/graph.dot` is disabled, so a fuzz run does not write files.
-// ss[impl verify.process.fuzz+3]
+// ss[impl verify.process.fuzz+4]
 // ss[impl telemetry.builtin-server+2]
 #[cfg(feature = "fuzzing")]
 pub(crate) fn fuzz_serve_request(request: &[u8]) -> Vec<u8> {

@@ -23,14 +23,6 @@ use clap::*;
 use crate::args::Args;
 use crate::templates::*;
 
-#[derive(Default)]
-// ss[related tooling.cargo-driver-strings]
-struct ProjectModel {
-    pub(crate) name: String,
-    pub(crate) actors: Vec<Actor>,
-    pub(crate) channels: Vec<Vec<Channel>>,
-}
-
 //TODO: code gen organize by flow. take actors and create them from inputs down to outputs???
 
 // ss[related tooling.cargo-driver-strings]

@@ -29,8 +29,8 @@ pub(crate) const FILE_SIZE_GATE_SCRIPT: &str = "scripts/check-file-size.sh";
 /// Merged LCOV output from Gate B (`run-llvm-cov-release.sh`).
 pub(crate) const MERGED_LCOV_OUTPUT: &str = "merged.lcov";
 
-// ss[impl verify.process.fuzz+3]
-/// Bounded cargo-fuzz campaign script (nine hang-safe parse/pack/protocol/telemetry/reassembly targets under `core/fuzz`).
+// ss[impl verify.process.fuzz+4]
+/// Bounded cargo-fuzz campaign script (twelve hang-safe parse, pack, protocol, telemetry, state, and DOT targets under `core/fuzz` and `cargo-steady-state/fuzz`).
 pub(crate) const FUZZ_CAMPAIGN_SCRIPT: &str = "scripts/run-fuzz.sh";
 
 // ss[impl verify.process.mutants]
