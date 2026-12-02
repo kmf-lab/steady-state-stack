@@ -193,6 +193,14 @@ ss[api.actor-support]
 
 ---
 
+ss[api.stream-bundle-guards]
+
+`StreamTxBundle` MUST be the vector of locked `StreamTx` guards that a stream sender bundle lock returns. `StreamRxBundle` MUST be the vector of locked `StreamRx` guards that a stream receiver bundle lock returns.
+
+**Tier:** 1
+
+---
+
 ## Index
 
 | Id | Summary | Tier |
@@ -220,3 +228,4 @@ ss[api.actor-support]
 | `api.log-capture` | Test log capture and logger level | 1 |
 | `api.monitor-metadata` | Monitor metadata types | 1 |
 | `api.actor-support` | NonSendWrapper, SlotBudget, futures, Eye | 1 |
+| `api.stream-bundle-guards` | Locked stream bundle guard vectors | 1 |

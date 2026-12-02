@@ -202,10 +202,12 @@ impl<T: StreamControlItem, const GIRTH: usize> SteadyStreamTxBundleTrait<T, GIRT
 
 /// Type alias for a vector of locked transmitter stream guards.
 // ss[related distributed.aqueduct-stream]
+// ss[impl api.stream-bundle-guards]
 pub type StreamTxBundle<'a, T> = Vec<MutexGuard<'a, StreamTx<T>>>;
 
 /// Type alias for a vector of locked receiver stream guards.
 // ss[related distributed.aqueduct-stream]
+// ss[impl api.stream-bundle-guards]
 pub type StreamRxBundle<'a, T> = Vec<MutexGuard<'a, StreamRx<T>>>;
 
 /// Trait for managing a bundle of transmitter channels during runtime.

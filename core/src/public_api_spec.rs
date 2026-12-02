@@ -417,3 +417,25 @@ mod public_module_items_behavior {
         });
     }
 }
+
+#[cfg(test)]
+mod stream_bundle_guard_behavior {
+    use crate::distributed::aqueduct_stream::{StreamRxBundle, StreamTxBundle};
+    use crate::*;
+
+    // ss[verify api.stream-bundle-guards]
+    #[test]
+    fn stream_bundle_locks_return_guard_vectors() {
+        let mut graph = GraphBuilder::for_testing().build(());
+        let (txb, rxb) = graph
+            .channel_builder()
+            .with_capacity(8)
+            .build_stream_bundle::<StreamIngress, 2>(64);
+        let txb = txb.clone();
+        let rxb = rxb.clone();
+        let tx_guards: StreamTxBundle<'_, StreamIngress> = futures::executor::block_on(txb.lock());
+        let rx_guards: StreamRxBundle<'_, StreamIngress> = futures::executor::block_on(rxb.lock());
+        assert_eq!(tx_guards.len(), 2);
+        assert_eq!(rx_guards.len(), 2);
+    }
+}
