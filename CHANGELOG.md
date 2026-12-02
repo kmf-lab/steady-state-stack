@@ -36,6 +36,7 @@ All notable changes to this project are documented in this file.
 - Security floor: pin `rustls` to 0.23.46. `rustls-ffi` 0.15.7 requires that exact version; without the pin, `cargo outdated` selects 0.23.47 and fails. `pre-publish.sh` runs `cargo outdated --exclude rustls` for the same reason.
 - Tooling: `tempfile` is only a dev-dependency. It was unused in `[dependencies]` and `[build-dependencies]` (`cargo::unused_dependencies`). All uses are in `#[cfg(test)]` modules.
 - Tooling: remove the unused always-on `winapi` dependency. Windows still uses the optional `[target.'cfg(windows)'.dependencies]` entry, which `core_affinity` and `core_display` enable.
+- Tooling: `pre-publish.sh` and `scripts/run-llvm-cov-release.sh` set `RUSTUP_TOOLCHAIN=stable` so a rustup directory override cannot switch the release run to nightly. Coverage also drops a previous `llvm-cov-target` directory so nightly and stable artifacts are not mixed.
 
 ### Tooling: no Python
 

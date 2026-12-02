@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Gate B: merged llvm-cov for release (lib + uri_contract; no live aeron_integration_suite).
+# Use stable even if a rustup directory override points at nightly.
+# cargo-llvm-cov 0.9.2 plus cargo 1.101 can look for integration test binaries
+# under debug/build/<crate>/<hash>/out/ after the file is already gone.
 # Optional Gate C merge when SS_AERON_GATE_C=1 (live driver + aeron_integration_suite).
 # See CHANGELOG.md "Coverage (pre-release scope)".
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable}"
+if [[ -n "${CARGO_TARGET_DIR:-}" ]]; then
+  rm -rf "${CARGO_TARGET_DIR}/llvm-cov-target"
+fi
 cd "$ROOT"
 
 export CARGO_LLVM_COV=1

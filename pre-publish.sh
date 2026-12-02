@@ -13,6 +13,9 @@ set -o pipefail
 # Note: Consider running cargo update less frequently if dependencies don't change often
 cargo update
 rustup default stable
+# A rustup directory override (for example nightly in kmf-lab) would otherwise
+# ignore the default above. Fuzz still uses cargo +nightly, which wins over this.
+export RUSTUP_TOOLCHAIN=stable
 
 if sccache --version; then
   echo "USING sccache ---------------------------------------"
