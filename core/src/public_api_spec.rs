@@ -261,26 +261,6 @@ mod public_api_behavior {
         let _txb = steady_tx_bundle([tx0, tx1]);
         let _counts = index_wait_counts_uniform_usize(1, 2);
     }
-
-    // ss[verify platform.aeron-out-of-scope-coverage+2]
-    #[test]
-    fn gate_b_excludes_live_aeron_suite_unless_requested() {
-        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .expect("workspace")
-            .to_path_buf();
-        let text = std::fs::read_to_string(root.join("scripts/run-llvm-cov-release.sh"))
-            .expect("llvm-cov script");
-        assert!(
-            text.contains("aeron_integration_suite") && text.contains("SS_AERON_GATE_C"),
-            "Gate C live suite must be opt-in"
-        );
-        assert!(
-            text.contains("Gate B complete (live Aeron suite excluded")
-                || text.contains("no live aeron_integration_suite"),
-            "Gate B must exclude the live Aeron suite by default"
-        );
-    }
 }
 
 /// Behavior tests for public items that live in public modules (not the crate root).

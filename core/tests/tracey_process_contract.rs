@@ -261,52 +261,145 @@ fn fuzz_targets_exist_and_skip_flag_is_honored() {
     );
 }
 
+/// A scratch copy of one repo script, with shim tools first on `PATH`.
+/// Each shim appends its arguments to `calls.log` so the test can see what the script ran.
+struct ScriptSandbox {
+    dir: PathBuf,
+}
+
+impl ScriptSandbox {
+    fn new(tag: &str, script: &str, shims: &[(&str, &str)]) -> Self {
+        let dir = std::env::temp_dir().join(format!(
+            "ss-sandbox-{tag}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(dir.join("scripts")).expect("sandbox scripts dir");
+        std::fs::create_dir_all(dir.join("bin")).expect("sandbox bin dir");
+        std::fs::copy(repo_root().join("scripts").join(script), dir.join("scripts").join(script))
+            .expect("copy script");
+        for (name, body) in shims {
+            let path = dir.join("bin").join(name);
+            std::fs::write(&path, format!("#!/usr/bin/env bash\necho \"{name} $*\" >> \"$SANDBOX/calls.log\"\n{body}\n"))
+                .expect("write shim");
+            Command::new("chmod").arg("+x").arg(&path).status().expect("chmod shim");
+        }
+        ScriptSandbox { dir }
+    }
+
+    fn run(&self, script: &str, args: &[&str], env: &[(&str, &str)]) -> std::process::Output {
+        let mut cmd = Command::new("bash");
+        cmd.arg(self.dir.join("scripts").join(script))
+            .args(args)
+            .current_dir(&self.dir)
+            .env("PATH", format!("{}:/usr/bin:/bin", self.dir.join("bin").display()))
+            .env("SANDBOX", &self.dir)
+            .env_remove("CARGO_TARGET_DIR")
+            .env_remove("SS_AERON_GATE_C")
+            .env_remove("SS_SKIP_MUTANTS");
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
+        cmd.output().expect("run sandboxed script")
+    }
+
+    fn calls(&self) -> String {
+        std::fs::read_to_string(self.dir.join("calls.log")).unwrap_or_default()
+    }
+}
+
+impl Drop for ScriptSandbox {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+const MUTANTS_SCRIPT: &str = "run-mutants-iterate.sh";
+
+fn mutants_sandbox(cargo_body: &str) -> ScriptSandbox {
+    let sb = ScriptSandbox::new(
+        "mutants",
+        MUTANTS_SCRIPT,
+        &[("cargo-mutants", "exit 0"), ("cargo", cargo_body)],
+    );
+    std::fs::create_dir_all(sb.dir.join("core")).expect("core dir");
+    std::fs::write(sb.dir.join("core/mutants.toml"), "examine_globs = [\"**/x.rs\"]\n").expect("toml");
+    std::fs::create_dir_all(sb.dir.join("docs/mutants/latest")).expect("ledger dir");
+    sb
+}
+
 // ss[verify verify.process.mutants]
 #[test]
-fn mutants_campaign_script_globs_and_ledger_exist() {
-    let root = repo_root();
-    assert!(
-        root.join("scripts/run-mutants-iterate.sh").is_file(),
-        "scripts/run-mutants-iterate.sh must exist"
-    );
-    assert!(
-        root.join("scripts/snapshot-mutants-score.sh").is_file(),
-        "scripts/snapshot-mutants-score.sh must exist"
-    );
-    assert!(
-        root.join("docs/mutants.md").is_file(),
-        "docs/mutants.md must record kill-rate"
-    );
-    let toml = std::fs::read_to_string(root.join("core/mutants.toml")).expect("core/mutants.toml");
-    for glob in [
-        "**/graph/liveliness.rs",
-        "**/core_rx_stream.rs",
-        "**/core_tx_stream.rs",
-        "**/dot_unify.rs",
-    ] {
-        assert!(
-            toml.contains(glob),
-            "core/mutants.toml examine_globs must include {glob}"
-        );
-    }
-    assert!(
-        !toml.contains("graph_liveliness.rs"),
-        "examine_globs must target graph/liveliness.rs, not the 8-line graph_liveliness.rs shim"
-    );
+fn mutants_script_scopes_runs_and_fails_fast_on_a_survivor() {
+    // Skip path: no cargo call at all.
+    let sb = mutants_sandbox("exit 0");
+    let out = sb.run(MUTANTS_SCRIPT, &[], &[("SS_SKIP_MUTANTS", "1")]);
+    assert!(out.status.success(), "SS_SKIP_MUTANTS=1 must exit 0");
+    assert!(sb.calls().is_empty(), "skip must not run cargo-mutants: {}", sb.calls());
+
+    // Unknown argument: exit 1 before any run.
+    let out = sb.run(MUTANTS_SCRIPT, &["--bogus"], &[]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(sb.calls().is_empty());
+
+    // Default run: config examine_globs, --iterate, nextest; all caught gives exit 0.
+    let out = sb.run(MUTANTS_SCRIPT, &[], &[("SS_MUTANTS_POLL_SECS", "1")]);
+    assert!(out.status.success(), "clean run must exit 0: {}", String::from_utf8_lossy(&out.stderr));
+    let calls = sb.calls();
+    assert!(calls.contains("cargo mutants") && calls.contains("--config") && calls.contains("--iterate"),
+        "default run must use the config globs and --iterate: {calls}");
+    assert!(!calls.contains("--no-config"), "default run must not drop the config: {calls}");
+
+    // One file: --no-config and --file **/<glob>.
+    let sb = mutants_sandbox("exit 0");
+    let out = sb.run(MUTANTS_SCRIPT, &["-f", "dot_unify.rs"], &[("SS_MUTANTS_POLL_SECS", "1")]);
+    assert!(out.status.success());
+    let calls = sb.calls();
+    assert!(calls.contains("--no-config") && calls.contains("--file **/dot_unify.rs"), "{calls}");
+
+    // A survivor: the shim writes missed.txt and keeps running; the script must stop it with exit 2.
+    let sb = mutants_sandbox("mkdir -p \"$SANDBOX/mutants.out\"; echo 'src/x.rs:1: replace f -> 0' > \"$SANDBOX/mutants.out/missed.txt\"; sleep 30");
+    let out = sb.run(MUTANTS_SCRIPT, &[], &[("SS_MUTANTS_POLL_SECS", "1")]);
+    assert_eq!(out.status.code(), Some(2), "a survivor must fail fast with exit 2");
+    assert!(String::from_utf8_lossy(&out.stderr).contains("FAIL-FAST"));
+}
+
+const COV_SCRIPT: &str = "run-llvm-cov-release.sh";
+
+fn cov_sandbox() -> ScriptSandbox {
+    // The cargo shim writes the file named by --output-path, as cargo llvm-cov does.
+    ScriptSandbox::new(
+        "llvm-cov",
+        COV_SCRIPT,
+        &[
+            ("cargo-llvm-cov", "exit 0"),
+            ("cargo", "while [ $# -gt 0 ]; do if [ \"$1\" = --output-path ]; then : > \"$2\"; fi; shift; done"),
+            ("lcov", "while [ $# -gt 0 ]; do if [ \"$1\" = -o ]; then : > \"$2\"; fi; shift; done"),
+            ("genhtml", "exit 0"),
+        ],
+    )
 }
 
 // ss[verify platform.aeron-out-of-scope-coverage+2]
 #[test]
-fn gate_b_script_excludes_live_aeron_by_default() {
-    let text = std::fs::read_to_string(repo_root().join("scripts/run-llvm-cov-release.sh"))
-        .expect("llvm-cov script");
-    assert!(
-        text.contains("aeron_integration_suite") && text.contains("SS_AERON_GATE_C"),
-        "Gate C live suite must be opt-in"
-    );
-    assert!(
-        text.contains("Gate B complete (live Aeron suite excluded")
-            || text.contains("no live aeron_integration_suite"),
-        "Gate B must exclude the live Aeron suite by default"
-    );
+fn gate_b_runs_without_the_live_aeron_suite_unless_gate_c_is_set() {
+    let sb = cov_sandbox();
+    let out = sb.run(COV_SCRIPT, &[], &[]);
+    assert!(out.status.success(), "Gate B must pass: {}", String::from_utf8_lossy(&out.stderr));
+    let calls = sb.calls();
+    let llvm_cov_runs = calls.lines().filter(|l| l.starts_with("cargo llvm-cov")).count();
+    assert_eq!(llvm_cov_runs, 3, "Gate B must run passes A, B and D: {calls}");
+    assert!(!calls.contains("aeron_integration_suite"), "Gate B must not run the live Aeron suite: {calls}");
+    assert!(calls.contains("lcov") && calls.contains("-o merged.lcov"), "Gate B must merge LCOV: {calls}");
+    assert!(sb.dir.join("merged.lcov").is_file());
+
+    let sb = cov_sandbox();
+    let out = sb.run(COV_SCRIPT, &[], &[("SS_AERON_GATE_C", "1")]);
+    assert!(out.status.success());
+    let calls = sb.calls();
+    assert!(calls.contains("--test aeron_integration_suite"), "SS_AERON_GATE_C=1 must add the live suite: {calls}");
+    assert_eq!(calls.lines().filter(|l| l.starts_with("cargo llvm-cov")).count(), 4);
 }
