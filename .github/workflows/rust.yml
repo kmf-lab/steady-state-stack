@@ -23,15 +23,28 @@ jobs:
       run: RUST_BACKTRACE=1 cargo build --verbose
     - name: Install cargo-nextest
       uses: taiki-e/install-action@nextest
+    - name: Install cargo-llvm-cov (process contract tests run it)
+      uses: taiki-e/install-action@cargo-llvm-cov
+    - name: Install lcov (coverage merge contract test runs it)
+      run: sudo apt-get update -q && sudo apt-get install -y -q lcov
+    - name: Cache Tracey CLI
+      id: tracey-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cargo/bin/tracey
+        key: tracey-33ea2228703c-${{ runner.os }}
+    - name: Install Tracey CLI 1.3.0 (pinned rev)
+      if: steps.tracey-cache.outputs.cache-hit != 'true'
+      run: cargo install --locked --git https://github.com/bearcove/tracey --rev 33ea2228703c24799726f42f76d4081ff21350c8 tracey
     - name: Run tests (Gate A — excludes live aeron_integration_suite)
       run: RUST_LOG=debug RUST_BACKTRACE=full cargo nextest run --verbose --workspace --profile ci-unit --examples --tests --success-output immediate
     - name: Run tests with Tokio current-thread reactor
       run: RUST_LOG=debug RUST_BACKTRACE=full cargo nextest run --verbose --workspace --profile ci-unit --examples --tests --features tokio --success-output immediate
     - name: Tracey validate (spec traceability)
-      run: bash scripts/tracey-ci-validate.sh
+      run: SS_REQUIRE_TRACEY=1 bash scripts/tracey-ci-validate.sh
     - name: Tracey unmapped gate (80% mapped code units)
-      run: bash scripts/tracey-unmapped-gate.sh
+      run: SS_REQUIRE_TRACEY=1 bash scripts/tracey-unmapped-gate.sh
     - name: Tracey untested gate (distributed + stream.control-payload)
-      run: bash scripts/tracey-untested-gate.sh
+      run: SS_REQUIRE_TRACEY=1 bash scripts/tracey-untested-gate.sh
     - name: File size gate (core/src line caps)
       run: bash scripts/check-file-size.sh
