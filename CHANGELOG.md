@@ -32,6 +32,7 @@ All notable changes to this project are documented in this file.
 - Fuzz: two more `cargo-fuzz` targets, `pack_kruskal` and `packed_vec`, with seed corpora. `scripts/run-fuzz.sh` runs all six targets for 60 seconds each by default. `scripts/snapshot-fuzz-campaign.sh` writes `docs/fuzz/latest/campaign.json` and the `docs/fuzz.md` block with jq and awk (no Python).
 - `packed_vec` grow and zero-chunk fix in `core/src/serialize/byte_buffer_packer.rs`.
 - rustdoc: eight module headers put `Tx<T>`, `Rx<T>` and `StreamTx<...>` in backticks. `cargo rustdoc` has no "unclosed HTML tag" warnings.
+- Security floor: `rustls-ffi` 0.15.7 or later in the build and dev dependencies of `steady_state` (RUSTSEC-2026-0413). `curl-sys` pulls `rustls-ffi` for `isahc`; without the floor, Cargo can select 0.15.0.
 
 ### Tooling: no Python
 

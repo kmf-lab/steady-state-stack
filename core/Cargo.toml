@@ -191,6 +191,7 @@ optional = true
 # Security floors (no new crates): isahc pulls these at build time.
 url              = "2.5.9"   # RUSTSEC-2026-0592
 libz-sys         = { version = "1.1.33", default-features = false }  # RUSTSEC-2026-0544, RUSTSEC-2026-0418
+rustls-ffi       = { version = "0.15.7", default-features = false }  # RUSTSEC-2026-0413 (via curl-sys)
 yoke-derive      = "0.8.4"   # 0.8.3 is yanked
 isahc            = "2.0.2"
 askama           = "0.16.1"
@@ -238,6 +239,7 @@ path = "examples/simple_aeron_subscriber/main.rs"
 # Security floors (no new crates): isahc pulls these in tests.
 url              = "2.5.9"   # RUSTSEC-2026-0592
 libz-sys         = { version = "1.1.33", default-features = false }  # RUSTSEC-2026-0544, RUSTSEC-2026-0418
+rustls-ffi       = { version = "0.15.7", default-features = false }  # RUSTSEC-2026-0413 (via curl-sys)
 yoke-derive      = "0.8.4"   # 0.8.3 is yanked
 proptest         = "1.12.0"
 rand             = "0.10.4" # for random number generation
