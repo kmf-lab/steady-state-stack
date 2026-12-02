@@ -38,6 +38,7 @@ use crate::yield_now;
 /// Steady state for the single-channel Aeron subscriber, tracking the subscription registration ID.
 #[derive(Default)]
 // ss[related distributed.subscribe-publish]
+// ss[impl api.aeron-actor-state]
 pub struct AeronSubscribeSteadyState {
     /// The registration ID of the single subscription, None if not yet registered.
     // ss[related philosophy.structural-hierarchy]

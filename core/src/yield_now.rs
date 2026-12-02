@@ -17,6 +17,7 @@ use std::task::{Context, Poll};
 /// once before it completes. It is useful for cooperative multitasking scenarios where you want
 /// to allow other tasks to run.
 // ss[impl philosophy.mechanical-sympathy]
+// ss[impl api.actor-support]
 pub struct YieldNow(bool);
 
 // ss[related philosophy.structural-hierarchy]

@@ -75,6 +75,7 @@ pub trait SimRunner<C: SteadyActor + ?Sized> {
 /// Result of a single simulation step.
 #[derive(Debug, PartialEq, Eq)]
 // ss[related testing.sim-producer-close]
+// ss[impl api.simulation]
 pub enum SimStepResult {
     /// Work was performed during this step.
     DidWork,
@@ -84,6 +85,7 @@ pub enum SimStepResult {
 
 /// Trait for converting channels (or bundles) into simulation runners.
 // ss[related testing.sim-producer-close]
+// ss[impl api.simulation]
 pub trait IntoSimRunner<C: SteadyActor + ?Sized> {
     /// Converts this channel/bundle into a `SimRunner` that can be driven by `simulated_behavior`.
     // ss[related philosophy.structural-hierarchy]
@@ -489,6 +491,7 @@ impl<C: SteadyActor, T: 'static + Send + Sync + Debug + Clone + Default, const N
 
 /// Minimal [`SteadyActor`] for simulation and unit tests.
 // ss[related testing.sim-producer-close]
+// ss[impl api.simulation]
 pub struct TestActor {
     /// Optional side-channel responder for control-plane tests.
     pub sidechannel: Option<SideChannelResponder>,

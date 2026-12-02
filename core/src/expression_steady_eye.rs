@@ -19,6 +19,7 @@ use std::cell::RefCell;
 /// Internal structure holding expression location information in case it is necessary to debug unclean shutdowns.
 #[derive(Clone,Eq, PartialEq, Debug)]
 // ss[related telemetry.dot-export]
+// ss[impl api.actor-support]
 pub struct Eye {
     /// the str expression in question
     pub expression: &'static str,
@@ -76,7 +77,7 @@ macro_rules! i {
 /// - `None`: If no `false` expression has been recorded since the last read.
 ///
 // ss[related telemetry.dot-export]
-pub fn i_take_expression() -> Option<Eye> {
+pub(crate) fn i_take_expression() -> Option<Eye> {
     LAST_FALSE.with(|cell| {
         let mut borrowed = cell.borrow_mut();
         borrowed.take()

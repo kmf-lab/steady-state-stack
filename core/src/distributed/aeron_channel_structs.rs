@@ -316,6 +316,7 @@ pub enum MediaType {
 /// - `Manual`: The user must manage control messages manually.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 // ss[related distributed.aeron-uri]
+// ss[impl api.aeron-channel-config]
 pub enum ControlMode {
     /// Control messages are managed automatically by Aeron.
     /// This is the most common mode and is easier to use for most applications.
@@ -354,6 +355,7 @@ pub struct Endpoint {
 /// - `port`: The port number for the interface.
 #[derive(Debug, Clone, Copy)]
 // ss[related distributed.aeron-uri]
+// ss[impl api.aeron-channel-config]
 pub struct Interface {
     /// The IP address of the network interface (e.g., `192.168.1.1`).
     pub ip: IpAddr,
@@ -376,6 +378,7 @@ pub struct Interface {
 /// higher values allow it to travel further.
 #[derive(Debug, Clone, Copy)]
 // ss[related distributed.aeron-uri]
+// ss[impl api.aeron-channel-config]
 pub struct MulticastConfig {
     /// The control endpoint used to manage the multicast group.
     pub control: Endpoint,
@@ -393,6 +396,7 @@ pub struct MulticastConfig {
 /// - `reliable`: An optional setting for reliable communication.
 #[derive(Debug, Clone, Copy)]
 // ss[related distributed.aeron-uri]
+// ss[impl api.aeron-channel-config]
 pub struct PointServiceConfig {
     /// Optional network interface for binding the channel.
     pub interface: Option<Interface>,
@@ -409,6 +413,7 @@ pub struct PointServiceConfig {
 /// - `Unreliable`: Best-effort communication without retransmissions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 // ss[related distributed.aeron-uri]
+// ss[impl api.aeron-channel-config]
 pub enum ReliableConfig {
     /// Ensures reliable communication. Lost packets are retransmitted.
     Reliable,

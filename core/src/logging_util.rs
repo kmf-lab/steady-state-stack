@@ -67,6 +67,7 @@ lazy_static! {
     ///
     /// Each entry holds the capture state for a test running on a given thread.
     // ss[related philosophy.structural-hierarchy]
+    // ss[impl api.log-capture]
     pub static ref TEST_CONTEXTS: Arc<Mutex<HashMap<ThreadId, TestCaptureState>>> = Arc::new(Mutex::new(HashMap::new())); // pub for the macro
 
     /// Flag to track if the logger is in test mode.
@@ -172,6 +173,7 @@ pub mod steady_logger {
     ///
     /// When dropped, this guard stops capturing logs for the current thread.
     // ss[related philosophy.structural-hierarchy]
+    // ss[impl api.log-capture]
     pub struct LogCaptureGuard {
         thread_id: ThreadId,
     }
@@ -190,6 +192,7 @@ pub mod steady_logger {
     /// This function enables test mode, initializes the logger if needed,
     /// and registers a new capture state for the current thread.
     // ss[related philosophy.structural-hierarchy]
+    // ss[impl api.log-capture]
     pub fn start_log_capture() -> LogCaptureGuard {
         let thread_id = thread::current().id();
 
@@ -266,6 +269,7 @@ pub mod steady_logger {
     ///
     /// This function allows dynamic adjustment of the log level at runtime.
     // ss[related philosophy.structural-hierarchy]
+    // ss[impl api.log-capture]
     pub fn initialize_with_level(level: LogLevel) -> Result<(), Box<dyn Error>> {
         initialize_with_level_and_file(level, None)
     }

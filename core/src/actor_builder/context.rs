@@ -143,6 +143,7 @@ impl<T: ?Sized> Clone for SteadyContextArchetype<T> {
 ///
 /// This allows non-`Send` types to be used safely in multi-threaded contexts by synchronizing access.
 // ss[related actor.regeneration-survives]
+// ss[impl api.actor-support]
 pub struct NonSendWrapper<T: ?Sized> {
     /// THE inner value wrapped in an `Arc<Mutex<T>>`.
     inner: Arc<Mutex<T>>,

@@ -33,13 +33,13 @@ thread_local! {
 /// Enable or disable dirty-at-park checks on this OS thread (set by actors / tests).
 // ss[impl state.dirty-at-park]
 // ss[impl graph.for-lambda]
-pub fn set_thread_strict_persist(enabled: bool) {
+pub(crate) fn set_thread_strict_persist(enabled: bool) {
     STRICT_PERSIST.with(|c| *c.borrow_mut() = enabled);
 }
 
 /// Returns whether this OS thread currently enforces dirty-at-park.
 // ss[impl state.dirty-at-park]
-pub fn thread_strict_persist() -> bool {
+pub(crate) fn thread_strict_persist() -> bool {
     STRICT_PERSIST.with(|c| *c.borrow())
 }
 
@@ -58,7 +58,7 @@ fn unregister_watched_dirty(flag: &Arc<AtomicBool>) {
 /// Called from actor wake points (`is_running` / `yield_now` under strict graphs).
 // ss[impl state.dirty-at-park]
 // ss[impl state.persist-before-park]
-pub fn check_dirty_at_park() {
+pub(crate) fn check_dirty_at_park() {
     if !thread_strict_persist() {
         return;
     }

@@ -62,6 +62,7 @@ impl<T: StreamControlItem> Debug for StreamTx<T> {
 
 /// Represents a defragmentation entry for reassembling stream messages.
 // ss[related distributed.aqueduct-stream]
+// ss[impl api.aeron-actor-state]
 pub struct Defrag<T: StreamControlItem> {
     /// The time when the first fragment was received, if available.
     // ss[related philosophy.structural-hierarchy]

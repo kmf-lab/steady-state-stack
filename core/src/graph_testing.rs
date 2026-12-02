@@ -103,10 +103,12 @@ pub(crate) type SideChannel =
 
 /// Marker trait for actions that can be performed on a stage.
 // ss[related testing.graph-for-testing]
+// ss[impl api.stage-testing]
 pub trait StageAction {}
 
 /// Represents a direction action for a stage, such as echoing a message.
 // ss[related testing.graph-for-testing]
+// ss[impl api.stage-testing]
 pub enum StageDirection<T> {
     /// Echo a message.
     Echo(T),
@@ -116,6 +118,7 @@ pub enum StageDirection<T> {
 
 /// Represents a wait-for action for a stage, such as waiting for a message.
 // ss[related testing.graph-for-testing]
+// ss[impl api.stage-testing]
 pub enum StageWaitFor<T: Debug + Eq> {
     /// Wait for a specific message with a timeout.
     Message(T, Duration),
@@ -289,6 +292,7 @@ impl StageManager {
 /// Provides a way to respond to messages from a side channel.
 #[derive(Clone)]
 // ss[related testing.graph-for-testing]
+// ss[impl api.stage-testing]
 pub struct SideChannelResponder {
     // ss[related testing.graph-for-testing]
     pub(crate) arc: Arc<Mutex<(SideChannel, Receiver<()>)>>,

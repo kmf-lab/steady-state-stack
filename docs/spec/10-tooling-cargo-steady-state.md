@@ -46,7 +46,7 @@ ss[tooling.cargo-capacity-driven]
 
 ss[tooling.cargo-index-wait]
 
-Codegen MUST emit `wait_for_index!` + `wait_avail_index` + `index_wait_counts_uniform_usize` for multi-lane OnEvent with no third field, and MUST keep deprecated `wait_*_bundle` for percent / explicit K-of-N and for full-girth OnCapacity.
+For multi-lane OnEvent with no third field, codegen MUST emit `wait_for_index!`, `wait_avail_index`, and `index_wait_counts_uniform_usize`. For percent, explicit K-of-N, and full-girth OnCapacity, codegen MUST keep the deprecated `wait_*_bundle` calls.
 
 **Tier:** 1
 

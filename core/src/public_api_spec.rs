@@ -282,3 +282,138 @@ mod public_api_behavior {
         );
     }
 }
+
+/// Behavior tests for public items that live in public modules (not the crate root).
+#[cfg(test)]
+mod public_module_items_behavior {
+    use crate::actor_builder::{NonSendWrapper, SlotBudget};
+    use crate::distributed::aeron_channel_builder::StreamId;
+    use crate::distributed::aeron_channel_structs::{
+        ControlMode, Endpoint, Interface, MulticastConfig, PointServiceConfig, ReliableConfig,
+    };
+    use crate::distributed::aqueduct_stream::IdType;
+    use crate::distributed::aqueduct_stream::Defrag;
+    use crate::graph_testing::{SideChannelResponder, StageAction, StageDirection, StageWaitFor};
+    use crate::logging_util::steady_logger::{
+        initialize_with_level, initialize_with_level_and_file, start_log_capture, LogCaptureGuard,
+    };
+    use crate::macros::{MetaIndexable, SimIndexable};
+    use crate::monitor::{ActorMetaData, ActorStatus, ChannelMetaData, RxMetaData, RxTel, ThreadInfo, TxMetaData};
+    use crate::simulate_edge::{IntoSimRunner, SimStepResult, TestActor};
+    use crate::steady_actor::BlockingCallFuture;
+    use crate::yield_now::YieldNow;
+    use crate::expression_steady_eye::Eye;
+    use crate::{LogLevel, LAST_FALSE, TEST_CONTEXTS};
+    use std::net::{IpAddr, Ipv4Addr};
+    use std::time::Duration;
+
+    fn is_stage_action<S: StageAction>(_s: &S) -> bool {
+        true
+    }
+
+    // ss[verify api.aeron-channel-config]
+    #[test]
+    fn aeron_channel_config_types_hold_their_fields() {
+        assert_ne!(ControlMode::Dynamic, ControlMode::Manual);
+        assert_ne!(ReliableConfig::Reliable, ReliableConfig::Unreliable);
+        let iface = Interface { ip: IpAddr::V4(Ipv4Addr::LOCALHOST), port: 40123 };
+        assert_eq!(iface.port, 40123);
+        let point = PointServiceConfig { interface: Some(iface), reliable: Some(true) };
+        assert_eq!(point.interface.map(|i| i.port), Some(40123));
+        assert_eq!(point.reliable, Some(true));
+        let _multicast: fn(Endpoint, Option<u8>) -> MulticastConfig =
+            |control, ttl| MulticastConfig { control, ttl };
+        let sid: StreamId = 7;
+        let id: IdType = sid;
+        assert_eq!(std::mem::size_of::<StreamId>(), std::mem::size_of::<i32>());
+        assert_eq!(id, 7i32);
+    }
+
+    // ss[verify api.aeron-actor-state]
+    #[test]
+    fn aeron_actor_state_defaults_and_defrag_construct() {
+        let _ = crate::distributed::aeron_publish::AeronPublishSteadyState::default();
+        let _ = crate::distributed::aeron_publish_bundle::AeronPublishSteadyState::default();
+        let _ = crate::distributed::aeron_subscribe::AeronSubscribeSteadyState::default();
+        let _ = crate::distributed::aeron_subscribe_bundle::AeronSubscribeSteadyState::default();
+        let defrag = Defrag::<crate::StreamIngress>::new(9, 4, 64);
+        assert_eq!(defrag.session_id, 9);
+    }
+
+    // ss[verify api.stage-testing]
+    #[test]
+    fn stage_actions_carry_message_lane_and_timeout() {
+        let echo = StageDirection::EchoAt(2, 5u8);
+        assert!(is_stage_action(&echo));
+        assert!(matches!(echo, StageDirection::EchoAt(2, 5)));
+        let wait = StageWaitFor::Message(5u8, Duration::from_millis(10));
+        assert!(is_stage_action(&wait));
+        assert!(matches!(wait, StageWaitFor::Message(5, d) if d == Duration::from_millis(10)));
+        let _type_named: Option<SideChannelResponder> = None;
+    }
+
+    // ss[verify api.simulation]
+    #[test]
+    fn simulation_step_results_and_runner_traits() {
+        assert_ne!(SimStepResult::DidWork, SimStepResult::NoWork);
+        fn takes_into_runner<T: IntoSimRunner<TestActor>>(_t: &T) {}
+        fn takes_sim_indexable<T: SimIndexable<TestActor>>(_t: &T) {}
+        let _ = (takes_into_runner::<crate::SteadyRx<u8>>, takes_sim_indexable::<crate::SteadyRx<u8>>);
+    }
+
+    // ss[verify api.log-capture]
+    #[test]
+    fn log_capture_registers_and_guard_drop_stops_it() {
+        assert!(initialize_with_level(LogLevel::Info).is_ok());
+        assert!(initialize_with_level_and_file(LogLevel::Info, None).is_ok());
+        let me = std::thread::current().id();
+        let guard: LogCaptureGuard = start_log_capture();
+        let capturing = |id| {
+            TEST_CONTEXTS
+                .lock()
+                .ok()
+                .map(|c| c.contains_key(&id))
+                .unwrap_or(false)
+        };
+        assert!(capturing(me), "start_log_capture must register this thread");
+        drop(guard);
+        assert!(!capturing(me), "dropping the guard must stop the capture");
+    }
+
+    // ss[verify api.monitor-metadata]
+    #[test]
+    fn monitor_metadata_defaults_and_shared_ends() {
+        let actor = ActorMetaData::default();
+        let channel = ChannelMetaData::default();
+        let status = ActorStatus::default();
+        assert_eq!(status, ActorStatus::default());
+        let shared = std::sync::Arc::new(channel.clone());
+        let _ = (actor, shared);
+        let _types: (Option<RxMetaData>, Option<TxMetaData>, Option<ThreadInfo>) = (None, None, None);
+        fn takes_meta<T: MetaIndexable<u8>>(_t: &T) {}
+        fn takes_rxtel(_t: &dyn RxTel) {}
+        let one = 3u8;
+        let arr = [&one, &one];
+        assert_eq!(arr.meta_len(), 2);
+        assert_eq!(*arr.meta_at(1), 3);
+        takes_meta(&arr);
+        let _ = takes_rxtel;
+    }
+
+    // ss[verify api.actor-support]
+    #[test]
+    fn actor_support_types_behave() {
+        let wrapped = NonSendWrapper::new(std::rc::Rc::new(41u32));
+        assert_eq!(wrapped.try_lock().map(|g| **g), Some(41));
+        assert!(matches!(SlotBudget::Pinned(3), SlotBudget::Pinned(3)));
+        assert!(!matches!(SlotBudget::Detect, SlotBudget::Pinned(_)));
+        let _y: Option<YieldNow> = None;
+        futures::executor::block_on(crate::yield_now());
+        let _b: Option<BlockingCallFuture<u8>> = None;
+        assert!(!crate::i!(1 + 1 == 3));
+        LAST_FALSE.with(|cell| {
+            let eye: Option<Eye> = cell.borrow().clone();
+            assert!(eye.is_some(), "i!(false) must record an Eye in LAST_FALSE");
+        });
+    }
+}

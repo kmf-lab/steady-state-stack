@@ -11,6 +11,7 @@ use crate::distributed::aeron_channel_structs::*;
 ///
 /// This represents a unique identifier for a stream within an Aeron-based communication channel.
 // ss[related distributed.aeron-uri]
+// ss[impl api.aeron-channel-config]
 pub type StreamId = i32;
 
 /// Represents a technology specification for distributed communication.

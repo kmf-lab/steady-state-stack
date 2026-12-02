@@ -40,7 +40,7 @@ use std::sync::atomic::Ordering;
 ///
 /// THE result of the future execution.
 // ss[related actor.regeneration-survives]
-pub fn launch_actor<F: Future<Output = T>, T>(future: F) -> T {
+pub(crate) fn launch_actor<F: Future<Output = T>, T>(future: F) -> T {
     core_exec::block_on(future)
 }
 

@@ -59,6 +59,7 @@ use log::{error, trace};
 
 /// Type alias for the identifier used in Aeron, typically a 32-bit integer for stream or session IDs.
 // ss[related distributed.aqueduct-stream]
+// ss[impl api.aeron-channel-config]
 pub type IdType = i32;
 
 
@@ -235,19 +236,10 @@ impl StreamControlItem for StreamEgress {
     }
 }
 
-/// Metadata for receiver stream channels, providing introspection for control and payload channels.
-// ss[related distributed.aqueduct-stream]
-pub struct StreamRxMetaData {
-    /// Metadata for the control channel.
-    pub control: RxChannelMetaDataWrapper,
-    /// Metadata for the payload channel.
-    pub payload: RxChannelMetaDataWrapper,
-}
-
 /// Wrapper for receiver channel metadata, providing access to channel information.
 #[derive(Debug)]
 // ss[related distributed.aqueduct-stream]
-pub struct RxChannelMetaDataWrapper {
+pub(crate) struct RxChannelMetaDataWrapper {
     /// The underlying channel metadata, wrapped in an Arc for thread-safe sharing.
     // ss[related philosophy.structural-hierarchy]
     pub(crate) meta_data: Arc<ChannelMetaData>,
@@ -265,7 +257,7 @@ impl RxMetaDataProvider for RxChannelMetaDataWrapper {
 /// Wrapper for transmitter channel metadata, providing access to channel information.
 #[derive(Debug)]
 // ss[related distributed.aqueduct-stream]
-pub struct TxChannelMetaDataWrapper {
+pub(crate) struct TxChannelMetaDataWrapper {
     /// The underlying channel metadata, wrapped in an Arc for thread-safe sharing.
     // ss[related philosophy.structural-hierarchy]
     pub(crate) meta_data: Arc<ChannelMetaData>,
@@ -282,11 +274,11 @@ impl TxMetaDataProvider for TxChannelMetaDataWrapper {
 
 /// Constant defining the bitmask for rate collector indexing.
 // ss[related distributed.aqueduct-stream]
-pub const RATE_COLLECTOR_MASK: usize = 31;
+pub(crate) const RATE_COLLECTOR_MASK: usize = 31;
 
 /// Constant defining the length of the rate collector array.
 // ss[related distributed.aqueduct-stream]
-pub const RATE_COLLECTOR_LEN: usize = 32;
+pub(crate) const RATE_COLLECTOR_LEN: usize = 32;
 
 
 // ss[related distributed.aqueduct-stream]

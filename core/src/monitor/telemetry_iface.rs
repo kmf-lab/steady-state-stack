@@ -10,6 +10,7 @@ use crate::SteadyRx;
 ///
 /// This trait ensures that implementations are thread-safe and can be sent across threads.
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub trait RxTel: Send + Sync {
     /// Returns a vector of metadata for all transmitter channels.
     // ss[related philosophy.structural-hierarchy]

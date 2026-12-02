@@ -33,7 +33,7 @@ use log::*;
 /// It keeps track of when the event is expected, how much its timing might vary, and the shortest
 /// and longest times allowed between checks.
 // ss[related distributed.media-driver-testing]
-pub struct PollScheduler {
+pub(crate) struct PollScheduler {
     /// The expected moment for the next event (in nanoseconds).
     /// This is when the scheduler thinks the event will most likely happen.
     expected_moment_ns: u64,
@@ -120,6 +120,7 @@ impl PollScheduler {
     ///
     /// This tells you when the scheduler thinks the event will happen, in nanoseconds.
     // ss[related distributed.media-driver-testing]
+    #[cfg(test)]
     pub fn get_expected_moment_ns(&self) -> u64 {
         self.expected_moment_ns
     }
@@ -128,6 +129,7 @@ impl PollScheduler {
     ///
     /// This shows how much variation the scheduler expects in the event’s timing, in nanoseconds.
     // ss[related distributed.media-driver-testing]
+    #[cfg(test)]
     pub fn get_std_dev_ns(&self) -> u64 {
         self.std_dev_ns
     }
@@ -136,6 +138,7 @@ impl PollScheduler {
     ///
     /// This is the shortest wait time the scheduler will use, in nanoseconds.
     // ss[related distributed.media-driver-testing]
+    #[cfg(test)]
     pub fn get_min_delay_ns(&self) -> u64 {
         self.min_delay_ns
     }
@@ -144,6 +147,7 @@ impl PollScheduler {
     ///
     /// This is the longest wait time the scheduler will use, in nanoseconds.
     // ss[related distributed.media-driver-testing]
+    #[cfg(test)]
     pub fn get_max_delay_ns(&self) -> u64 {
         self.max_delay_ns
     }

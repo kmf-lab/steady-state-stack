@@ -30,21 +30,16 @@ use crate::state_management::SteadyState;
 // https://github.com/real-logic/aeron/wiki/Best-Practices-Guide
 
 // **Constants for Testing and Configuration**
-/// Number of items to send in tests; increase for extended load testing.
-// ss[related distributed.subscribe-publish]
-pub const TEST_ITEMS: usize = 200_000_000;
-/// Base stream ID for test publications.
-// ss[related philosophy.structural-hierarchy]
-pub const STREAM_ID: i32 = 11;
 /// Term buffer size in MB; 64MB targets high message rates (e.g., 12M messages/sec).
 // ss[related distributed.subscribe-publish]
-pub const _TERM_MB: i32 = 64;
+pub(crate) const _TERM_MB: i32 = 64;
 // A single stream at 64MB maps 400MB of shared memory. For optimal performance,
 // tune SO_RCVBUF/SO_SNDBUF and check loopback queue length (e.g., `ip link set lo txqueuelen 10000`).
 
 /// Manages Aeron-based message publishing for a single stream within the Steady State framework.
 #[derive(Default)]
 // ss[related distributed.subscribe-publish]
+// ss[impl api.aeron-actor-state]
 pub struct AeronPublishSteadyState {
     /// Optional registration ID for the Aeron publication, persisted across actor restarts.
     // ss[related philosophy.structural-hierarchy]
@@ -301,11 +296,6 @@ mod aeron_publish_state_tests {
         assert_eq!(state._items_taken, 0);
     }
 
-    #[test]
-    // ss[verify distributed.subscribe-publish]
-    fn test_publish_stream_id_constant_positive() {
-        assert!(super::STREAM_ID > 0);
-    }
 
 }
 

@@ -34,6 +34,7 @@ lazy_static! {
 /// Represents the current status of an actor, including performance metrics and state flags.
 #[derive(Clone, Copy, Default, Debug, Eq, PartialEq)]
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub struct ActorStatus {
     /// Unique identifier for the actor.
     // ss[related philosophy.structural-hierarchy]
@@ -73,6 +74,7 @@ pub struct ActorStatus {
 /// Contains information about the thread on which an actor is running.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub struct ThreadInfo {
     /// Unique identifier of the thread.
     // ss[related philosophy.structural-hierarchy]
@@ -107,6 +109,7 @@ pub(crate) const CALL_WAIT: usize = 5;
 /// This struct holds settings and identifiers for tracking an actor's behavior within the Steady State framework.
 #[derive(Clone, Default, Debug)]
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub struct ActorMetaData {
     /// Unique identifier for the actor.
     // ss[related philosophy.structural-hierarchy]
@@ -148,6 +151,7 @@ pub struct ActorMetaData {
 /// This struct is finalized during channel creation and used for telemetry and performance tracking.
 #[derive(Clone, Default, Debug, PartialEq)]
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub struct ChannelMetaData {
     /// Unique identifier for the channel.
     // ss[related philosophy.structural-hierarchy]
@@ -275,6 +279,7 @@ pub(crate) fn channel_dynamic_memory_footprint(meta: &ChannelMetaData) -> usize 
 
 /// Type alias for transmitter channel metadata, shared via an atomic reference count.
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub type TxMetaData = Arc<ChannelMetaData>;
 
 /// Provides access to transmitter metadata, facilitating macro usage.
@@ -314,6 +319,7 @@ impl<const LEN: usize> TxMetaDataHolder<LEN> {
 
 /// Type alias for receiver channel metadata, shared via an atomic reference count.
 // ss[related philosophy.single-wake-up]
+// ss[impl api.monitor-metadata]
 pub type RxMetaData = Arc<ChannelMetaData>;
 
 /// Provides access to receiver metadata, facilitating macro usage.

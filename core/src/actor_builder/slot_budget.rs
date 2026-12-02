@@ -15,6 +15,7 @@ use std::thread::available_parallelism;
 /// How many OS threads the packer may create for packed actors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 // ss[impl troupe.dynamic-slot-budget]
+// ss[impl api.actor-support]
 pub enum SlotBudget {
     /// Explicit pin (`with_pack_slots` / `SS_PACK_SLOTS`). Used by tests and demos.
     Pinned(usize),

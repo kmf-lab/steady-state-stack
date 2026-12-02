@@ -137,6 +137,62 @@ ss[api.proptest-const]
 
 ---
 
+ss[api.aeron-channel-config]
+
+`ControlMode` MUST name the multicast control mode: `Dynamic` or `Manual`. `ReliableConfig` MUST name the reliability mode: `Reliable` or `Unreliable`. `Interface` MUST hold an IP address and a port. `MulticastConfig` MUST hold the control `Endpoint` and an optional TTL. `PointServiceConfig` MUST hold an optional `Interface` and an optional reliable flag. `StreamId` and `IdType` MUST be `i32`.
+
+**Tier:** 1
+
+---
+
+ss[api.aeron-actor-state]
+
+`aeron_publish::AeronPublishSteadyState`, `aeron_publish_bundle::AeronPublishSteadyState`, `aeron_subscribe::AeronSubscribeSteadyState`, and `aeron_subscribe_bundle::AeronSubscribeSteadyState` MUST hold the Aeron registration state of their actor. Each MUST implement `Default`. `Defrag` MUST hold one stream message while the receiver joins its fragments.
+
+**Tier:** 1
+
+---
+
+ss[api.stage-testing]
+
+`StageDirection` MUST tell a test stage to echo a message, with `Echo` or `EchoAt` a lane index. `StageWaitFor` MUST tell a test stage to wait for a message for a `Duration`, with `Message` or `MessageAt`. `StageAction` MUST be the marker trait of both types. `SideChannelResponder` MUST let an actor answer the side-channel requests of the StageManager.
+
+**Tier:** 1
+
+---
+
+ss[api.simulation]
+
+`SimStepResult` MUST report `DidWork` or `NoWork` for one simulation step. `IntoSimRunner` MUST convert a channel or a bundle into a boxed `SimRunner`. `SimIndexable` MUST let `sim_runners!` flatten channels and bundles. `TestActor` MUST be a minimal `SteadyActor` for simulation and unit tests.
+
+**Tier:** 1
+
+---
+
+ss[api.log-capture]
+
+`start_log_capture` MUST start log capture for the current test thread and MUST return a `LogCaptureGuard`. When that guard drops, the capture MUST stop. `TEST_CONTEXTS` MUST hold the capture state of each test thread. `initialize_with_level` MUST set the logger level. `initialize_with_level_and_file` MUST set the logger level and an optional `LogFileConfig`.
+
+**Tier:** 1
+
+---
+
+ss[api.monitor-metadata]
+
+`ActorMetaData` MUST hold the monitor settings and the identity of one actor. `ChannelMetaData` MUST hold the fixed settings of one channel. `RxMetaData` and `TxMetaData` MUST share that channel metadata with each channel end. `MetaIndexable` MUST let `rx_meta_data!` and `tx_meta_data!` index channels and bundles. `ActorStatus` MUST report actor metrics and state flags. `ThreadInfo` MUST identify the thread that runs an actor. `RxTel` MUST be the trait that telemetry receivers implement.
+
+**Tier:** 1
+
+---
+
+ss[api.actor-support]
+
+`NonSendWrapper` MUST share a value that is not `Send` through a mutex. `SlotBudget` MUST be `Pinned` with a thread count, or `Detect`. `BlockingCallFuture` MUST give the result of a blocking call that runs off the actor thread. `YieldNow` MUST be the future that `yield_now` returns. `Eye` MUST hold the source location that `i!` records in `LAST_FALSE`.
+
+**Tier:** 1
+
+---
+
 ## Index
 
 | Id | Summary | Tier |
@@ -157,3 +213,10 @@ ss[api.proptest-const]
 | `api.lambda-bridge` | LambdaHost and 256 KiB stack | 0 |
 | `api.macros` | Exported macros and LAST_FALSE | 1 |
 | `api.proptest-const` | SS_PROPCASES = 2048 | 1 |
+| `api.aeron-channel-config` | Aeron channel config types | 1 |
+| `api.aeron-actor-state` | Aeron actor state, Defrag | 1 |
+| `api.stage-testing` | StageManager actions and responder | 1 |
+| `api.simulation` | Simulation step types and traits | 1 |
+| `api.log-capture` | Test log capture and logger level | 1 |
+| `api.monitor-metadata` | Monitor metadata types | 1 |
+| `api.actor-support` | NonSendWrapper, SlotBudget, futures, Eye | 1 |

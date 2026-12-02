@@ -13,6 +13,7 @@ use crate::steady_tx::TxMetaDataProvider;
 
 /// Trait to allow uniform flattening of channels and bundles into simulation runners.
 // ss[related bundle.split-macro]
+// ss[impl api.simulation]
 pub trait SimIndexable<C: SteadyActor + 'static> {
     /// Pushes references to simulation runners into the provided vector.
     // ss[related philosophy.structural-hierarchy]
@@ -86,6 +87,7 @@ impl<T, C, const N: usize> SimIndexable<C> for Arc<[SteadyStreamTx<T>; N]>
 /// Trait to allow uniform indexing into metadata collections (bundles or single channels).
 /// This is used by the `rx_meta_data!` and `tx_meta_data!` macros to handle mixed types.
 // ss[related bundle.split-macro]
+// ss[impl api.monitor-metadata]
 pub trait MetaIndexable<T: ?Sized> {
     /// Returns a reference to the metadata at the specified index.
     // ss[related philosophy.structural-hierarchy]

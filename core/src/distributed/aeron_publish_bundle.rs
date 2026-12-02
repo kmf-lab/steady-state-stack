@@ -46,6 +46,7 @@ use crate::state_management::SteadyState;
 /// to resume publishing seamlessly after interruptions.
 #[derive(Default)]
 // ss[related distributed.subscribe-publish]
+// ss[impl api.aeron-actor-state]
 pub struct AeronPublishSteadyState {
     /// Vector of optional registration IDs for Aeron publications, one per stream.
     ///

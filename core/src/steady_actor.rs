@@ -347,6 +347,7 @@ impl<X> SendOutcome<X> {
 
 /// Struct returned for the monitoring and result fetching of the long running blocking call.
 // ss[related actor.run-dispatcher]
+// ss[impl api.actor-support]
 pub struct BlockingCallFuture<T>(pub Pin<Box<dyn FusedFuture<Output = T> + Send>>);
 
 // ss[related philosophy.structural-hierarchy]

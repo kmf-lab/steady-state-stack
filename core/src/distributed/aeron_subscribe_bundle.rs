@@ -60,6 +60,7 @@ use crate::yield_now;
 /// Tracks registration IDs assigned by Aeron for each stream in the subscription bundle.
 #[derive(Default)]
 // ss[related distributed.subscribe-publish]
+// ss[impl api.aeron-actor-state]
 pub struct AeronSubscribeSteadyState {
     /// Registration IDs for each Aeron subscription, indexed by stream position in the bundle.
     /// Each entry is `None` until the subscription is registered, then holds the Aeron-assigned ID.

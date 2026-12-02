@@ -30,7 +30,7 @@ pub(crate) use context::NodeTxRx;
 // ss[related philosophy.structural-hierarchy]
 pub use context::NonSendWrapper;
 // ss[related actor.regeneration-survives]
-pub use spawn::{launch_actor, ScheduleAs};
+pub use spawn::ScheduleAs;
 // ss[impl troupe.dynamic-is-a-bag]
 pub use troupe::{Troupe, TroupeGuard, TroupeKind};
 // ss[impl troupe.dynamic-finalize-at-start]
