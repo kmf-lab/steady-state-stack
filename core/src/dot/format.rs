@@ -1,3 +1,5 @@
+//! Formats lane color averages and fill histograms for bundle edges in the DOT output.
+
 // ss[related telemetry.dot-export+2]
 use std::collections::BTreeMap;
 // ss[impl telemetry.dot-export+2]

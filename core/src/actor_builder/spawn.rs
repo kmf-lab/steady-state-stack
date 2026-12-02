@@ -1,3 +1,5 @@
+//! Starts an actor on its own thread (`SoloAct`) or in a troupe (`MemberOf`), and restarts it after a panic.
+
 // ss[related actor.regeneration-survives]
 #[cfg(feature = "core_affinity")]
 use super::affinity::pin_thread_to_core;

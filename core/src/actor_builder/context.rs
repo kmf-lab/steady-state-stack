@@ -1,3 +1,5 @@
+//! Shared types for actor spawn: pinned actor futures, the side channel to the StageManager, and `NonSendWrapper`.
+
 // ss[related actor.regeneration-survives]
 use crate::graph_liveliness::{ActorIdentity, GraphLiveliness};
 // ss[related philosophy.structural-hierarchy]

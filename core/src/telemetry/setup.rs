@@ -1,3 +1,5 @@
+//! Sets up telemetry channels for each actor and starts the metrics collector and the HTTP server.
+
 #![cfg_attr(
     not(any(
         feature = "telemetry_server_builtin",

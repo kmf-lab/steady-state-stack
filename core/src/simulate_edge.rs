@@ -1,3 +1,5 @@
+//! Simulation runners: drive an actor with scripted channel input from the StageManager, with no live peers.
+
 // ss[related testing.sim-producer-close]
 use std::error::Error;
 // ss[related philosophy.structural-hierarchy]

@@ -1,3 +1,5 @@
+//! Aeron URI types (`Channel`, `Endpoint`, media and reliability options) and the media driver probe.
+
 // ss[related distributed.aeron-uri]
 use std::ffi::CString;
 // ss[related philosophy.structural-hierarchy]

@@ -1,3 +1,5 @@
+//! Packs vectors of telemetry numbers into a compact byte form and reads them back.
+
 // ss[impl stream.control-payload]
 use std::ops::{Add, Sub};
 // ss[related philosophy.structural-hierarchy]

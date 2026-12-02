@@ -1,3 +1,5 @@
+//! Collects the crate imports that the graph modules share, so that each graph file stays short.
+
 #![allow(unused_imports)]
 
 // ss[related philosophy.structural-hierarchy]

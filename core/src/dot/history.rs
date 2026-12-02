@@ -1,3 +1,5 @@
+//! Writes telemetry history to disk in fixed-size blocks so that a run can be replayed later.
+
 // ss[related telemetry.dot-export+2]
 use log::*;
 // ss[impl telemetry.dot-export+2]

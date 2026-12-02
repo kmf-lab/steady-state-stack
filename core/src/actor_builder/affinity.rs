@@ -1,3 +1,5 @@
+//! Assigns actors to CPU cores so that work spreads across cores and stays off excluded cores.
+
 // ss[related actor.regeneration-survives]
 
 /// A helper struct for managing CPU core allocation to balance actor distribution across available cores.

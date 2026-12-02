@@ -1,3 +1,5 @@
+//! Formats the channel telemetry values into DOT edge labels and Prometheus metric lines.
+
 // ss[impl telemetry.channel-labels]
 use hdrhistogram::Counter;
 // ss[related philosophy.structural-hierarchy]

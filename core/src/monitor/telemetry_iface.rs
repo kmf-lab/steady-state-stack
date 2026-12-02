@@ -1,3 +1,5 @@
+//! The `RxTel` trait between actor monitors and the telemetry collector.
+
 // ss[related philosophy.single-wake-up]
 use std::sync::Arc;
 

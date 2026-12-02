@@ -1,3 +1,5 @@
+//! Lazy channel ends: they allocate the ring only when the actor thread first clones them, and give test send and take helpers.
+
 // ss[related channel.lazy.establish-on-clone]
 use std::sync::Arc;
 // ss[related philosophy.structural-hierarchy]

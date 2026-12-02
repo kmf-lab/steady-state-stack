@@ -1,3 +1,5 @@
+//! Monitor metadata: the fixed settings of actors and channels, the actor status, and the thread info.
+
 // ss[related philosophy.single-wake-up]
 use std::sync::Arc;
 

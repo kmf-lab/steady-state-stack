@@ -1,3 +1,5 @@
+//! Renders one edge (label, color, width) into the DOT text.
+
 // ss[related telemetry.dot-export+2]
 use bytes::{BufMut, BytesMut};
 

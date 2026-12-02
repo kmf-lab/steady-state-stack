@@ -1,3 +1,5 @@
+//! `Rx<T>`: the receive end of a channel, with its metadata and drop handling.
+
 // ss[related philosophy.zero-copy-discipline]
 use std::sync::atomic::{AtomicIsize, AtomicU32, AtomicUsize, Ordering};
 // ss[related philosophy.structural-hierarchy]

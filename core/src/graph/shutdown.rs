@@ -1,3 +1,5 @@
+//! Shutdown control: the stop timeout, the watch on votes, and the report of actors that vetoed.
+
 // ss[related graph.block-until-stopped]
 use super::deps::*;
 // ss[related philosophy.structural-hierarchy]

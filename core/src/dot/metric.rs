@@ -1,3 +1,5 @@
+//! Builds the Prometheus metric text from the DOT state for the `/metrics` route.
+
 // ss[related telemetry.dot-export+2]
 use bytes::{BufMut, BytesMut};
 

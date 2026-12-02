@@ -1,3 +1,5 @@
+//! Builder units for channel metrics: `Rate` and `Filled`, with their trigger thresholds.
+
 // ss[related channel.default-capacity]
 use crate::Metric;
 

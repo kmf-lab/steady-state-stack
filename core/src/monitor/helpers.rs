@@ -1,3 +1,5 @@
+//! Helpers for actor monitors: find the actor telemetry slot and close the profile rollup on drop.
+
 // ss[related philosophy.single-wake-up]
 use std::ops::*;
 // ss[related philosophy.structural-hierarchy]

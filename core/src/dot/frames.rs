@@ -1,3 +1,5 @@
+//! `DotGraphFrames`: the reusable buffers that hold one DOT frame and its metric text.
+
 // ss[related telemetry.dot-export+2]
 use std::collections::BTreeMap;
 // ss[impl telemetry.dot-export+2]

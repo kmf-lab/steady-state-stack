@@ -1,3 +1,5 @@
+//! Builds the DOT text of the live graph from the current node and edge state for each telemetry frame.
+
 // ss[related telemetry.dot-export+2]
 use std::collections::{BTreeMap, HashMap};
 // ss[impl telemetry.dot-export+2]

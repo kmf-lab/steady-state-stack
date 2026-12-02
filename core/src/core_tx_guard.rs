@@ -1,3 +1,5 @@
+//! Forwards `TxCore` to a locked sender guard, so actors call the same methods on the guard and the channel.
+
 // ss[related actor.lock-first.channels]
 use futures_util::lock::MutexGuard;
 // ss[related philosophy.structural-hierarchy]

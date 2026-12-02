@@ -1,3 +1,5 @@
+//! Actor state that lives across restarts: `SteadyState`, `StateGuard`, persist hooks, and the dirty-at-park check.
+
 // ss[related state.lock-init-once]
 use std::sync::Arc;
 // ss[related philosophy.structural-hierarchy]

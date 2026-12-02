@@ -1,3 +1,5 @@
+//! `ShutdownVote`: the record of one actor vote for or against shutdown.
+
 // ss[related philosophy.structural-hierarchy]
 use super::deps::*;
 // ss[related philosophy.structural-hierarchy]

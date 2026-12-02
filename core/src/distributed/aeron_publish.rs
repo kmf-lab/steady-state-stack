@@ -1,3 +1,5 @@
+//! The Aeron publish actor: takes one egress stream and offers its messages to an Aeron publication.
+
 // ss[related distributed.subscribe-publish]
 use std::error::Error;
 // ss[related philosophy.structural-hierarchy]

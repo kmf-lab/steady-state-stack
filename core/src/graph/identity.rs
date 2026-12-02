@@ -1,3 +1,5 @@
+//! `ActorIdentity` and `ActorName`: the stable id and display name of each actor.
+
 // ss[related philosophy.structural-hierarchy]
 use std::fmt::Debug;
 

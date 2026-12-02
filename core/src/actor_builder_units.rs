@@ -1,3 +1,5 @@
+//! Builder units for actor metrics: `Work`, `MCPU`, and `Percentile`, with their trigger thresholds.
+
 // ss[related actor.regeneration-survives]
 use crate::Metric;
 

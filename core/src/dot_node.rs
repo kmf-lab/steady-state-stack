@@ -1,3 +1,5 @@
+//! `Node`: the DOT state of one actor (label, color, and its share of graph load).
+
 // ss[related telemetry.dot-export+2]
 use crate::ActorName;
 // ss[related philosophy.structural-hierarchy]

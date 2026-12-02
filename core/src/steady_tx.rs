@@ -1,3 +1,5 @@
+//! `Tx<T>`: the send end of a channel, with its metadata and the close on drop.
+
 // ss[related channel.backpressure-never-drop]
 use std::sync::Arc;
 // ss[related philosophy.structural-hierarchy]

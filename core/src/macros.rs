@@ -1,3 +1,5 @@
+//! Exported macros for bundles, metadata, and simulation, and the traits that the macros use.
+
 // ss[related bundle.split-macro]
 use crate::{LazySteadyRx, LazySteadyRxBundle, LazySteadyTx, LazySteadyTxBundle, SteadyRx, SteadyTx, SteadyActor, SteadyTxBundle, SteadyRxBundle};
 // ss[related philosophy.structural-hierarchy]

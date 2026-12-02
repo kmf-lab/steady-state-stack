@@ -1,3 +1,5 @@
+//! `GraphLiveliness`: the shared run state and shutdown vote count that all actors read.
+
 // ss[related graph.liveliness-voters]
 use super::deps::*;
 // ss[related philosophy.structural-hierarchy]

@@ -1,3 +1,5 @@
+//! Computes per-channel telemetry (fill, rate, latency) and picks the DOT edge color from the alert triggers.
+
 // ss[related telemetry.channel-labels]
 use std::backtrace::Backtrace;
 // ss[related philosophy.structural-hierarchy]

@@ -1,3 +1,5 @@
+//! The `RxCore` contract and the slice views (`DoubleSlice`, `QuadSlice`) that receivers use to read without copy.
+
 // ss[related philosophy.zero-copy-discipline]
 use ringbuf::traits::Raw as _; // ringbuf 0.6: advance_read_index/advance_write_index live on Raw
 use std::fmt::Debug;

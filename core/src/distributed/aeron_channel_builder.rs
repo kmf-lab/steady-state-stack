@@ -1,3 +1,5 @@
+//! Builds Aeron channel settings (`AqueTech`, stream ids) for an aqueduct between a stream and the network.
+
 // ss[related distributed.aeron-uri]
 use std::cmp::PartialEq;
 // ss[related philosophy.structural-hierarchy]

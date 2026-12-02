@@ -1,3 +1,5 @@
+//! Keys that group bundle edges by their actor pair so that the DOT output can join them.
+
 // ss[related telemetry.dot-export+2]
 use std::hash::Hash;
 

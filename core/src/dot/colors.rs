@@ -1,3 +1,5 @@
+//! Converts DOT color names to RGB and hex for node fill and edge colors.
+
 // ss[related telemetry.dot-export+2]
 use std::fmt::Write;
 

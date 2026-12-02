@@ -1,3 +1,5 @@
+//! The Aeron publish actor for a bundle of egress streams, one Aeron publication for each lane.
+
 // ss[related distributed.subscribe-publish]
 use std::error::Error;
 // ss[related philosophy.structural-hierarchy]

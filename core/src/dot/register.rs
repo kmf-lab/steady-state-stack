@@ -1,3 +1,5 @@
+//! Registers actor nodes and channel edges into the DOT state when telemetry first sees them.
+
 // ss[related telemetry.dot-export+2]
 use std::sync::Arc;
 

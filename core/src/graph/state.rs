@@ -1,3 +1,5 @@
+//! `GraphLivelinessState`: the states that a graph moves through from build to stop.
+
 /// Represents the possible states of the graph's liveliness within the SteadyState framework.
 ///
 /// This enum tracks the lifecycle of a graph, from its construction through to its shutdown,

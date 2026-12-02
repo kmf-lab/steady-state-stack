@@ -1,3 +1,5 @@
+//! `GraphBuilder`: sets graph options for production, test, or Lambda, then builds the `Graph`.
+
 // ss[related graph.for-testing]
 use super::deps::*;
 // ss[related philosophy.structural-hierarchy]

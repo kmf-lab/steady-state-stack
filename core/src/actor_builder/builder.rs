@@ -1,3 +1,5 @@
+//! `ActorBuilder`: the fluent builder that sets actor name, telemetry, and schedule, then spawns the actor.
+
 // ss[related actor.regeneration-survives]
 use super::affinity::CoreBalancer;
 // ss[related philosophy.structural-hierarchy]

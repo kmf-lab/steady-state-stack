@@ -1,3 +1,5 @@
+//! Actor support: `SendOutcome`, the move into a monitor (`into_spotlight`), index waits, and blocking calls.
+
 // ss[related actor.run-dispatcher]
 use futures::FutureExt;
 // ss[related philosophy.structural-hierarchy]

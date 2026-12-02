@@ -1,3 +1,5 @@
+//! Command-line arguments of `cargo-steady-state`: log level, DOT input file, and project name.
+
 // ss[related tooling.cargo-driver-strings]
 use clap::*;
 

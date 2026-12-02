@@ -1,3 +1,5 @@
+//! `Graph`: owns actors and channels, starts them, and coordinates shutdown.
+
 // ss[related graph.for-testing]
 use super::deps::*;
 // ss[related philosophy.structural-hierarchy]

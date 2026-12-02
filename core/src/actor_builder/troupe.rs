@@ -1,3 +1,5 @@
+//! Troupes: groups of actors that share one OS thread, and the guard that collects members before start.
+
 // ss[related actor.regeneration-survives]
 #[cfg(feature = "core_affinity")]
 use super::affinity::pin_thread_to_core;

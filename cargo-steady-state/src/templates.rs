@@ -1,3 +1,5 @@
+//! Data types that the code templates use to generate a project: actor drivers, consume patterns, and channels.
+
 // ss[related tooling.cargo-driver-strings]
 use std::cell::RefCell;
 use std::time::Duration;

@@ -1,3 +1,5 @@
+//! Escapes quotes and tooltip text so that labels are valid DOT.
+
 // ss[related telemetry.dot-export+2]
 
 #[inline]

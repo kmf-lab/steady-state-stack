@@ -1,3 +1,5 @@
+//! `PerpetualScheduler`: runs periodic work with a fixed set of per-item delays.
+
 // ss[related distributed.media-driver-testing]
 use futures_timer::Delay;
 // ss[related philosophy.structural-hierarchy]

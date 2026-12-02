@@ -1,3 +1,5 @@
+//! `TxCore` for streams: writes the control item and its payload bytes as one message, with defragmentation.
+
 // ss[related channel.stream-dual-buffer]
 use ringbuf::traits::Raw as _; // ringbuf 0.6: advance_read_index/advance_write_index live on Raw
 use log::{error, trace, warn};

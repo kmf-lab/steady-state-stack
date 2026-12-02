@@ -1,3 +1,5 @@
+//! Computes per-actor telemetry and formats it as DOT labels and Prometheus text.
+
 // ss[related telemetry.prometheus-metrics]
 use std::collections::VecDeque;
 // ss[related philosophy.structural-hierarchy]

@@ -1,3 +1,5 @@
+//! The Aeron subscribe actor: polls one Aeron subscription and writes the fragments to an ingress stream.
+
 // ss[related distributed.subscribe-publish]
 use std::error::Error;
 // ss[related philosophy.structural-hierarchy]

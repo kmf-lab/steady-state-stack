@@ -1,3 +1,5 @@
+//! Reads a DOT design graph and extracts the actors, channels, capacities, and driver kinds that the generator needs.
+
 // ss[related tooling.cargo-driver-strings]
 use std::cell::RefCell;
 use dot_parser::canonical::Graph;

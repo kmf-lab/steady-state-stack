@@ -1,3 +1,5 @@
+//! Forwards `RxCore` to a locked receiver guard, so actors call the same methods on the guard and the channel.
+
 // ss[impl actor.lock-first.channels]
 use std::time::Duration;
 // ss[related philosophy.structural-hierarchy]

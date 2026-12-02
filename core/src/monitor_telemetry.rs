@@ -1,3 +1,5 @@
+//! Collects actor and channel telemetry frames and sends them to the DOT, metrics, and history outputs.
+
 // ss[impl telemetry.prometheus-metrics]
 use crate::monitor::{
     ActorIdentity, ActorMetaData, ActorStatus, ChannelMetaData, RxTel, ThreadInfo,

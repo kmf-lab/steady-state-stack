@@ -1,3 +1,5 @@
+//! `Edge`: the DOT state of one channel (ends, label, color, and pen width).
+
 // ss[related telemetry.dot-export+2]
 use crate::ActorName;
 // ss[related philosophy.structural-hierarchy]

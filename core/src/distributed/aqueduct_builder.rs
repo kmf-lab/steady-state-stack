@@ -1,3 +1,5 @@
+//! `AqueductBuilder`: connects a lazy stream end to an Aeron publish or subscribe actor in one call.
+
 #[allow(unused_imports)]
 // ss[related distributed.aqueduct-stream]
 use log::*;

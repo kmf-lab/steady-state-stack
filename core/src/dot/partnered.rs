@@ -1,3 +1,5 @@
+//! `PartneredEdge`: one joined edge that stands for a group of partnered channels in the DOT output.
+
 // ss[related telemetry.dot-export+2]
 use crate::ActorName;
 
