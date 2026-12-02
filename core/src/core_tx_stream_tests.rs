@@ -1078,7 +1078,7 @@ fn stream_tx_send_iter_does_not_wait_when_payload_exactly_fits() {
         .unwrap_or_default();
     assert!(
         !logged.iter().any(|m| {
-            m.contains("payload of the stream should be larger")
+            m.contains("stream payload channel is full")
                 && m.contains("stream_tx_send_iter_does_not_wait_when_payload_exactly_fits")
         }),
         "exact fit must not wait/warn; >= would warn on vacant == len. logs={logged:?}"

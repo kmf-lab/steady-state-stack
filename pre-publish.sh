@@ -68,9 +68,14 @@ fi
 # Use --test-threads to manually override if desired (e.g., --test-threads=4)
 # Gate A: unit + examples; live Aeron binaries excluded (see .config/nextest.toml + SS_AERON_GATE_C guard).
 # Do NOT add SS_AERON_GATE_C=1 here — that runs the 15+ minute driver suite.
-RUST_BACKTRACE=1 RUST_LOG=warn cargo nextest run --workspace --profile ci-unit --examples --tests | tee cargo_test.txt
+RUST_BACKTRACE=1 RUST_LOG=warn cargo nextest run --workspace --profile ci-unit --examples --tests 2>&1 | tee cargo_test.txt
+exit_code=$?
+if [ $exit_code -ne 0 ]; then
+    echo "Tests failed with exit code $exit_code"
+    exit $exit_code
+fi
 # Lambda SIGTERM handler (Unix). Default nextest does not enable the lambda feature.
-RUST_BACKTRACE=1 cargo nextest run -p steady_state --lib --features lambda --profile ci-unit lambda_sigterm | tee cargo_test_lambda_sigterm.txt
+RUST_BACKTRACE=1 cargo nextest run -p steady_state --lib --features lambda --profile ci-unit lambda_sigterm 2>&1 | tee cargo_test_lambda_sigterm.txt
 exit_code=$?
 
 if [ $exit_code -ne 0 ]; then
@@ -106,7 +111,7 @@ fi
 
 # Build the workspace in offline mode, skipping tests and examples if not needed
 # If tests and examples are required for release, add --tests --examples back
-RUST_BACKTRACE=1 cargo build --offline --workspace | tee cargo_build.txt
+RUST_BACKTRACE=1 cargo build --offline --workspace 2>&1 | tee cargo_build.txt
 exit_code=$?
 if [ $exit_code -ne 0 ]; then
     echo "Build failed with exit code $exit_code"
@@ -115,7 +120,7 @@ fi
 
 # Build release version
 # Adjust -j flag to match your CPU's core count for faster compilation (e.g., -j 8 for 8 cores)
-RUST_BACKTRACE=1 cargo build --release --workspace --examples --tests -j 12 | tee cargo_build_release.txt
+RUST_BACKTRACE=1 cargo build --release --workspace --examples --tests -j 12 2>&1 | tee cargo_build_release.txt
 exit_code=$?
 if [ $exit_code -ne 0 ]; then
     echo "Release build failed with exit code $exit_code"
@@ -125,7 +130,7 @@ fi
 # Build documentation like on docs.rs server
 # Consider running this only when documentation changes to save time
 cd core
-RUSTDOCFLAGS="--cfg=docsrs" cargo rustdoc | tee cargo_rustdoc.txt
+RUSTDOCFLAGS="--cfg=docsrs" cargo rustdoc 2>&1 | tee cargo_rustdoc.txt
 exit_code=$?
 if [ $exit_code -ne 0 ]; then
     echo "Docs build failed with exit code $exit_code"
@@ -176,7 +181,29 @@ echo "--------------------------------------------------------------------------
 # Gate B guard: fail if this script is ever invoked with `--tests` / live Aeron suite flags.
 # Do not pass those flags here — that would make the guard fail the release run.
 bash scripts/guard-llvm-cov-scope.sh
-bash scripts/run-llvm-cov-release.sh
+bash scripts/run-llvm-cov-release.sh 2>&1 | tee cargo_llvm_cov.txt
+exit_code=$?
+if [ $exit_code -ne 0 ]; then
+    echo "Coverage tests failed with exit code $exit_code"
+    exit $exit_code
+fi
+
+# Warning gate. Each count MUST be 0 before publish.
+# cargo writes compiler warnings to stderr. The tee lines above use 2>&1, so the files hold them.
+echo "---------------------------------------------------------------------------------"
+echo "------------------------    warning summary    ----------------------------------"
+echo "---------------------------------------------------------------------------------"
+warn_files="cargo_build.txt cargo_build_release.txt cargo_test.txt cargo_test_lambda_sigterm.txt cargo_rustdoc.txt cargo_llvm_cov.txt"
+# shellcheck disable=SC2086
+deprecated_count=$(cat $warn_files 2>/dev/null | grep -c "use of deprecated")
+# shellcheck disable=SC2086
+overfill_count=$(cat $warn_files 2>/dev/null | grep -c "test data is larger than")
+echo "rustc 'use of deprecated' warnings: $deprecated_count"
+echo "testing_send_all overfill warnings:  $overfill_count"
+if [ "$deprecated_count" -ne 0 ] || [ "$overfill_count" -ne 0 ]; then
+    echo "Warning gate failed. Fix the warnings above before publish."
+    exit 1
+fi
 
 
 

@@ -135,7 +135,7 @@ impl TxCore for StreamTx<StreamIngress> {
             assert_eq!(item.length(), payload.len() as i32);
             if payload.len() > self.payload_channel.tx.vacant_len() {
                 warn!(
-                    "the payload of the stream should be larger we need {} but found {}",
+                    "stream payload channel is full: need {} bytes, {} vacant; waiting for room (raise the payload capacity to avoid this wait)",
                     payload.len(),
                     self.payload_channel.tx.vacant_len()
                 );
