@@ -62,7 +62,9 @@ impl<T> Rx<T> {
         } else if self.shared_is_empty() {
             let waker = task::noop_waker();
             let mut context = task::Context::from_waker(&waker);
-            self.is_closed.poll_unpin(&mut context).is_ready()
+            // The sender pushes all data before it closes. Check empty again after the
+            // close is seen, or data pushed between the two checks is lost at shutdown.
+            self.is_closed.poll_unpin(&mut context).is_ready() && self.shared_is_empty()
         } else {
             false
         }
