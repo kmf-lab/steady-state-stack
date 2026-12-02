@@ -9,6 +9,14 @@ All notable changes to this project are documented in this file.
 - `core/build.rs` writes rendered `index.html` and `webworker.js` only under `OUT_DIR`. `cargo publish` no longer sees a modified source tree. Set `SS_WRITE_TELEMETRY_STATIC=1` if you also want the committed copies under `static/telemetry/` refreshed.
 - `cargo-steady-state` default log level is `info` (clap values are lowercase). Generated stub actors accept shutdown with the usual `is_running` veto (`is_closed_and_empty` / `mark_closed`). They drain remaining RX messages so the veto can succeed, and they do not try_send after the await returns early. The generated `main` demo runs 5 seconds, then `block_until_stopped` waits up to 15 seconds.
 
+### Warnings
+
+- `testing_send_all` warned "test data is larger than target channel" when the data filled the channel exactly (the check used `>=`). An exact fit is not an overflow, so the check now uses `>`. Tests that fill a channel exactly no longer log this warning. The message text is also corrected.
+- Atomic counter updates use `try_update` (the std name). `fetch_update` is deprecated since Rust 1.99. `try_update` is stable since Rust 1.95, which is our minimum Rust. Three tests call the deprecated `wait_avail_bundle` and `wait_vacant_bundle` on purpose, to cover those public APIs. They carry `#[allow(deprecated)]`.
+- The build is warning-free for rustc: unused `Result` values from `wait_vacant` and `wait_occupied` are ignored with `let _ =` (a closed channel is seen by the next send or take), and the Lambda SIGTERM items compile only with the `lambda` feature (or in tests).
+- Five error-path properties (three unclean-shutdown watches and two injected simulation errors) use 64 cases instead of 2048. Their input space is small, and every case logs a real WARN. This cuts about 10,000 repeated warning lines from a pre-publish test run. The WARN text itself is unchanged.
+- The exact-fit stream send test now ignores log lines captured from a sibling test. `MemoryWriter` writes to every active capture context, so a shared-process coverage run can see another test's WARN.
+
 ### Tooling: no Python
 
 - All Python is removed from the repository. `scripts/tracey-annotate.sh` (Bash and awk) replaces `tracey_map_unmapped.py` (`map`) and `annotate_tracey_tests.py` (`tests`); the inline test rules moved to `scripts/tracey-legacy-test-rules.tsv`. `annotate_tracey_cargo.py` had no caller and is deleted.

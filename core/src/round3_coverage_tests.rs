@@ -154,6 +154,8 @@ fn spotlight_method_surface_send_take_wait_and_shutdown() {
             .await;
         assert!(matches!(blocked, SendOutcome::Timeout(9) | SendOutcome::Closed(9)));
         let mut bundle: RxCoreBundle<Rx<u8>> = Vec::new();
+        // Deliberate: this test covers the deprecated bundle wait (ss rule bundle.deprecated-bundle-waits).
+        #[allow(deprecated)]
         let _ = spot.wait_avail_bundle(&mut bundle, 1, 0).await;
     });
     core_exec::block_on(spot.request_shutdown());

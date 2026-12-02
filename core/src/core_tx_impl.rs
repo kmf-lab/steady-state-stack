@@ -255,7 +255,7 @@ impl<T> TxCore for Tx<T> {
         } else {
             let safe_count = count.min(self.tx.capacity().into());
             let operation = &mut self.tx.wait_vacant(safe_count);
-            operation.await;
+            let _ = operation.await;
             true
         }
     }

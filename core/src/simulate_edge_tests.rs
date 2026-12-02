@@ -129,7 +129,10 @@ fn test_actor_puppet_answers_steady_actor_surface() {
         let mut empty_tx: TxCoreBundle<Tx<u8>> = Vec::new();
         let _ = actor.wait_avail(&mut rx, 1).await;
         let _ = actor.wait_vacant(&mut tx, 1).await;
+        // Deliberate: these two calls cover the deprecated bundle waits (ss rule bundle.deprecated-bundle-waits).
+        #[allow(deprecated)]
         let _ = actor.wait_avail_bundle(&mut empty_rx, 1, 0).await;
+        #[allow(deprecated)]
         let _ = actor.wait_vacant_bundle(&mut empty_tx, 1, 0).await;
         assert!(actor.wait_avail_index(&mut empty_rx, &[]).await.is_none());
         assert!(actor.wait_vacant_index(&mut empty_tx, &[]).await.is_none());

@@ -123,6 +123,68 @@ ss_proptest! {
         prop_assert!(result.is_ok());
     }
 
+    /// Property: `watch_shutdown` succeeds when every registered voter accepts.
+    #[test]
+    // ss[verify graph.shutdown.accept]
+    // ss[verify verify.process.proptest]
+    fn proptest_watch_shutdown_all_voters_accept(
+        voters in 1usize..8,
+    ) {
+        let rs = new_liveliness(voters);
+        setup_stop_requested(&rs, voters, voters);
+        watch_shutdown(
+            Duration::from_secs(5),
+            Instant::now(),
+            rs.clone(),
+            Duration::from_millis(1),
+        )
+        .expect("clean shutdown");
+        prop_assert_eq!(rs.read().state.clone(), GraphLivelinessState::Stopped);
+    }
+
+    /// Property: pre-seeded unanimous ballots reach Stopped without waiting on actors.
+    #[test]
+    // ss[verify graph.shutdown.accept]
+    // ss[verify verify.process.proptest]
+    fn proptest_watch_shutdown_preloaded_votes(
+        voters in 1usize..12,
+    ) {
+        let rs = new_liveliness(0);
+        {
+            let mut w = rs.write();
+            w.state = GraphLivelinessState::StopRequested;
+            w.votes = Arc::new(
+                (0..voters)
+                    .map(|i| {
+                        FutMutex::new(ShutdownVote {
+                            id: i,
+                            in_favor: true,
+                            voter_status: VoterStatus::Registered(ActorIdentity::new(i, "v", None)),
+                            ..Default::default()
+                        })
+                    })
+                    .collect::<Vec<_>>()
+                    .into_boxed_slice(),
+            );
+            w.vote_in_favor_total.store(voters, Ordering::SeqCst);
+        }
+        watch_shutdown(
+            Duration::from_secs(10),
+            Instant::now(),
+            rs.clone(),
+            Duration::from_millis(1),
+        )
+        .expect("clean shutdown");
+        prop_assert_eq!(rs.read().state.clone(), GraphLivelinessState::Stopped);
+    }
+}
+
+// These three properties have a small input space and log a real WARN on
+// every case (unclean shutdown). 64 cases cover the space; 2048 only repeats
+// the same WARN lines in pre-publish logs.
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
     /// Property: `watch_shutdown` fails if shutdown was never requested before timeout.
     #[test]
     // ss[verify graph.block-until-stopped]
@@ -148,25 +210,6 @@ ss_proptest! {
         .expect_err("shutdown never requested");
         prop_assert!(err.to_string().contains("uncleanly"));
         prop_assert_eq!(rs.read().state.clone(), GraphLivelinessState::StoppedUncleanly);
-    }
-
-    /// Property: `watch_shutdown` succeeds when every registered voter accepts.
-    #[test]
-    // ss[verify graph.shutdown.accept]
-    // ss[verify verify.process.proptest]
-    fn proptest_watch_shutdown_all_voters_accept(
-        voters in 1usize..8,
-    ) {
-        let rs = new_liveliness(voters);
-        setup_stop_requested(&rs, voters, voters);
-        watch_shutdown(
-            Duration::from_secs(5),
-            Instant::now(),
-            rs.clone(),
-            Duration::from_millis(1),
-        )
-        .expect("clean shutdown");
-        prop_assert_eq!(rs.read().state.clone(), GraphLivelinessState::Stopped);
     }
 
     /// Property: `watch_shutdown` fails when any voter vetoes past the timeout.
@@ -220,51 +263,15 @@ ss_proptest! {
         prop_assert!(err.to_string().contains("uncleanly"));
         prop_assert_eq!(rs.read().state.clone(), GraphLivelinessState::StoppedUncleanly);
     }
-
-    /// Property: pre-seeded unanimous ballots reach Stopped without waiting on actors.
-    #[test]
-    // ss[verify graph.shutdown.accept]
-    // ss[verify verify.process.proptest]
-    fn proptest_watch_shutdown_preloaded_votes(
-        voters in 1usize..12,
-    ) {
-        let rs = new_liveliness(0);
-        {
-            let mut w = rs.write();
-            w.state = GraphLivelinessState::StopRequested;
-            w.votes = Arc::new(
-                (0..voters)
-                    .map(|i| {
-                        FutMutex::new(ShutdownVote {
-                            id: i,
-                            in_favor: true,
-                            voter_status: VoterStatus::Registered(ActorIdentity::new(i, "v", None)),
-                            ..Default::default()
-                        })
-                    })
-                    .collect::<Vec<_>>()
-                    .into_boxed_slice(),
-            );
-            w.vote_in_favor_total.store(voters, Ordering::SeqCst);
-        }
-        watch_shutdown(
-            Duration::from_secs(10),
-            Instant::now(),
-            rs.clone(),
-            Duration::from_millis(1),
-        )
-        .expect("clean shutdown");
-        prop_assert_eq!(rs.read().state.clone(), GraphLivelinessState::Stopped);
-    }
 }
 
 #[cfg(test)]
 mod report_votes_tests {
+    use super::super::report_votes;
     use super::*;
     use crate::expression_steady_eye::Eye;
     use crate::telemetry::{metrics_collector, metrics_server};
     use std::backtrace::Backtrace;
-    use super::super::report_votes;
 
     // ss[verify graph.shutdown.veto]
     #[test]
@@ -278,7 +285,9 @@ mod report_votes_tests {
                         id: 0,
                         in_favor: false,
                         signature: Some(ActorIdentity::new(0, "worker", None)),
-                        voter_status: VoterStatus::Registered(ActorIdentity::new(0, "worker", None)),
+                        voter_status: VoterStatus::Registered(ActorIdentity::new(
+                            0, "worker", None,
+                        )),
                         veto_backtrace: Some(Backtrace::capture()),
                         veto_reason: Some(Eye {
                             expression: "rx.is_closed_and_empty()",
@@ -320,7 +329,9 @@ mod report_votes_tests {
                         id: 4,
                         in_favor: false,
                         signature: Some(ActorIdentity::new(4, "locked", None)),
-                        voter_status: VoterStatus::Registered(ActorIdentity::new(4, "locked", None)),
+                        voter_status: VoterStatus::Registered(ActorIdentity::new(
+                            4, "locked", None,
+                        )),
                         ..Default::default()
                     }),
                 ]

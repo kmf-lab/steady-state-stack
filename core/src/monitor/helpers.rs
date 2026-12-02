@@ -53,7 +53,7 @@ impl Drop for FinallyRollupProfileGuard<'_> {
     fn drop(&mut self) {
         if self.st.hot_profile_concurrent.fetch_sub(1, Ordering::SeqCst).is_one() {
             let p = self.st.hot_profile.load(Ordering::Relaxed);
-            let _ = self.st.hot_profile_await_ns_unit.fetch_update(
+            let _ = self.st.hot_profile_await_ns_unit.try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some((f + self.start.elapsed().as_nanos() as u64).saturating_sub(p)),

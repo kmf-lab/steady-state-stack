@@ -6,21 +6,16 @@
 // ss[related philosophy.structural-hierarchy]
 use std::time::{Duration, Instant};
 // ss[related philosophy.structural-hierarchy]
-use crate::{
-    ActorIdentity, GraphBuilder, MONITOR_NOT, ScheduleAs, SendOutcome, SendSaturation, SteadyActor,
-    StreamEgress, StreamIngress, StreamTx, TxCore, TxDone, core_exec, steady_config,
-    steady_tx::TxMetaDataProvider, RxCore,
-};
-use crate::channel_builder::ChannelBuilder;
-use crate::distributed::aqueduct_stream::Defrag;
 use crate::logging_util::steady_logger::start_log_capture;
 use crate::logging_util::TEST_CONTEXTS;
-use crate::monitor_telemetry::SteadyTelemetrySend;
-use async_ringbuf::traits::Producer;
+use crate::{
+    core_exec, ActorIdentity, GraphBuilder, RxCore, ScheduleAs, SendOutcome, SendSaturation,
+    SteadyActor, StreamEgress, StreamIngress, TxCore, TxDone,
+};
 
 #[test]
 // ss[verify channel.stream-dual-buffer]
-fn test_general() -> Result<(),Box<dyn std::error::Error>> {
+fn test_general() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = GraphBuilder::for_testing().build(());
 
     let bytes_per_item = 128;
@@ -52,10 +47,11 @@ fn test_general() -> Result<(),Box<dyn std::error::Error>> {
 fn test_stream_ingress_tx_core() -> Result<(), Box<dyn std::error::Error>> {
     core_exec::block_on(async {
         let mut graph = GraphBuilder::for_testing().build(());
-        let (tx, _rx) = graph.channel_builder()
+        let (tx, _rx) = graph
+            .channel_builder()
             .with_capacity(10)
             .build_stream::<StreamIngress>(100);
-        
+
         let tx_clone = tx.clone();
         let mut tx_guard = tx_clone.lock().await;
         let ident = ActorIdentity::default();
@@ -72,19 +68,24 @@ fn test_stream_ingress_tx_core() -> Result<(), Box<dyn std::error::Error>> {
         assert!(matches!(result, Ok(TxDone::Stream(1, 5))));
 
         // Test shared_send_slice
-        let items = [StreamIngress::new(3, 0, now, now), StreamIngress::new(2, 0, now, now)];
+        let items = [
+            StreamIngress::new(3, 0, now, now),
+            StreamIngress::new(2, 0, now, now),
+        ];
         let payload = [1, 1, 1, 2, 2];
         let done = tx_guard.shared_send_slice((&items, &payload));
         assert!(matches!(done, TxDone::Stream(2, 5)));
 
         // Test shared_send_async
         let msg_async = (StreamIngress::new(4, 0, now, now), &[9, 9, 9, 9][..]);
-        let outcome = tx_guard.shared_send_async(msg_async, ident, SendSaturation::AwaitForRoom).await;
+        let outcome = tx_guard
+            .shared_send_async(msg_async, ident, SendSaturation::AwaitForRoom)
+            .await;
         assert!(matches!(outcome, crate::SendOutcome::Success));
 
         // Test shared_mark_closed
         tx_guard.shared_mark_closed();
-        
+
         Ok::<(), Box<dyn std::error::Error>>(())
     })
 }
@@ -94,10 +95,11 @@ fn test_stream_ingress_tx_core() -> Result<(), Box<dyn std::error::Error>> {
 fn test_stream_egress_tx_core() -> Result<(), Box<dyn std::error::Error>> {
     core_exec::block_on(async {
         let mut graph = GraphBuilder::for_testing().build(());
-        let (tx, _rx) = graph.channel_builder()
+        let (tx, _rx) = graph
+            .channel_builder()
             .with_capacity(10)
             .build_stream::<StreamEgress>(100);
-        
+
         let tx_clone = tx.clone();
         let mut tx_guard = tx_clone.lock().await;
         let ident = ActorIdentity::default();
@@ -115,7 +117,9 @@ fn test_stream_egress_tx_core() -> Result<(), Box<dyn std::error::Error>> {
 
         // Test shared_send_async
         let payload_async = &[5, 5, 5][..];
-        let outcome = tx_guard.shared_send_async(payload_async, ident, SendSaturation::AwaitForRoom).await;
+        let outcome = tx_guard
+            .shared_send_async(payload_async, ident, SendSaturation::AwaitForRoom)
+            .await;
         assert!(matches!(outcome, crate::SendOutcome::Success));
 
         // Test shared_advance_index
@@ -131,17 +135,18 @@ fn test_stream_egress_tx_core() -> Result<(), Box<dyn std::error::Error>> {
 fn test_stream_tx_iter_until_full() -> Result<(), Box<dyn std::error::Error>> {
     core_exec::block_on(async {
         let mut graph = GraphBuilder::for_testing().build(());
-        let (tx, _rx) = graph.channel_builder()
+        let (tx, _rx) = graph
+            .channel_builder()
             .with_capacity(10)
             .build_stream::<StreamEgress>(100);
-        
+
         let tx_clone = tx.clone();
         let mut tx_guard = tx_clone.lock().await;
-        
+
         let payloads = vec![&[1, 2][..], &[3, 4, 5][..]];
         let count = tx_guard.shared_send_iter_until_full(payloads.into_iter());
         assert_eq!(count, 2);
-        
+
         Ok::<(), Box<dyn std::error::Error>>(())
     })
 }
@@ -354,7 +359,11 @@ fn stream_tx_empty_full_vacant_and_wait_predicates() {
         let eg_clone = eg_tx.clone();
         let mut egress = eg_clone.lock().await;
         let eg_cap = egress.shared_capacity();
-        assert_ne!(eg_cap, (0, 0), "egress shared_capacity must not collapse to Default");
+        assert_ne!(
+            eg_cap,
+            (0, 0),
+            "egress shared_capacity must not collapse to Default"
+        );
         assert!(egress.shared_is_empty());
         assert!(
             !egress.shared_is_full(),
@@ -557,10 +566,16 @@ fn stream_tx_wait_vacant_checks_payload_not_only_control() {
         let mut tx_guard = tx_clone.lock().await;
         let now = Instant::now();
         let (ctrl_cap, payload_cap) = tx_guard.shared_capacity();
-        assert!(ctrl_cap >= 2, "need a leftover control slot after filling payload");
+        assert!(
+            ctrl_cap >= 2,
+            "need a leftover control slot after filling payload"
+        );
         let fill = vec![1u8; payload_cap];
         tx_guard
-            .shared_try_send((StreamIngress::new(payload_cap as i32, 0, now, now), fill.as_slice()))
+            .shared_try_send((
+                StreamIngress::new(payload_cap as i32, 0, now, now),
+                fill.as_slice(),
+            ))
             .expect("one control item can fill the payload ring");
         let (ctrl_vacant, payload_vacant) = tx_guard.shared_vacant_units();
         assert!(ctrl_vacant >= 1);
@@ -597,7 +612,10 @@ fn stream_tx_egress_wait_vacant_checks_payload_not_only_control() {
         let tx_clone = tx.clone();
         let mut egress = tx_clone.lock().await;
         let (ctrl_cap, payload_cap) = egress.shared_capacity();
-        assert!(ctrl_cap >= 2, "need a leftover control slot after filling payload");
+        assert!(
+            ctrl_cap >= 2,
+            "need a leftover control slot after filling payload"
+        );
         let fill = vec![1u8; payload_cap];
         egress
             .shared_try_send(fill.as_slice())
@@ -719,7 +737,9 @@ fn stream_tx_send_slice_stops_when_source_or_vacant_exhausted() {
             tx2_guard.shared_try_send(first_bytes.as_slice()).unwrap();
             let vacant = tx2_guard.shared_vacant_units().1;
             assert!(vacant > 0);
-            let fit = [StreamEgress { length: vacant as i32 }];
+            let fit = [StreamEgress {
+                length: vacant as i32,
+            }];
             let fit_bytes = vec![3u8; vacant];
             let fit_done = tx2_guard.shared_send_slice((&fit, fit_bytes.as_slice()));
             assert_eq!(
@@ -744,7 +764,10 @@ fn stream_tx_send_slice_stops_when_source_or_vacant_exhausted() {
                     .expect("shrink payload vacant to 8");
             }
             let vacant = tx3_guard.shared_vacant_units().1;
-            assert_eq!(vacant, 8, "two length-3 items: + sends both, * (3*3=9) skips the second");
+            assert_eq!(
+                vacant, 8,
+                "two length-3 items: + sends both, * (3*3=9) skips the second"
+            );
             let items = [StreamEgress { length: 3 }, StreamEgress { length: 3 }];
             let payload = [1u8, 2, 3, 4, 5, 6];
             let done = tx3_guard.shared_send_slice((&items, &payload));
@@ -819,10 +842,7 @@ fn stream_tx_try_send_requires_control_and_payload_room() {
                 .shared_try_send((StreamIngress::new(1, 0, now, now), &[1u8][..]))
                 .unwrap();
             assert!(ingress.shared_is_full());
-            let extra = ingress.shared_try_send((
-                StreamIngress::new(1, 0, now, now),
-                &[2u8][..],
-            ));
+            let extra = ingress.shared_try_send((StreamIngress::new(1, 0, now, now), &[2u8][..]));
             assert!(
                 extra.is_err(),
                 "control full must reject even when payload has room; || would send"
@@ -915,11 +935,18 @@ fn stream_tx_send_async_returns_blocked_when_full() {
             drop(shutdown_tx);
             ingress.control_channel.oneshot_shutdown = shutdown_rx;
             let vacant = ingress.shared_vacant_units();
-            assert_eq!(vacant.0, 1, "single control slot distinguishes >= 1 from > 1");
+            assert_eq!(
+                vacant.0, 1,
+                "single control slot distinguishes >= 1 from > 1"
+            );
             let payload = vec![7u8; vacant.1];
             let item = StreamIngress::new(payload.len() as i32, 0, now, now);
             let outcome = ingress
-                .shared_send_async((item, payload.as_slice()), ident, SendSaturation::AwaitForRoom)
+                .shared_send_async(
+                    (item, payload.as_slice()),
+                    ident,
+                    SendSaturation::AwaitForRoom,
+                )
                 .await;
             assert!(
                 matches!(outcome, SendOutcome::Success),
@@ -1043,11 +1070,17 @@ fn stream_tx_send_iter_does_not_wait_when_payload_exactly_fits() {
     let logged = TEST_CONTEXTS
         .lock()
         .ok()
-        .and_then(|ctx| ctx.get(&thread_id).map(|s| s.log_buffer.lock().ok().map(|b| b.clone())))
+        .and_then(|ctx| {
+            ctx.get(&thread_id)
+                .map(|s| s.log_buffer.lock().ok().map(|b| b.clone()))
+        })
         .flatten()
         .unwrap_or_default();
     assert!(
-        !logged.iter().any(|m| m.contains("payload of the stream should be larger")),
+        !logged.iter().any(|m| {
+            m.contains("payload of the stream should be larger")
+                && m.contains("stream_tx_send_iter_does_not_wait_when_payload_exactly_fits")
+        }),
         "exact fit must not wait/warn; >= would warn on vacant == len. logs={logged:?}"
     );
 }

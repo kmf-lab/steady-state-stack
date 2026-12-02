@@ -9,21 +9,30 @@
 //! doing that work inside the signal handler.
 
 // ss[impl graph.lambda.sigterm-shutdown]
+#[cfg(any(test, all(unix, feature = "lambda")))]
 use super::liveliness::GraphLiveliness;
 // ss[impl graph.lambda.sigterm-shutdown]
+#[cfg(any(test, all(unix, feature = "lambda")))]
 use super::shutdown::watch_shutdown;
 // ss[related philosophy.structural-hierarchy]
+#[cfg(any(test, all(unix, feature = "lambda")))]
 use crate::core_exec;
 // ss[related philosophy.structural-hierarchy]
+#[cfg(all(unix, feature = "lambda"))]
 use log::warn;
 // ss[related philosophy.structural-hierarchy]
+#[cfg(any(test, all(unix, feature = "lambda")))]
 use parking_lot::RwLock;
 // ss[related philosophy.structural-hierarchy]
+#[cfg(all(unix, feature = "lambda"))]
 use std::sync::atomic::{AtomicBool, Ordering};
 // ss[related philosophy.structural-hierarchy]
+#[cfg(any(test, all(unix, feature = "lambda")))]
 use std::sync::Arc;
 // ss[related philosophy.structural-hierarchy]
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(any(test, all(unix, feature = "lambda")))]
+use std::time::Instant;
 
 /// Drain bound for a Lambda SIGTERM (500 milliseconds).
 ///
@@ -31,10 +40,12 @@ use std::time::{Duration, Instant};
 // ss[impl graph.lambda.sigterm-shutdown]
 pub const LAMBDA_SIGTERM_DRAIN: Duration = Duration::from_millis(500);
 
+#[cfg(all(unix, feature = "lambda"))]
 static SIGTERM_FLAG: AtomicBool = AtomicBool::new(false);
 
 /// Request shutdown and drain for the Lambda SIGTERM budget.
 // ss[impl graph.lambda.sigterm-shutdown]
+#[cfg(any(test, all(unix, feature = "lambda")))]
 pub(crate) fn request_stop_and_drain_for_lambda_sigterm(
     runtime_state: Arc<RwLock<GraphLiveliness>>,
     tel_prod_rate: Duration,
@@ -82,7 +93,7 @@ pub(crate) fn install_lambda_sigterm_handler(
             SIGTERM_FLAG.store(true, Ordering::SeqCst);
         }
         let mut act: libc::sigaction = std::mem::zeroed();
-        act.sa_sigaction = on_sigterm as libc::sighandler_t;
+        act.sa_sigaction = on_sigterm as extern "C" fn(libc::c_int) as libc::sighandler_t;
         act.sa_flags = libc::SA_RESTART;
         libc::sigemptyset(&mut act.sa_mask);
         let rc = libc::sigaction(libc::SIGTERM, &act, std::ptr::null_mut());

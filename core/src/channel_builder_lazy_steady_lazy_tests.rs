@@ -185,3 +185,12 @@ fn test_lazy_rx_bundle_clone() {
         assert_eq!(val.map(|(_, v)| v), Some(i as u8));
     }
 }
+
+/// An exact fit is not an overflow; one extra item is.
+#[test]
+// ss[related channel.testing-send-all]
+fn testing_data_overflow_boundary() {
+    assert!(!super::testing_data_overflows(0, 0));
+    assert!(!super::testing_data_overflows(2, 2));
+    assert!(super::testing_data_overflows(3, 2));
+}

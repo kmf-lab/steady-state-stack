@@ -17,6 +17,13 @@ use crate::channel_builder::ChannelBuilder;
 // ss[related philosophy.structural-hierarchy]
 use crate::core_exec;
 
+/// True when `len` test items cannot fit in `vacant` free slots at once.
+///
+/// An exact fit is not an overflow: the last item takes the last free slot.
+fn testing_data_overflows(len: usize, vacant: usize) -> bool {
+    len > vacant
+}
+
 /**
  * Lazy wrapper for `SteadyTx<T>`, deferring channel allocation until first use.
  *
@@ -28,7 +35,7 @@ pub struct LazySteadyTx<T> {
     lazy_channel: Arc<LazyChannel<T>>,
 }
 
-impl <T> LazySteadyTx<T> {
+impl<T> LazySteadyTx<T> {
     /**
      * Creates a new `LazySteadyTx` instance.
      *
@@ -42,9 +49,7 @@ impl <T> LazySteadyTx<T> {
      */
     // ss[related channel.lazy.establish-on-clone]
     pub(crate) fn new(lazy_channel: Arc<LazyChannel<T>>) -> Self {
-        LazySteadyTx {
-            lazy_channel,
-        }
+        LazySteadyTx { lazy_channel }
     }
 
     /// Duplicate this lazy handle without establishing the ring.
@@ -105,9 +110,9 @@ impl <T> LazySteadyTx<T> {
         let tx = self.clone();
         let mut tx = tx.try_lock().expect("internal error");
 
-        if data.len() >= tx.shared_vacant_units() {
+        if testing_data_overflows(data.len(), tx.shared_vacant_units()) {
             let existing = tx.capacity() - tx.shared_vacant_units();
-            warn!("test data is larger than target chanel, this requires the actor/graph consumer to be started before we call testing_send_all OR you must lengthen the target channel to at least {}"
+            warn!("test data is larger than the target channel: start the actor/graph consumer before testing_send_all, or lengthen the channel to at least {}"
                  , data.len()+existing);
         }
 
@@ -116,7 +121,7 @@ impl <T> LazySteadyTx<T> {
             while let Err(r) = tx.tx.try_push(temp) {
                 temp = r;
                 sleep(Duration::from_millis(2));
-            };
+            }
         }
         if close {
             tx.mark_closed(); // for clean shutdown we tell the actor we have no more data
@@ -151,7 +156,7 @@ pub struct LazySteadyRx<T> {
     lazy_channel: Arc<LazyChannel<T>>,
 }
 
-impl <T> LazySteadyRx<T> {
+impl<T> LazySteadyRx<T> {
     /**
      * Creates a new `LazySteadyRx` instance.
      *
@@ -165,9 +170,7 @@ impl <T> LazySteadyRx<T> {
      */
     // ss[related channel.lazy.establish-on-clone]
     pub(crate) fn new(lazy_channel: Arc<LazyChannel<T>>) -> Self {
-        LazySteadyRx {
-            lazy_channel,
-        }
+        LazySteadyRx { lazy_channel }
     }
 
     /// Duplicate this lazy handle without establishing the ring.
@@ -254,7 +257,7 @@ pub(crate) struct LazyChannel<T> {
     pack_bundle_index: Option<usize>,
 }
 
-impl <T> LazyChannel<T> {
+impl<T> LazyChannel<T> {
     /**
      * Creates a new `LazyChannel` instance.
      *
@@ -272,9 +275,7 @@ impl <T> LazyChannel<T> {
     // ss[impl graph.pack.incidence-before-start]
     pub(crate) fn new(builder: &ChannelBuilder) -> Self {
         use std::sync::atomic::Ordering;
-        let pack_id = builder
-            .channel_count
-            .fetch_add(1, Ordering::SeqCst);
+        let pack_id = builder.channel_count.fetch_add(1, Ordering::SeqCst);
         let pack_capacity = builder.capacity;
         let pack_girth = builder.girth.max(1);
         let pack_bundle_index = builder.bundle_index;
@@ -328,7 +329,11 @@ impl <T> LazyChannel<T> {
     pub(crate) async fn get_tx_clone(&self) -> SteadyTx<T> {
         let mut channel = self.channel.lock().await;
         if channel.is_none() {
-            let b = self.builder.lock().await.take()
+            let b = self
+                .builder
+                .lock()
+                .await
+                .take()
                 .expect("internal error, only done once");
             *channel = Some(b.eager_build());
         }
@@ -350,7 +355,11 @@ impl <T> LazyChannel<T> {
     pub(crate) async fn get_rx_clone(&self) -> SteadyRx<T> {
         let mut channel = self.channel.lock().await;
         if channel.is_none() {
-            let b = self.builder.lock().await.take()
+            let b = self
+                .builder
+                .lock()
+                .await
+                .take()
                 .expect("internal error, only done once");
             *channel = Some(b.eager_build());
         }

@@ -175,7 +175,7 @@ fn dirty_telemetry_short_circuits_a_wait_on_an_empty_lane() {
         let held_rx = rx.clone();
         let held_tx = tx.clone();
         let mut rxg = held_rx.lock().await;
-        let mut txg = held_tx.lock().await;
+        let txg = held_tx.lock().await;
         assert!(
             !spot.wait_avail(&mut rxg, 1).await,
             "overdue telemetry must not park on an empty lane"

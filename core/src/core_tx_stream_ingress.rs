@@ -139,7 +139,7 @@ impl TxCore for StreamTx<StreamIngress> {
                     payload.len(),
                     self.payload_channel.tx.vacant_len()
                 );
-                core_exec::block_on(self.payload_channel.tx.wait_vacant(payload.len()));
+                let _ = core_exec::block_on(self.payload_channel.tx.wait_vacant(payload.len()));
             }
             let _ = self.payload_channel.tx.push_slice(payload);
             let _ = self.control_channel.tx.try_push(item);
@@ -254,8 +254,8 @@ impl TxCore for StreamTx<StreamIngress> {
             let mut one_down = &mut self.control_channel.oneshot_shutdown;
             if !one_down.is_terminated() {
                 let operation = async {
-                    self.control_channel.tx.wait_vacant(count.0.min(icap)).await;
-                    self.payload_channel.tx.wait_vacant(count.1.min(pcap)).await;
+                    let _ = self.control_channel.tx.wait_vacant(count.0.min(icap)).await;
+                    let _ = self.payload_channel.tx.wait_vacant(count.1.min(pcap)).await;
                 };
                 select! { _ = one_down => false, _ = operation.fuse() => true, }
             } else {
@@ -277,11 +277,11 @@ impl TxCore for StreamTx<StreamIngress> {
         {
             true
         } else {
-            self.control_channel
+            let _ = self.control_channel
                 .tx
                 .wait_vacant(count.0.min(self.control_channel.capacity()))
                 .await;
-            self.payload_channel
+            let _ = self.payload_channel
                 .tx
                 .wait_vacant(count.1.min(self.payload_channel.capacity()))
                 .await;
