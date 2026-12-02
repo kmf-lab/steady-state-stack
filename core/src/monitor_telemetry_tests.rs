@@ -453,13 +453,13 @@ mod monitor_telemetry_tests {
     }
 
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     fn test_open_profile_guard_counts_as_await() {
         // ss[related philosophy.structural-hierarchy]
         use crate::graph_liveliness::ActorIdentity;
         // ss[related philosophy.structural-hierarchy]
         use crate::monitor::{ActorStatus, FinallyRollupProfileGuard};
-        // ss[impl telemetry.dot-export]
+        // ss[impl telemetry.dot-export+2]
         use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
         // ss[related philosophy.structural-hierarchy]
         use std::thread;

@@ -14,28 +14,28 @@
 //!   the **receiver** side in rx metadata and on the **sender** side in tx metadata only—never both on the same side
 //!   for two different actors sharing one id.
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use std::sync::Arc;
 #[cfg(test)]
 // ss[related philosophy.structural-hierarchy]
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use log::trace;
 #[cfg(not(test))]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use log::warn;
 #[cfg(test)]
 // ss[related philosophy.structural-hierarchy]
 use log::debug;
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::ActorName;
 // ss[related philosophy.structural-hierarchy]
 use crate::dot::DotState;
 // ss[related philosophy.structural-hierarchy]
 use crate::dot::EDGE_PEN_WIDTH;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::dot_edge::Edge;
 // ss[related philosophy.structural-hierarchy]
 use crate::monitor::ChannelMetaData;
@@ -44,7 +44,7 @@ use crate::graph_liveliness::ActorIdentity;
 
 /// Declares which endpoint of a unified edge this actor is registering (see module docs).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) enum ChannelEdgeRole {
     /// `channels_in`: this actor receives on the channel; sets `DotState.edges[id].to`.
     SetsEdgeTo,
@@ -52,7 +52,7 @@ pub(crate) enum ChannelEdgeRole {
     SetsEdgeFrom,
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 impl ChannelEdgeRole {
     #[inline]
     // ss[related philosophy.structural-hierarchy]
@@ -66,7 +66,7 @@ impl ChannelEdgeRole {
 
 /// Describes a second actor claiming the same directional endpoint for one channel id.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) struct EdgeEndpointConflict {
     /// [`ChannelMetaData::id`](crate::monitor::ChannelMetaData) telemetry key.
     pub channel_id: usize,
@@ -83,7 +83,7 @@ pub(crate) struct EdgeEndpointConflict {
 }
 
 #[inline]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn placeholder_edge_slot() -> Edge {
     // Only fields that differ from `Edge::default()`: id is a sentinel, color/pen_width
     // must stay visible on a black telemetry background. Listing Default-equal fields
@@ -99,15 +99,15 @@ fn placeholder_edge_slot() -> Edge {
 /// Test-only: incremented whenever [`log_endpoint_conflict`] runs—so cargo-mutants cannot replace
 /// that helper with `()` without breaking tests (guarded by [`EDGE_DIAG_MUTEX`] in assertions).
 #[cfg(test)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) static EDGE_CONFLICT_DIAG_COUNT: AtomicUsize = AtomicUsize::new(0);
 
 #[cfg(test)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 static EDGE_DIAG_MUTEX: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[inline]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn log_endpoint_conflict(details: &EdgeEndpointConflict, meta: &Arc<ChannelMetaData>) {
     #[cfg(test)]
     EDGE_CONFLICT_DIAG_COUNT.fetch_add(1, Ordering::Relaxed);
@@ -173,7 +173,7 @@ fn log_endpoint_conflict(details: &EdgeEndpointConflict, meta: &Arc<ChannelMetaD
 /// Behaviour matches the legacy `define_unified_edges` per-item loop—including continuing with label merge and stats refresh
 /// after a conflict warning.
 #[must_use]
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 pub(crate) fn apply_channel_to_unified_edges(
     local_state: &mut DotState,
     actor_ident: ActorIdentity,
@@ -264,16 +264,16 @@ pub(crate) fn apply_channel_to_unified_edges(
 }
 
 #[cfg(test)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 mod unify_edge_tests {
     // ss[related philosophy.structural-hierarchy]
     use super::*;
     // ss[related philosophy.structural-hierarchy]
     use crate::ss_proptest;
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     use crate::graph_liveliness::ActorIdentity;
 
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     fn meta_with_id_labels(id: usize, labels: Vec<&'static str>) -> Arc<ChannelMetaData> {
         Arc::new(ChannelMetaData {
             id,
@@ -314,14 +314,14 @@ mod unify_edge_tests {
         })
     }
 
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     use proptest::prelude::*;
 
     ss_proptest! {
 
         /// Property: conflict endpoint labels are the DOT `to` / `from` strings, not empty placeholders.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         // ss[verify verify.process.mutants]
         fn proptest_channel_edge_role_endpoint_str(is_to in prop::bool::ANY) {
@@ -336,7 +336,7 @@ mod unify_edge_tests {
 
         /// Property: placeholder slots are unused sentinels with visible grey ink (not Edge::default).
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         // ss[verify verify.process.mutants]
         fn proptest_placeholder_edge_slot_is_unused_grey(_unit in Just(())) {
@@ -356,7 +356,7 @@ mod unify_edge_tests {
 
         /// Property: stats init runs once both endpoints exist (`capacity == 0` is the uninitialized sentinel).
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         // ss[verify verify.process.mutants]
         fn proptest_stats_init_when_both_endpoints_exist(channel_id in 0usize..8) {
@@ -377,7 +377,7 @@ mod unify_edge_tests {
 
         /// Property: channel labels merge by first-seen identity; the `!contains` filter must keep new tags.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         // ss[verify verify.process.mutants]
         fn proptest_ctl_labels_merged_uniquely(
@@ -406,7 +406,7 @@ mod unify_edge_tests {
 
         /// Property: at most one SetsEdgeTo and one SetsEdgeFrom claimant per channel id.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_at_most_one_endpoint_per_channel(
             claims in prop::collection::vec(
@@ -465,7 +465,7 @@ mod unify_edge_tests {
         }
     }
 
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     #[test]
     // ss[related philosophy.structural-hierarchy]
     fn default_channel_meta_id_zero_collides_by_design() {

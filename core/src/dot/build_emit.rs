@@ -6,7 +6,7 @@
 #[allow(unused_imports)]
 use super::*;
 
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 pub(super) fn emit_primary_groups(
     state: &DotState,
     primary_groups: &HashMap<PrimaryGroupKey, Vec<PartneredEdge>>,

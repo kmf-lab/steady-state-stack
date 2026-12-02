@@ -1,15 +1,15 @@
 //! DOT node/rank build tests; split from build_tests.rs for the 1,200-line budget.
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::test_dot_frames;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::monitor::ActorStatus;
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_node_compute_and_refresh() {
     let actor_status = ActorStatus {
         ident: Default::default(),
@@ -48,7 +48,7 @@ fn test_node_compute_and_refresh() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_same_base_name_suffixes_share_rank_column() {
     let state = DotState {
         nodes: vec![
@@ -120,7 +120,7 @@ fn test_same_base_name_suffixes_share_rank_column() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_distinct_base_names_do_not_emit_name_rank_column() {
     let state = DotState {
         nodes: vec![

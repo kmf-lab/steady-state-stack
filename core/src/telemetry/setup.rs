@@ -7,43 +7,43 @@
     allow(dead_code, unused_imports, unused_variables)
 )]
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use std::collections::VecDeque;
 // ss[related philosophy.structural-hierarchy]
 use std::ops::{Deref, DerefMut, Sub};
 // ss[related philosophy.structural-hierarchy]
 use std::sync::Arc;
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use std::sync::{atomic::{AtomicU16, AtomicU64}, Mutex};
 // ss[related philosophy.structural-hierarchy]
 use std::time::{Duration, Instant};
 // ss[related philosophy.structural-hierarchy]
 use async_ringbuf::traits::Observer;
 #[allow(unused_imports)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use log::*;
 // ss[related philosophy.structural-hierarchy]
 use num_traits::Zero;
 // ss[related philosophy.structural-hierarchy]
 use crate::{ActorIdentity, Graph, GraphLivelinessState, ScheduleAs, SendSaturation, MONITOR_NOT, MONITOR_UNKNOWN};
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use crate::channel_builder::ChannelBuilder;
 // ss[related philosophy.structural-hierarchy]
 use crate::steady_config::*;
 // ss[related philosophy.structural-hierarchy]
 use crate::monitor::{find_my_index, ChannelMetaData, RxTel};
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use crate::monitor_telemetry::{
     DotSubtitleMailbox, SteadyTelemetryActorSend, SteadyTelemetryRx, SteadyTelemetrySend,
     SteadyTelemetryTake,
 };
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use crate::telemetry::{metrics_collector, metrics_server};
 // ss[related philosophy.structural-hierarchy]
 use crate::telemetry::metrics_collector::CollectorDetail;
 // ss[related philosophy.structural-hierarchy]
 use crate::core_exec;
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use crate::steady_actor_shadow::SteadyActorShadow;
 // ss[related philosophy.structural-hierarchy]
 use crate::steady_actor_spotlight::SteadyActorSpotlight;
@@ -51,7 +51,7 @@ use crate::steady_actor_spotlight::SteadyActorSpotlight;
 use crate::core_tx::TxCore;
 
 /// Serializes env mutation for ephemeral test telemetry HTTP binds (`127.0.0.1:0`).
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 static TEST_TELEMETRY_SERVER_ENV_LOCK: Mutex<()> = Mutex::new(());
 
 /// Constructs telemetry channels for the given context and metadata.
@@ -65,7 +65,7 @@ static TEST_TELEMETRY_SERVER_ENV_LOCK: Mutex<()> = Mutex::new(());
 ///
 /// # Returns
 /// A tuple containing optional TX send, RX send, and actor send telemetry.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn construct_telemetry_channels<const RX_LEN: usize, const TX_LEN: usize>(
     that: &SteadyActorShadow,
     rx_meta_data: Vec<Arc<ChannelMetaData>>,
@@ -170,7 +170,7 @@ pub(crate) fn construct_telemetry_channels<const RX_LEN: usize, const TX_LEN: us
 ///
 /// # Parameters
 /// - `graph`: The graph to build the telemetry for.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn build_telemetry_metric_features(graph: &mut Graph) {
     #[cfg(any(
         feature = "telemetry_server_builtin",
@@ -266,7 +266,7 @@ pub(crate) fn build_telemetry_metric_features(graph: &mut Graph) {
 // }
 
 #[cfg(feature = "core_display")]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn get_current_cpu() -> i32 {
     #[cfg(unix)]
     unsafe {
@@ -288,7 +288,7 @@ pub(crate) fn get_current_cpu() -> i32 {
 ///
 /// # Returns
 /// THE calculated backoff value.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn calculate_exponential_channel_backoff(capacity: usize, vacant_units: usize) -> u32 {
     let bits_count = (capacity as f64).log2().ceil() as u32;
     let bit_to_represent_vacant_count = 32 - (vacant_units as u32).leading_zeros();
@@ -303,7 +303,7 @@ pub(crate) fn calculate_exponential_channel_backoff(capacity: usize, vacant_unit
 /// - `telemetry_state`: The telemetry state.
 /// - `telemetry_send_tx`: The TX send telemetry.
 /// - `telemetry_send_rx`: The RX send telemetry.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn send_all_local_telemetry_async<const RX_LEN: usize, const TX_LEN: usize>(
     ident: ActorIdentity,
     iteration_count: u64,
@@ -368,13 +368,13 @@ pub(crate) fn send_all_local_telemetry_async<const RX_LEN: usize, const TX_LEN: 
 }
 
 #[cfg(test)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 #[path = "setup_tests.rs"]
 mod tests;
 
 #[cfg(test)]
 #[path = "setup_proptest.rs"]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 mod setup_proptest;
 
 #[path = "setup_send.rs"]

@@ -65,7 +65,7 @@ fn print_skip_block(test_name: &str, err: &MediaDriverProbeError) {
     eprintln!("  Reason: {err}");
     eprintln!("  Hint: {}", err.hint());
     eprintln!("  Install: {INSTALL_DOC}");
-    // ss[related platform.aeron-out-of-scope-coverage]
+    // ss[related platform.aeron-out-of-scope-coverage+2]
     eprintln!("  Note: Test passes without running (soft skip). Use SS_AERON_REQUIRED=1 to fail instead.");
     eprintln!("======================================================================");
 }

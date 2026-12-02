@@ -154,18 +154,18 @@ pub struct ActorBuilder {
     // ss[related philosophy.structural-hierarchy]
     pub(crate) test_pipeline_internal_names: Arc<HashSet<&'static str>>,
     /// SoloAct thread counter for dynamic packing slot budget.
-    // ss[impl troupe.dynamic-slot-budget]
+    // ss[impl troupe.dynamic-slot-budget+2]
     pub(crate) solo_thread_count: Arc<AtomicUsize>,
     /// Optional pack ports for the next `build` into a dynamic troupe.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) pending_pack_ports: Option<crate::graph_liveliness::PackPorts>,
     /// Per-actor pack port registry on the Graph.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) pack_ports_map:
         Arc<parking_lot::Mutex<std::collections::HashMap<usize, crate::graph_liveliness::PackPorts>>>,
     /// Dirty-at-park enforcement for persistent state.
-    // ss[impl state.dirty-at-park]
-    // ss[impl graph.for-lambda]
+    // ss[impl state.dirty-at-park+2]
+    // ss[impl graph.for-lambda+2]
     pub(crate) strict_persist: bool,
 }
 

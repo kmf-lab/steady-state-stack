@@ -38,3 +38,10 @@ term, this is the meaning.
 | Pack | The startup assignment of packable actors onto OS threads. |
 | Kruskal packing | Union-find clustering of packable actors by channel capacity. |
 | Linedance order | Producer-before-consumer poll order inside a packed sub-troupe. |
+| Sub-troupe | One OS thread that the packer makes from a dynamic troupe at `start`. |
+| Gate A | The `ci-unit` nextest run of unit and integration tests. It excludes the live Aeron suite. |
+| Gate B | The release `llvm-cov` run and merged LCOV. It excludes the live Aeron suite. |
+| Gate C | The live Aeron integration suite. It runs only when `SS_AERON_GATE_C=1`. |
+| OnEvent | A `cargo-steady-state` driver kind that wakes an actor when an input channel has data. |
+| OnCapacity | A `cargo-steady-state` driver kind that wakes an actor when an output channel has room. |
+| AtMostEvery / AtLeastEvery | `cargo-steady-state` periodic driver kinds with a time bound. |

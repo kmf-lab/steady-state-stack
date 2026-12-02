@@ -539,8 +539,8 @@ ss_proptest! {
     }
 }
 
-// ss[verify state.persist-hooks]
-// ss[verify state.persist-before-park]
+// ss[verify state.persist-hooks+2]
+// ss[verify state.persist-before-park+2]
 #[test]
 fn test_persistent_state_with_in_memory_hook() {
     crate::core_exec::block_on(async {
@@ -574,8 +574,8 @@ fn test_persistent_state_with_in_memory_hook() {
     });
 }
 
-// ss[verify state.dirty-at-park]
-// ss[verify state.persist-before-park]
+// ss[verify state.dirty-at-park+2]
+// ss[verify state.persist-before-park+2]
 #[test]
 fn test_dirty_at_park_panics_under_strict() {
     set_thread_strict_persist(true);
@@ -600,7 +600,7 @@ fn test_dirty_at_park_panics_under_strict() {
     assert!(result.is_err(), "expected dirty-at-park panic");
 }
 
-// ss[verify state.dirty-at-park]
+// ss[verify state.dirty-at-park+2]
 #[test]
 fn test_new_state_never_dirty_for_strict() {
     set_thread_strict_persist(true);

@@ -358,7 +358,7 @@ impl GraphLiveliness {
     // ss[impl philosophy.cooperative-liveliness]
     // ss[impl actor.is-running-loop]
     // ss[impl actor.shutdown-veto]
-    // ss[impl graph.shutdown.veto]
+    // ss[impl graph.shutdown.veto+2]
     // ss[impl graph.shutdown.accept]
     pub(crate) fn is_running<F: FnMut() -> bool>(&self, ident: ActorIdentity, mut accept_fn: F) -> Option<bool> {
         match self.state {

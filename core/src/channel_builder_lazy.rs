@@ -53,7 +53,7 @@ impl<T> LazySteadyTx<T> {
     }
 
     /// Duplicate this lazy handle without establishing the ring.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     // ss[impl troupe.dynamic-channel-establish]
     pub fn share(&self) -> Self {
         LazySteadyTx {
@@ -62,13 +62,13 @@ impl<T> LazySteadyTx<T> {
     }
 
     /// Channel id reserved at `ChannelBuilder::build` without establishing the ring.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub fn pack_channel_id(&self) -> usize {
         self.lazy_channel.pack_channel_id()
     }
 
     /// Configured capacity without establishing the ring.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub fn pack_capacity(&self) -> usize {
         self.lazy_channel.pack_capacity()
     }
@@ -174,7 +174,7 @@ impl<T> LazySteadyRx<T> {
     }
 
     /// Duplicate this lazy handle without establishing the ring.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     // ss[impl troupe.dynamic-channel-establish]
     pub fn share(&self) -> Self {
         LazySteadyRx {
@@ -183,13 +183,13 @@ impl<T> LazySteadyRx<T> {
     }
 
     /// Channel id reserved at `ChannelBuilder::build` without establishing the ring.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub fn pack_channel_id(&self) -> usize {
         self.lazy_channel.pack_channel_id()
     }
 
     /// Configured capacity without establishing the ring.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub fn pack_capacity(&self) -> usize {
         self.lazy_channel.pack_capacity()
     }
@@ -245,14 +245,14 @@ pub(crate) struct LazyChannel<T> {
     builder: Mutex<Option<ChannelBuilder>>,
     channel: Mutex<Option<(SteadyTx<T>, SteadyRx<T>)>>,
     /// Reserved at build time without establishing the ring (packing incidence).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pack_id: usize,
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pack_capacity: usize,
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     #[allow(dead_code)]
     pack_girth: usize,
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     #[allow(dead_code)]
     pack_bundle_index: Option<usize>,
 }
@@ -272,7 +272,7 @@ impl<T> LazyChannel<T> {
      * A new `LazyChannel<T>` instance.
      */
     // ss[related channel.lazy.establish-on-clone]
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) fn new(builder: &ChannelBuilder) -> Self {
         use std::sync::atomic::Ordering;
         let pack_id = builder.channel_count.fetch_add(1, Ordering::SeqCst);
@@ -303,13 +303,13 @@ impl<T> LazyChannel<T> {
     }
 
     /// Channel id reserved at lazy build (does not establish).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) fn pack_channel_id(&self) -> usize {
         self.pack_id
     }
 
     /// Configured capacity (does not establish).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) fn pack_capacity(&self) -> usize {
         self.pack_capacity
     }

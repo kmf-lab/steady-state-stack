@@ -21,7 +21,7 @@ pub struct LambdaInvocation {
 
 /// Blocking client for the Lambda Runtime API.
 // ss[impl graph.lambda.runtime-api]
-// ss[impl platform.lambda-no-tokio]
+// ss[impl platform.lambda-no-tokio+2]
 // ss[impl graph.lambda.host-not-executor]
 pub struct LambdaRuntimeApi {
     base: String,
@@ -152,7 +152,7 @@ mod lambda_runtime_api_tests {
     }
 
     // ss[verify graph.lambda.runtime-api]
-    // ss[verify platform.lambda-no-tokio]
+    // ss[verify platform.lambda-no-tokio+2]
     #[test]
     fn next_and_response_against_local_listener() {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind");

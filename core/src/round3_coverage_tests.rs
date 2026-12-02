@@ -99,7 +99,7 @@ fn flush_defrag_empty_full_partial_and_blocked() {
 // ss[verify actor.shadow-spotlight]
 // ss[verify actor.is-running-loop]
 // ss[verify actor.wait-avail-vacant]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn spotlight_method_surface_send_take_wait_and_shutdown() {
     let mut graph = GraphBuilder::for_testing().build(());
     let (tx, rx) = graph.channel_builder().with_capacity(2).build::<u8>();
@@ -234,7 +234,7 @@ fn telemetry_rate_below_minimum_evaluates_debug_log() {
 
 #[test]
 // ss[verify actor.shadow-spotlight]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 // ss[verify philosophy.single-wake-up]
 fn spotlight_dirty_waits_relay_and_shutdown_simulation() {
     let mut graph = GraphBuilder::for_testing().build(());
@@ -308,7 +308,7 @@ fn spotlight_dirty_waits_relay_and_shutdown_simulation() {
 #[test]
 // ss[verify actor.wait-avail-vacant]
 // ss[verify actor.shadow-spotlight]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn spotlight_wait_avail_and_vacant_honor_dirty_deadlines() {
     let mut graph = GraphBuilder::for_testing().build(());
     let (full_tx, full_rx) = graph.channel_builder().with_capacity(4).build::<u8>();

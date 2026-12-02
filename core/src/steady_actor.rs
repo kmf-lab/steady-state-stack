@@ -95,7 +95,7 @@ where
 }
 
 /// Awaits until `shared_avail_items_count() >= required` or the channel closes without enough data.
-// ss[impl philosophy.pull-reactor]
+// ss[impl philosophy.pull-reactor+2]
 // ss[impl actor.wait-avail-vacant]
 pub(crate) async fn wait_rx_until_avail_items_ready<R: RxCore>(rx: &mut R, required: usize) -> bool {
     if required == 0 {
@@ -206,7 +206,7 @@ impl SteadyActorShadow {
     }
 
     /// Warn when declared pack ports disagree with spotlight channel ids.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     fn warn_pack_ports_mismatch(&self, rx_ids: &[usize], tx_ids: &[usize]) {
         let Some(ports) = &self.expected_pack_ports else {
             return;

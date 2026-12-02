@@ -1,10 +1,10 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use bytes::BytesMut;
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_mean_avg_fill_percent_all_none_returns_none_without_panic() {
     let all_none = [None::<u8>, None];
     assert_eq!(mean_avg_fill_percent(all_none.iter()), None);
@@ -13,7 +13,7 @@ fn test_mean_avg_fill_percent_all_none_returns_none_without_panic() {
 }
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_build_metric() {
     let state = DotState {
         nodes: vec![Node {

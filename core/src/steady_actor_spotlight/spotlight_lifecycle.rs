@@ -83,8 +83,8 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
     }
 
     pub(super) fn is_running_impl<F: FnMut() -> bool>(&mut self, mut accept_fn: F) -> bool {
-        // ss[impl state.dirty-at-park]
-        // ss[impl state.persist-before-park]
+        // ss[impl state.dirty-at-park+2]
+        // ss[impl state.persist-before-park+2]
         crate::state_management::set_thread_strict_persist(self.strict_persist);
         crate::state_management::check_dirty_at_park();
 

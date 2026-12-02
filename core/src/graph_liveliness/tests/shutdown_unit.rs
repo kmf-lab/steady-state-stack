@@ -57,7 +57,7 @@ fn watch_shutdown_returns_ok_when_all_votes_in_favor() {
 }
 
 #[test]
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 fn watch_shutdown_returns_err_on_unclean_timeout() {
     let rs = new_liveliness();
     let ident = ActorIdentity::new(0, "veto", None);
@@ -96,7 +96,7 @@ fn watch_shutdown_returns_err_on_unclean_timeout() {
 }
 
 #[test]
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 fn watch_shutdown_unclean_reports_multiple_voters_with_backtrace() {
     // ss[related philosophy.structural-hierarchy]
     use std::backtrace::Backtrace;

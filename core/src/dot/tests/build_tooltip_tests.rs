@@ -1,13 +1,13 @@
 //! DOT edge/bundle tooltip build tests; split from build_tests.rs for the 1,200-line budget.
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::test_dot_frames;
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_edge_tooltip_uses_total_consumed() {
     let from = ActorName::new("from", None);
     let to = ActorName::new("to", None);
@@ -106,9 +106,9 @@ fn test_edge_tooltip_uses_total_consumed() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_edge_tooltip_prefers_avg_fill_when_enabled() {
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     use crate::actor_stats::ChannelBlock;
 
     let from = ActorName::new("from", None);
@@ -208,7 +208,7 @@ fn test_edge_tooltip_prefers_avg_fill_when_enabled() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_edge_tooltip_omits_avg_fill_when_no_window_sample() {
     let from = ActorName::new("from", None);
     let to = ActorName::new("to", None);
@@ -297,7 +297,7 @@ fn test_edge_tooltip_omits_avg_fill_when_no_window_sample() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_bundle_tooltip_uses_total_consumed() {
     let from = ActorName::new("from", None);
     let to = ActorName::new("to", None);
@@ -418,7 +418,7 @@ fn test_bundle_tooltip_uses_total_consumed() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_large_bundle_tooltip_no_total_volume() {
     let from = ActorName::new("from", None);
     let to = ActorName::new("to", None);
@@ -522,7 +522,7 @@ fn test_large_bundle_tooltip_no_total_volume() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_partner_tooltip_uses_total_consumed() {
     let from = ActorName::new("partner", None);
     let to = ActorName::new("to", None);

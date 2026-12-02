@@ -666,7 +666,7 @@ ss_proptest! {
 /// outcome (`Closed`); this test keeps the receiver alive.
 #[test]
 // ss[verify channel.backpressure-never-drop]
-// ss[verify philosophy.pull-reactor]
+// ss[verify philosophy.pull-reactor+2]
 fn full_open_channel_timeout_preserves_queue_order() {
     let (mut tx, mut rx, _graph, _keep_shutdown) = new_tx_with_rx();
     let cap = tx.shared_capacity();

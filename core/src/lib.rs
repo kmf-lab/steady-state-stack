@@ -96,8 +96,8 @@ mod graph_liveliness;
 
 /// Optional blocking Lambda Runtime API client (`lambda` feature).
 // ss[impl graph.lambda.runtime-api]
-// ss[impl platform.lambda-no-tokio]
-// ss[verify platform.lambda-no-tokio]
+// ss[impl platform.lambda-no-tokio+2]
+// ss[verify platform.lambda-no-tokio+2]
 #[cfg(feature = "lambda")]
 pub mod lambda_runtime_api;
 
@@ -123,7 +123,7 @@ mod verify_process;
 mod public_api_spec;
 
 /// Parse/protocol re-exports for `cargo-fuzz` targets (`--features fuzzing`).
-// ss[impl verify.process.fuzz]
+// ss[impl verify.process.fuzz+2]
 #[cfg(feature = "fuzzing")]
 pub mod fuzz_export;
 
@@ -228,7 +228,7 @@ pub use state_management::SteadyState;
 pub use state_management::new_state;/// Installation utilities for various deployment methods.
 // ss[related philosophy.structural-hierarchy]
 pub use state_management::new_persistent_state;
-// ss[impl state.persist-hooks]
+// ss[impl state.persist-hooks+2]
 pub use state_management::new_persistent_state_with;
 // ss[related philosophy.structural-hierarchy]
 pub use state_management::StateGuard;

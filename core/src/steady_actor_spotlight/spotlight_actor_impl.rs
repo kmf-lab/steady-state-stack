@@ -238,8 +238,8 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActor
 
     // ss[related actor.shadow-spotlight]
     async fn yield_now(&self) {
-        // ss[impl state.dirty-at-park]
-        // ss[impl state.persist-before-park]
+        // ss[impl state.dirty-at-park+2]
+        // ss[impl state.persist-before-park+2]
         crate::state_management::set_thread_strict_persist(self.strict_persist);
         crate::state_management::check_dirty_at_park();
         let _guard = self.start_profile(CALL_WAIT);

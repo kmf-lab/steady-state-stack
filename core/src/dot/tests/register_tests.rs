@@ -1,14 +1,14 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::dot_unify::ChannelEdgeRole;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::monitor::{ActorIdentity, ActorMetaData, ChannelMetaData};
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use std::sync::Arc;
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_define_unified_edges() {
     let mut metric_state = DotState::default();
     let actor = crate::graph_liveliness::ActorIdentity::new(991, "node1", None);
@@ -27,7 +27,7 @@ fn test_define_unified_edges() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_apply_node_def() {
     // Test lines 305-342 - apply_node_def function
     let mut local_state = DotState::default();

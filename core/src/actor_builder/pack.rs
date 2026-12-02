@@ -3,14 +3,14 @@
 //! Phase 1: even-split round-robin into `slots` clusters.
 //! Phase 3: Kruskal on smallest-capacity incidence edges (+ bundle-sibling rule).
 
-// ss[impl troupe.dynamic-no-incidence-fallback]
-// ss[impl troupe.dynamic-kruskal-capacity]
+// ss[impl troupe.dynamic-no-incidence-fallback+2]
+// ss[impl troupe.dynamic-kruskal-capacity+2]
 // ss[impl troupe.dynamic-bundle-siblings]
 // ss[impl philosophy.startup-schedule]
 
 /// One directed packing edge between packable actors (build-time incidence).
 #[derive(Clone, Debug, PartialEq, Eq)]
-// ss[impl graph.pack.incidence-before-start]
+// ss[impl graph.pack.incidence-before-start+2]
 pub struct PackEdge {
     /// Actor id that holds the TX end.
     pub from: usize,
@@ -37,7 +37,7 @@ pub struct BundleFamily {
 /// Round-robin partition of actor indices into `slots` non-empty clusters when possible.
 ///
 /// Used when incidence is missing (`troupe.dynamic-no-incidence-fallback`).
-// ss[impl troupe.dynamic-no-incidence-fallback]
+// ss[impl troupe.dynamic-no-incidence-fallback+2]
 pub fn even_split(actor_ids: &[usize], slots: usize) -> Vec<Vec<usize>> {
     let slots = slots.max(1);
     if actor_ids.is_empty() {
@@ -57,10 +57,10 @@ pub fn even_split(actor_ids: &[usize], slots: usize) -> Vec<Vec<usize>> {
 /// Bundle siblings (same `BundleFamily`) are not merged while `cluster_count > slots`.
 /// Actors with conflicting `explicit_cores` are not merged (`troupe.dynamic-explicit-core`).
 /// Each returned cluster is ordered producer→consumer along incidence (`troupe.dynamic-linedance-order`).
-// ss[impl troupe.dynamic-kruskal-capacity]
+// ss[impl troupe.dynamic-kruskal-capacity+2]
 // ss[impl troupe.dynamic-bundle-siblings]
-// ss[impl troupe.dynamic-linedance-order]
-// ss[impl troupe.dynamic-explicit-core]
+// ss[impl troupe.dynamic-linedance-order+2]
+// ss[impl troupe.dynamic-explicit-core+2]
 pub fn pack_kruskal(
     actor_ids: &[usize],
     edges: &[PackEdge],
@@ -70,7 +70,7 @@ pub fn pack_kruskal(
 }
 
 /// Kruskal packing with optional per-actor explicit core ids (zero-based).
-// ss[impl troupe.dynamic-explicit-core]
+// ss[impl troupe.dynamic-explicit-core+2]
 pub fn pack_kruskal_with_cores(
     actor_ids: &[usize],
     edges: &[PackEdge],
@@ -142,7 +142,7 @@ pub fn pack_kruskal_with_cores(
             continue;
         }
         // Explicit-core conflict: do not merge onto one thread.
-        // ss[impl troupe.dynamic-explicit-core]
+        // ss[impl troupe.dynamic-explicit-core+2]
         if let (Some(&ca), Some(&cb)) = (
             explicit_cores.get(&e.from),
             explicit_cores.get(&e.to),
@@ -187,7 +187,7 @@ pub fn pack_kruskal_with_cores(
 }
 
 /// Order actors in a cluster along incidence (producers before consumers).
-// ss[impl troupe.dynamic-linedance-order]
+// ss[impl troupe.dynamic-linedance-order+2]
 pub fn linedance_order(cluster: &mut Vec<usize>, edges: &[PackEdge]) {
     if cluster.len() <= 1 {
         return;
@@ -257,7 +257,7 @@ fn would_merge_bundle_siblings(
 }
 
 /// Choose packing strategy: Kruskal when edges exist, else even-split.
-// ss[impl troupe.dynamic-no-incidence-fallback]
+// ss[impl troupe.dynamic-no-incidence-fallback+2]
 pub fn pack_actors(
     actor_ids: &[usize],
     edges: &[PackEdge],
@@ -272,7 +272,7 @@ pub fn pack_actors(
 
 #[cfg(test)]
 #[path = "pack_proptest.rs"]
-// ss[related troupe.dynamic-kruskal-capacity]
+// ss[related troupe.dynamic-kruskal-capacity+2]
 mod pack_proptest;
 
 #[cfg(test)]
@@ -281,13 +281,13 @@ mod pack_proptest;
 mod pack_integration;
 
 #[cfg(test)]
-// ss[related troupe.dynamic-no-incidence-fallback]
+// ss[related troupe.dynamic-no-incidence-fallback+2]
 mod pack_unit {
     // ss[related philosophy.structural-hierarchy]
     use super::*;
 
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     fn even_split_four_into_two() {
         let c = even_split(&[10, 20, 30, 40], 2);
         assert_eq!(c.len(), 2);
@@ -296,14 +296,14 @@ mod pack_unit {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     fn even_split_slots_gt_actors() {
         let c = even_split(&[1, 2], 8);
         assert_eq!(c.len(), 2);
     }
 
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
     fn kruskal_merges_small_edge_first() {
         // A --2--> B --4096--> C, slots=2 → {A,B} and {C}
         let edges = vec![
@@ -379,7 +379,7 @@ mod pack_unit {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-linedance-order]
+    // ss[verify troupe.dynamic-linedance-order+2]
     fn linedance_orders_producer_before_consumer() {
         let edges = vec![PackEdge {
             from: 1,
@@ -394,14 +394,14 @@ mod pack_unit {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     fn even_split_empty_and_single() {
         assert!(even_split(&[], 4).is_empty());
         assert_eq!(even_split(&[7], 8), vec![vec![7]]);
     }
 
     #[test]
-    // ss[verify troupe.dynamic-linedance-order]
+    // ss[verify troupe.dynamic-linedance-order+2]
     fn linedance_noop_on_singleton_or_cycle() {
         let mut one = vec![9usize];
         linedance_order(&mut one, &[]);
@@ -430,7 +430,7 @@ mod pack_unit {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-explicit-core]
+    // ss[verify troupe.dynamic-explicit-core+2]
     fn explicit_core_conflict_blocks_merge() {
         let edges = vec![PackEdge {
             from: 0,
@@ -457,8 +457,8 @@ mod pack_unit {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
-    // ss[verify troupe.dynamic-linedance-order]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
+    // ss[verify troupe.dynamic-linedance-order+2]
     fn kruskal_cluster_is_linedance_ordered() {
         let edges = vec![
             PackEdge {
@@ -482,8 +482,8 @@ mod pack_unit {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     // ss[verify philosophy.startup-schedule]
     fn kruskal_zero_slots_ignores_edges_outside_the_actor_set() {
         // Edges that name actors the packer was not given must not create

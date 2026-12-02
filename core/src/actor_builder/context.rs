@@ -104,11 +104,11 @@ pub(crate) struct SteadyContextArchetype<DynCall: ?Sized> {
     // ss[related philosophy.structural-hierarchy]
     pub(crate) shutdown_barrier: Option<Arc<Barrier>>,
     /// Graph pack-ports registry for spotlight mismatch warnings.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) pack_ports_map:
         Arc<parking_lot::Mutex<std::collections::HashMap<usize, crate::graph_liveliness::PackPorts>>>,
     /// Dirty-at-park enforcement for persistent state.
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.dirty-at-park+2]
     pub(crate) strict_persist: bool,
 }
 

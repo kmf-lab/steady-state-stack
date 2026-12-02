@@ -229,7 +229,7 @@ use proptest::prelude::*;
 ss_proptest! {
     /// Property: `with_pack_ports` records RX/TX ids without establishing channels.
     #[test]
-    // ss[verify graph.pack.incidence-before-start]
+    // ss[verify graph.pack.incidence-before-start+2]
     // ss[verify verify.process.proptest]
     fn proptest_with_pack_ports_records_ids(
         rx in prop::collection::vec(0usize..64, 0..4),
@@ -244,7 +244,7 @@ ss_proptest! {
 
     /// Property: `pack_channel_id` is stable across clones and matches reserved meta.
     #[test]
-    // ss[verify graph.pack.incidence-before-start]
+    // ss[verify graph.pack.incidence-before-start+2]
     // ss[verify verify.process.proptest]
     fn proptest_pack_channel_id_stable_without_establish(cap in 1usize..32) {
         let mut graph = GraphBuilder::for_testing().build(());

@@ -1,14 +1,14 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::ActorName;
 // ss[related philosophy.structural-hierarchy]
 use crate::actor_stats::ActorStatsComputer;
 // ss[related philosophy.structural-hierarchy]
 use crate::dot::RemoteDetails;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::monitor::{ActorStatus, ThreadInfo};
 
 /// Represents a node in the graph, including metrics and display information.
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) struct Node {
     // ss[related philosophy.structural-hierarchy]
     pub(crate) id: Option<ActorName>,
@@ -42,7 +42,7 @@ pub(crate) struct Node {
 }
 
 /// Graph-share load percent from this actor's mCPU and the summed graph mCPU.
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) fn graph_share_load(mcpu: u16, total_mcpu: u128) -> u16 {
     if total_mcpu == 0 {
         0
@@ -51,12 +51,12 @@ pub(crate) fn graph_share_load(mcpu: u16, total_mcpu: u128) -> u16 {
     }
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 impl Node {
     /// Applies local mCPU from telemetry status; load share is filled by [`Self::apply_graph_load_and_emit`].
     ///
     /// **Avg mCPU** is local busy fraction: `(unit - await) / unit` scaled to 0..1024.
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     pub(crate) fn apply_local_mcpu(&mut self, actor_status: ActorStatus) -> bool {
         let num = actor_status.await_total_ns;
         let den = actor_status.unit_total_ns;
@@ -86,7 +86,7 @@ impl Node {
     /// Sets graph-share **Avg load %** and refreshes DOT / Prometheus labels.
     ///
     /// **Avg load %** is `100 × this_mcpu / Σ last-known graph mCPU` (hotspot share), not local CPU utilization.
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     pub(crate) fn apply_graph_load_and_emit(&mut self, total_mcpu: u128, accumulate: bool) {
         if let Some((mcpu, _)) = self.work_info {
             let load = graph_share_load(mcpu, total_mcpu);
@@ -117,7 +117,7 @@ impl Node {
     }
 
     /// Single-node refresh (tests): local mCPU then load share against this node only (100% when alone).
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     #[cfg(test)]
     pub(crate) fn compute_and_refresh(&mut self, actor_status: ActorStatus) {
         self.apply_local_mcpu(actor_status);

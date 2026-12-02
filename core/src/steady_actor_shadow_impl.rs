@@ -374,7 +374,7 @@ impl SteadyActor for SteadyActorShadow {
 
     // ss[related actor.shadow-spotlight]
     fn is_running<F: FnMut() -> bool>(&mut self, accept_fn: F) -> bool {
-        // ss[impl state.dirty-at-park]
+        // ss[impl state.dirty-at-park+2]
         crate::state_management::set_thread_strict_persist(self.strict_persist);
         crate::state_management::check_dirty_at_park();
         crate::steady_actor_core::SteadyActorCore::is_running(

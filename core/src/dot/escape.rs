@@ -1,7 +1,7 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 
 #[inline]
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 pub(crate) fn escape_dot_quotes(out: &mut String, src: &str) {
     out.clear();
     out.reserve(src.len());
@@ -15,7 +15,7 @@ pub(crate) fn escape_dot_quotes(out: &mut String, src: &str) {
 }
 
 #[inline]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) fn escape_node_tooltip_text(out: &mut String, src: &str) {
     out.clear();
     out.reserve(src.len().saturating_mul(2));

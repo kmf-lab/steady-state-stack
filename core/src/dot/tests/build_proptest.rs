@@ -1,25 +1,25 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::ss_proptest;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use proptest::prelude::*;
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::test_dot_frames;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::actor_stats::ActorStatsComputer;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::channel_stats::ChannelStatsComputer;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::dot_edge::Edge;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::dot_node::Node;
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 const NODE_NAMES: &[&str] = &["alpha", "beta", "gamma", "delta", "epsilon"];
 
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 fn dot_node_key(name: &ActorName) -> String {
     match name.suffix {
         Some(suffix) => format!("{}{suffix}", name.name),
@@ -27,7 +27,7 @@ fn dot_node_key(name: &ActorName) -> String {
     }
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn make_node(name: &'static str, suffix: Option<usize>, label: &str) -> Node {
     Node {
         id: Some(ActorName::new(name, suffix)),
@@ -47,7 +47,7 @@ fn make_node(name: &'static str, suffix: Option<usize>, label: &str) -> Node {
     }
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn make_edge(id: usize, from: ActorName, to: ActorName, label: &str) -> Edge {
     Edge {
         id,
@@ -67,21 +67,21 @@ fn make_edge(id: usize, from: ActorName, to: ActorName, label: &str) -> Edge {
     }
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn make_sidecar_edge(id: usize, from: ActorName, to: ActorName, label: &str) -> Edge {
     let mut edge = make_edge(id, from, to, label);
     edge.sidecar = true;
     edge
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn render_dot(state: &DotState) -> String {
     let mut frames = test_dot_frames();
     build_dot(state, &mut frames);
     String::from_utf8(frames.active_graph.to_vec()).expect("utf8 dot")
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn valid_edge_count(edges: &[Edge]) -> usize {
     edges
         .iter()
@@ -89,12 +89,12 @@ fn valid_edge_count(edges: &[Edge]) -> usize {
         .count()
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn count_arrows(dot: &str) -> usize {
     dot.matches(" -> ").count()
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn make_memory_nodes() -> Vec<Node> {
     vec![
         make_node("from", None, "from"),
@@ -103,7 +103,7 @@ fn make_memory_nodes() -> Vec<Node> {
 }
 
 /// Builds an edge with a known memory footprint (`type_byte_count = 1`, `capacity = footprint`).
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn make_memory_edge(
     id: usize,
     footprint: usize,
@@ -137,7 +137,7 @@ fn make_memory_edge(
     }
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn compressed_ring(val: u128) -> String {
     let mut s = String::new();
     crate::channel_stats_labels::format_memory_bytes_u128(val, &mut s);
@@ -149,7 +149,7 @@ ss_proptest! {
 
     /// Property: every defined node id appears quoted in the DOT output.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_all_node_ids_present(
         node_count in 1usize..=5usize,
@@ -197,7 +197,7 @@ ss_proptest! {
 
     /// Property: DOT structural output has paired double quotes for node ids.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_no_bare_quotes(node_count in 1usize..=4usize) {
         let nodes: Vec<Node> = (0..node_count)
@@ -220,7 +220,7 @@ ss_proptest! {
 
     /// Property: rendered edge arrows are bounded by the number of valid input edges.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_edge_count_bounds(
         edge_count in 0usize..=12usize,
@@ -258,7 +258,7 @@ ss_proptest! {
 
     /// Property: DOT output always begins with a digraph header.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_digraph_header(node_count in 1usize..=3usize) {
         let nodes: Vec<Node> = (0..node_count)
@@ -280,7 +280,7 @@ ss_proptest! {
 
     /// Property: two or more nodes sharing a base name emit one {rank=same} column block.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_same_name_suffixes_share_column(
         count in 2usize..=5usize,
@@ -322,7 +322,7 @@ ss_proptest! {
 
     /// Property: same-name column and sidecar both emit `{rank=same}` (caller owns transitive merge).
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_sidecar_and_same_name_both_emit_rank_same(
         worker_count in 2usize..=4usize,
@@ -374,7 +374,7 @@ ss_proptest! {
 
     /// Property: bundle floor size is reflected in edge grouping when multiple edges share endpoints.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_dot_respects_bundle_floor(
         bundle_floor in 2usize..6usize,
@@ -406,7 +406,7 @@ ss_proptest! {
     /// Property: single-edge DOT shows Memory line only when show_memory is enabled.
     #[test]
     // ss[verify channel.memory-usage-telemetry]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_single_edge_memory_gating(
         show_memory in any::<bool>(),
@@ -428,7 +428,7 @@ ss_proptest! {
     /// Property: partnered lanes show combined memory in the partner header.
     #[test]
     // ss[verify channel.memory-usage-telemetry]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_partner_memory_is_sum(
         lane_count in 2usize..=4,
@@ -460,7 +460,7 @@ ss_proptest! {
     /// Property: bundled partner groups show summed memory in header and tooltip.
     #[test]
     // ss[verify channel.memory-usage-telemetry]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_bundle_memory_is_sum(
         group_count in 2usize..=4,
@@ -502,7 +502,7 @@ ss_proptest! {
     /// Property: partner and bundle rollups omit memory when show_memory is disabled.
     #[test]
     // ss[verify channel.memory-usage-telemetry]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_memory_hidden_in_rollup_when_disabled(
         lane_count in 2usize..=4,

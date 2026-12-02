@@ -279,7 +279,7 @@ ss_proptest! {
 
     /// Property: deprecated bundle `wait_avail_bundle` succeeds when lanes are ready.
     #[test]
-    // ss[verify bundle.deprecated-bundle-waits]
+    // ss[verify bundle.deprecated-bundle-waits+2]
     // ss[verify verify.process.proptest]
     fn proptest_shadow_wait_avail_bundle(
         cap in 2usize..16,
@@ -434,7 +434,7 @@ ss_proptest! {
     /// Property: internal_behavior shadow consumer honors `vote_matrix` vetoes.
     #[test]
     // ss[verify actor.shadow-spotlight]
-    // ss[verify graph.shutdown.veto]
+    // ss[verify graph.shutdown.veto+2]
     // ss[verify verify.process.proptest]
     fn proptest_shadow_internal_behavior_vote_matrix(
         vote_rounds in vote_matrix(1),
@@ -487,7 +487,7 @@ ss_proptest! {
 
     /// Property: deprecated `wait_vacant_bundle` succeeds when lanes have vacancy.
     #[test]
-    // ss[verify bundle.deprecated-bundle-waits]
+    // ss[verify bundle.deprecated-bundle-waits+2]
     // ss[verify verify.process.proptest]
     fn proptest_shadow_wait_vacant_bundle(
         cap in 2usize..16,

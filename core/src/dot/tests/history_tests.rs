@@ -1,20 +1,20 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::monitor::ChannelMetaData;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::telemetry::metrics_server::async_write_all;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use bytes::BytesMut;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use std::fs::remove_file;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use std::path::PathBuf;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use std::sync::Arc;
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_frame_history_new() {
     let frame_history = FrameHistory::new(1000);
     assert_eq!(frame_history.packed_sent_writer.delta_write_count(), 0);
@@ -24,7 +24,7 @@ fn test_frame_history_new() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_frame_history_apply_node() {
     let mut frame_history = FrameHistory::new(1000);
     let chin = vec![Arc::new(ChannelMetaData::default())];
@@ -35,7 +35,7 @@ fn test_frame_history_apply_node() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_frame_history_apply_edge() {
     let mut frame_history = FrameHistory::new(1000);
     let total_take_send = vec![(100, 50)];
@@ -45,7 +45,7 @@ fn test_frame_history_apply_edge() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_frame_history_mark_position() {
     let mut frame_history = FrameHistory::new(1000);
     frame_history.mark_position();
@@ -57,7 +57,7 @@ fn test_frame_history_mark_position() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_frame_history_update() {
     let mut frame_history = FrameHistory::new(1000);
     frame_history.mark_position();
@@ -69,7 +69,7 @@ fn test_frame_history_update() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_frame_history_all_to_file_async() {
     let data = BytesMut::from("test data");
     let path = PathBuf::from("test_all_to_file.dat");

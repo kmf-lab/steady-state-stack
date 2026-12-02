@@ -33,7 +33,7 @@ fn consume_after(rx: LazySteadyRx<u8>) {
 #[test]
 // ss[verify actor.index-wait-round-robin]
 // ss[verify actor.wait-avail-vacant]
-// ss[verify philosophy.pull-reactor]
+// ss[verify philosophy.pull-reactor+2]
 fn spotlight_wait_avail_index_parks_until_lane_ready() {
     let mut graph = GraphBuilder::for_testing().build(());
     let (_tx0, rx0) = graph.channel_builder().with_capacity(4).build::<u8>();
@@ -129,7 +129,7 @@ fn spotlight_paired_index_waits_only_for_the_missing_side() {
 
 #[test]
 // ss[verify actor.index-wait-round-robin]
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 fn index_wait_returns_none_when_shutdown_is_already_fired() {
     let mut graph = GraphBuilder::for_testing().build(());
     let (_tx, rx) = graph.channel_builder().with_capacity(2).build::<u8>();

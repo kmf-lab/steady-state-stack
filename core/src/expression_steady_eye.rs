@@ -13,12 +13,12 @@
 //! - **Destructive Read**: Reading the stored identifier clears it from storage, preparing it for the next use.
 //! - **Efficient String Handling**: Uses `'static` strings for identifiers to avoid runtime allocations.
 //!
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use std::cell::RefCell;
 
 /// Internal structure holding expression location information in case it is necessary to debug unclean shutdowns.
 #[derive(Clone,Eq, PartialEq, Debug)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 // ss[impl api.actor-support]
 pub struct Eye {
     /// the str expression in question
@@ -29,7 +29,7 @@ pub struct Eye {
     pub line: u32
 }
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 impl Eye {
 
     // ss[related philosophy.structural-hierarchy]
@@ -41,7 +41,7 @@ impl Eye {
 
 thread_local! {
     /// Thread-local storage for the last expression identifier that evaluated to `false`.
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     pub static LAST_FALSE: RefCell<Option<Eye>> = const { RefCell::new(None) };
 }
 
@@ -52,7 +52,7 @@ thread_local! {
 /// be retrieved and cleared using `i_take_last_false`.
 ///
 #[macro_export]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 macro_rules! i {
     ($e:expr) => {{
         let result = $e;
@@ -76,7 +76,7 @@ macro_rules! i {
 /// - `Some(&'static str)`: The identifier of the last expression that evaluated to `false`.
 /// - `None`: If no `false` expression has been recorded since the last read.
 ///
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) fn i_take_expression() -> Option<Eye> {
     LAST_FALSE.with(|cell| {
         let mut borrowed = cell.borrow_mut();
@@ -85,14 +85,14 @@ pub(crate) fn i_take_expression() -> Option<Eye> {
 }
 
 #[cfg(test)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 mod tests {
     // ss[related philosophy.structural-hierarchy]
     use super::*;
 
     /// Tests that a `true` expression does not store anything.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     fn test_true_expression() {
         let result = i!(true);
         assert!(result, "Expression should evaluate to true");
@@ -105,7 +105,7 @@ mod tests {
 
     /// Tests that a `false` expression stores its identifier and clears it on read.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     fn test_false_expression() {
         let result = i!(false);
         assert!(!result, "Expression should evaluate to false");
@@ -123,7 +123,7 @@ mod tests {
 
     /// `Eye::veto_reason` includes file, line, and expression text.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     fn veto_reason_includes_location_and_expression() {
         let eye = Eye {
             expression: "channel.is_closed()",
@@ -135,14 +135,14 @@ mod tests {
         assert!(reason.contains("channel.is_closed()"));
     }
 
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     use proptest::prelude::*;
 
     ss_proptest! {
 
         /// Property: i!(b) stores expression iff b is false; read clears storage.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_i_macro_records_only_false(value in any::<bool>()) {
             let _ = i_take_expression();
@@ -159,7 +159,7 @@ mod tests {
 
         /// Property: short-circuit && stores the first false operand, not later ones.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_i_macro_short_circuit_chain(
             a in any::<bool>(),
@@ -186,7 +186,7 @@ mod tests {
 
     /// Complex expression text is captured verbatim by `i!`.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     fn false_complex_expression_stored() {
         let flag = false;
         let _ = i!(flag && true);
@@ -196,7 +196,7 @@ mod tests {
 
     /// Thread-local `LAST_FALSE` is isolated per thread.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     fn i_macro_thread_local_isolation() {
         let _ = i_take_expression();
         let child_stored = std::thread::spawn(|| {

@@ -8,8 +8,8 @@ use std::sync::Arc;
 ss_proptest! {
     /// Property: persist hook `Err` leaves the guard dirty.
     #[test]
-    // ss[verify state.dirty-at-park]
-    // ss[verify state.persist-hooks]
+    // ss[verify state.dirty-at-park+2]
+    // ss[verify state.persist-hooks+2]
     // ss[verify verify.process.proptest]
     fn proptest_persist_err_keeps_dirty(value in -1_000i32..1_000) {
         crate::core_exec::block_on(async {
@@ -28,8 +28,8 @@ ss_proptest! {
 
     /// Property: successful persist then park under strict does not panic.
     #[test]
-    // ss[verify state.dirty-at-park]
-    // ss[verify state.persist-before-park]
+    // ss[verify state.dirty-at-park+2]
+    // ss[verify state.persist-before-park+2]
     // ss[verify verify.process.proptest]
     fn proptest_persist_success_clears_dirty_for_strict_park(value in -500i32..500) {
         set_thread_strict_persist(true);
@@ -57,7 +57,7 @@ ss_proptest! {
 
     /// Property: dirty-at-park is a no-op when the thread is not strict.
     #[test]
-    // ss[verify state.dirty-at-park]
+    // ss[verify state.dirty-at-park+2]
     // ss[verify verify.process.proptest]
     fn proptest_check_dirty_at_park_skips_when_not_strict(value in 0i32..100) {
         set_thread_strict_persist(false);
@@ -73,7 +73,7 @@ ss_proptest! {
 
     /// Property: persist-hook `Err` on `new_persistent_state_with` is returned to the caller.
     #[test]
-    // ss[verify state.persist-hooks]
+    // ss[verify state.persist-hooks+2]
     // ss[verify verify.process.proptest]
     fn proptest_persist_hook_err_counts(calls in 1u8..8) {
         let hits = Arc::new(AtomicUsize::new(0));

@@ -57,7 +57,7 @@ fn node_def(id: usize, name: &'static str, ch_out: Option<usize>) -> DiagramData
 ss_proptest! {
     /// Property: `{host}:{port}` with a u16 port parses; missing/invalid port is None.
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     // ss[verify verify.process.proptest]
     fn proptest_parse_host_port(
         host in "[A-Za-z0-9._-]{1,24}",
@@ -75,7 +75,7 @@ ss_proptest! {
 
     /// Property: NodeDef / process / subtitle / volume apply without panic.
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     // ss[verify verify.process.proptest]
     fn proptest_process_msg_diagram_arms(
         actor_id in 0usize..6,
@@ -155,7 +155,7 @@ ss_proptest! {
 
     /// Property: generate_reports flush/no-flush and color presence swap MetricState bytes.
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     // ss[verify verify.process.proptest]
     fn proptest_generate_reports_flush_and_colors(
         flush_frame in any::<bool>(),

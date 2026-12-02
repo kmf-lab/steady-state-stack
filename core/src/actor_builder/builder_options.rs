@@ -12,7 +12,7 @@ impl ActorBuilder {
     ///
     /// Required for Kruskal packing; optional for even-split. Does not establish rings.
     /// Prefer [`Self::with_pack_ports_from`] when you hold lazy channel handles.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub fn with_pack_ports(
         mut self,
         rx_channel_ids: Vec<usize>,
@@ -26,7 +26,7 @@ impl ActorBuilder {
     }
 
     /// Record pack ports from lazy channel handles without establishing rings.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub fn with_pack_ports_from<R, T>(
         self,
         rx: &[&crate::LazySteadyRx<R>],

@@ -1,16 +1,16 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::ss_proptest;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use proptest::prelude::*;
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::FrameHistory;
 
 ss_proptest! {
 
     /// Property: `build_history_path` is deterministic and its components are a pure subset of the run metadata.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_build_history_path_deterministic_pure_subset(
         ms_rate in 1u64..10_000u64,
@@ -40,7 +40,7 @@ ss_proptest! {
 
     /// Property: `mark_position` records the current history buffer length.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_mark_position_records_buffer_len(
         ms_rate in 1u64..10_000u64,
@@ -58,7 +58,7 @@ ss_proptest! {
 
     /// Property: `apply_edge` grows the history buffer for non-empty take/send pairs.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_apply_edge_grows_buffer(
         ms_rate in 1u64..10_000u64,
@@ -73,7 +73,7 @@ ss_proptest! {
 
     /// Property: many edge writes eventually hit the packed-writer sync path.
     #[test]
-    // ss[verify telemetry.dot-export]
+    // ss[verify telemetry.dot-export+2]
     // ss[verify verify.process.proptest]
     fn proptest_apply_edge_sync_path_after_many_writes(
         write_count in 60usize..80,

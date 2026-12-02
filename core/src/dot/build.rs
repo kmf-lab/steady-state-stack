@@ -1,36 +1,36 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use std::collections::{BTreeMap, HashMap};
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use std::fmt::Write;
 
 // ss[impl platform.ringbuf-pin]
 use bytes::{BufMut, BytesMut};
 
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::channel_stats::FilledVisualMode;
 // ss[impl platform.ringbuf-pin]
 use crate::dot_edge::Edge;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use crate::ActorName;
 
 // ss[impl platform.ringbuf-pin]
 use super::colors::{actor_fillcolor_hex_into, color_to_rgb};
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::escape::escape_node_tooltip_text;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::format::{
     append_channel_fill_tooltip, format_avg_fill_rollup_line_into, format_lane_color_histogram_into,
     hex_color_average_into, mean_avg_fill_percent,
 };
 // ss[impl platform.ringbuf-pin]
 use super::frames::DotGraphFrames;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::keys::{PartnerKey, PrimaryGroupKey};
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::partnered::PartneredEdge;
 // ss[impl platform.ringbuf-pin]
 use super::render::render_edge_internal;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::{
     BUNDLE_PEN_WIDTH, DOT_NODESEP, DOT_RANKSEP, DotState, MAX_INLINE_AVG_FILL_LANES,
     PARTNER_BUNDLE_PEN_WIDTH,

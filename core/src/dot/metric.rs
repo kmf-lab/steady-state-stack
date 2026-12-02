@@ -1,7 +1,7 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use bytes::{BufMut, BytesMut};
 
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::DotState;
 
 /// Builds the Prometheus metrics from the current state.
@@ -10,7 +10,7 @@ use super::DotState;
 ///
 /// * `state` - THE current metric state.
 /// * `txt_metric` - THE buffer to store the metrics text.
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) fn build_metric(state: &DotState, txt_metric: &mut BytesMut) {
     txt_metric.clear(); // Clear the buffer for reuse
 

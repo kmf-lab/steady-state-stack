@@ -2,26 +2,26 @@
 //! Nested test mods keep their own imports.
 
 #[cfg(test)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 mod meteric_server_tests {
 
 
 
     #[test]
     #[cfg(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_simple() -> Result<(), Box<dyn std::error::Error>> {
         // ss[related philosophy.structural-hierarchy]
         use crate::{ActorIdentity, GraphBuilder, SoloAct};
         // ss[related philosophy.structural-hierarchy]
         use std::sync::Arc;
-        // ss[impl telemetry.builtin-server]
+        // ss[impl telemetry.builtin-server+2]
         use std::thread::{sleep};
         // ss[related philosophy.structural-hierarchy]
         use std::time::Duration;
         // ss[related philosophy.structural-hierarchy]
         use crate::monitor::ActorMetaData;
-        // ss[impl telemetry.builtin-server]
+        // ss[impl telemetry.builtin-server+2]
         use crate::telemetry::metrics_collector::DiagramData;
         // ss[related philosophy.structural-hierarchy]
         use crate::telemetry::metrics_server::internal_behavior;
@@ -59,25 +59,25 @@ mod meteric_server_tests {
 #[cfg(not(windows))]
 #[cfg(test)]
 #[cfg(all(feature = "prometheus_metrics", feature = "telemetry_server_builtin"))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 mod http_telemetry_tests {
     // ss[related philosophy.structural-hierarchy]
     use std::io::Read;
     // ss[related philosophy.structural-hierarchy]
     use std::thread::sleep;
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     use super::super::*;
     // ss[related philosophy.structural-hierarchy]
     use crate::GraphBuilder;
     // ss[related philosophy.structural-hierarchy]
     use std::time::Duration;
     
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     use crate::monitor::ActorStatus;
 
     #[test]
     #[cfg(all(feature="prometheus_metrics",feature="telemetry_server_builtin"))]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_metrics_server() -> Result<(), Box<dyn std::error::Error>> {
         if cfg!(not(windows)) && std::env::var("GITHUB_ACTIONS").is_err() {
             let (mut graph, server_ip, tx_in) = stand_up_test_server("127.0.0.1:0");
@@ -97,23 +97,23 @@ mod http_telemetry_tests {
                 validate_path(&addr, Some("'1 sec': 1000,"), "dot-viewer.js");
                 print!(".");
                 #[cfg(feature = "telemetry_server_builtin")]
-                // ss[verify telemetry.live-title]
+                // ss[verify telemetry.live-title+2]
                 validate_path(&addr, Some("setTelemetryTitle"), "dot-viewer.js");
                 print!(".");
                 #[cfg(feature = "telemetry_server_builtin")]
-                // ss[verify telemetry.live-title]
+                // ss[verify telemetry.live-title+2]
                 validate_path(&addr, Some("Live Telemetry"), "dot-viewer.js");
                 print!(".");
                 #[cfg(feature = "telemetry_server_builtin")]
-                // ss[verify telemetry.live-title]
+                // ss[verify telemetry.live-title+2]
                 validate_path(&addr, Some("Snapshot"), "dot-viewer.js");
                 print!(".");
                 #[cfg(feature = "telemetry_server_builtin")]
-                // ss[verify telemetry.live-title]
+                // ss[verify telemetry.live-title+2]
                 validate_path(&addr, Some("ok: true"), "webworker.js");
                 print!(".");
                 #[cfg(feature = "telemetry_server_builtin")]
-                // ss[verify telemetry.live-title]
+                // ss[verify telemetry.live-title+2]
                 validate_path(&addr, Some("ok: false"), "webworker.js");
                 print!(".");
                 #[cfg(feature = "telemetry_server_builtin")]
@@ -181,7 +181,7 @@ mod http_telemetry_tests {
     }
 
     /// Checks if an address can be bound to and returns the local address if successful.
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     #[cfg(all(feature = "prometheus_metrics", feature = "telemetry_server_builtin"))]
     pub(crate) fn check_addr(addr: &str) -> Option<String> {
         if let Ok(h) = TcpListener::bind(addr) {
@@ -192,7 +192,7 @@ mod http_telemetry_tests {
         }
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     #[cfg(all(feature = "prometheus_metrics", feature = "telemetry_server_builtin"))]
     fn stand_up_test_server(addr: &str) -> (Graph, Option<String>, LazySteadyTx<DiagramData>) {
         // Step 1: Set up a minimal graph
@@ -214,7 +214,7 @@ mod http_telemetry_tests {
         }        
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     #[cfg(all(feature = "prometheus_metrics", feature = "telemetry_server_builtin"))]
     fn launch_server(mut graph: Graph, server_ip: Option<String>, tx_in: LazySteadyTx<DiagramData>
                            , rx_in: LazySteadyRx<DiagramData>) -> (Graph, Option<String>, LazySteadyTx<DiagramData>) {
@@ -273,7 +273,7 @@ mod http_telemetry_tests {
         (graph, server_ip_out, tx_in)
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     #[cfg(all(feature = "prometheus_metrics", feature = "telemetry_server_builtin"))]
     fn validate_path(addr: &&String, expected_text: Option<&str>, path: &str) {
         match isahc::get(format!("http://{}/{}", &addr, &path)) {
@@ -307,14 +307,14 @@ mod http_telemetry_tests {
     /// A prior bug embedded an empty or wrong gzip while still returning HTTP 200; browsers then
     /// failed `importScripts` for viz-lite. Plain `validate_path(..., None)` did not catch that.
     #[cfg(feature = "telemetry_server_builtin")]
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     fn validate_viz_lite_js_gzip_payload(addr: &str) {
         // ss[related philosophy.structural-hierarchy]
         use flate2::read::GzDecoder;
         // ss[related philosophy.structural-hierarchy]
         use std::io::Read;
 
-        // ss[impl telemetry.builtin-server]
+        // ss[impl telemetry.builtin-server+2]
         const MIN_DECODED_SCRIPT_BYTES: usize = 5000;
 
         let url = format!("http://{}/viz-lite.js", addr);
@@ -356,13 +356,13 @@ mod http_telemetry_tests {
 }
 
 #[cfg(test)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 mod handle_request_logic_tests {
     // ss[related philosophy.structural-hierarchy]
     use super::super::*;
     // ss[related philosophy.structural-hierarchy]
     use futures::io::{AsyncRead, AsyncWrite};
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     use std::pin::Pin;
     // ss[related philosophy.structural-hierarchy]
     use std::sync::Mutex;
@@ -374,14 +374,14 @@ mod handle_request_logic_tests {
     /// Serializes `TELEMETRY_SERVER_PORT` mutation across parallel unit tests.
     static BIND_TEST_ENV_LOCK: Mutex<()> = Mutex::new(());
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     struct MockStream {
         read_data: Vec<u8>,
         read_pos: usize,
         write_data: Arc<Mutex<Vec<u8>>>,
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     impl MockStream {
         // ss[related philosophy.structural-hierarchy]
         fn new(data: &str) -> Self {
@@ -393,7 +393,7 @@ mod handle_request_logic_tests {
         }
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     impl AsyncRead for MockStream {
         // ss[related philosophy.structural-hierarchy]
         fn poll_read(mut self: Pin<&mut Self>, _cx: &mut Context<'_>, buf: &mut [u8]) -> Poll<io::Result<usize>> {
@@ -405,21 +405,21 @@ mod handle_request_logic_tests {
         }
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     impl AsyncWrite for MockStream {
         // ss[related philosophy.structural-hierarchy]
         fn poll_write(self: Pin<&mut Self>, _cx: &mut Context<'_>, buf: &[u8]) -> Poll<io::Result<usize>> {
             self.write_data.lock().expect("mock write").extend_from_slice(buf);
             Poll::Ready(Ok(buf.len()))
         }
-        // ss[impl telemetry.builtin-server]
+        // ss[impl telemetry.builtin-server+2]
         fn poll_flush(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<io::Result<()>> { Poll::Ready(Ok(())) }
         // ss[related philosophy.structural-hierarchy]
         fn poll_close(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<io::Result<()>> { Poll::Ready(Ok(())) }
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_handle_request_index() {
         let state = Arc::new(RwLock::new(MetricState { doc: Bytes::new(), metric: Bytes::new(), config: Bytes::new(), last_disk_write: Arc::new(AtomicU64::new(0)), start_time: Instant::now() }));
         let stream = MockStream::new("GET / HTTP/1.1\r\n\r\n");
@@ -427,7 +427,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_handle_request_options() {
         let state = Arc::new(RwLock::new(MetricState { doc: Bytes::new(), metric: Bytes::new(), config: Bytes::new(), last_disk_write: Arc::new(AtomicU64::new(0)), start_time: Instant::now() }));
         let stream = MockStream::new("OPTIONS / HTTP/1.1\r\n\r\n");
@@ -435,7 +435,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_handle_request_404() {
         let state = Arc::new(RwLock::new(MetricState { doc: Bytes::new(), metric: Bytes::new(), config: Bytes::new(), last_disk_write: Arc::new(AtomicU64::new(0)), start_time: Instant::now() }));
         let stream = MockStream::new("GET /unknown HTTP/1.1\r\n\r\n");
@@ -443,7 +443,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     // ss[verify api.telemetry-routes]
     fn test_handle_request_assets() {
         let state = Arc::new(RwLock::new(MetricState { doc: Bytes::new(), metric: Bytes::new(), config: Bytes::new(), last_disk_write: Arc::new(AtomicU64::new(0)), start_time: Instant::now() }));
@@ -475,7 +475,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_handle_request_graph_dot_with_payload() {
         let state = Arc::new(RwLock::new(MetricState {
             doc: Bytes::from_static(b"digraph G { a -> b }"),
@@ -489,14 +489,14 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_bind_to_port_invalid_address_returns_none() {
         let listener = bind_to_port("not-a-valid-host:0");
         assert!(listener.listener.as_ref().is_none());
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn bind_to_port_finds_next_port_when_default_in_use() {
         let _guard = BIND_TEST_ENV_LOCK
             .lock()
@@ -533,7 +533,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn bind_to_port_fail_fast_when_env_port_in_use() {
         let _guard = BIND_TEST_ENV_LOCK
             .lock()
@@ -556,7 +556,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn bind_to_port_port_zero_single_attempt() {
         let _guard = BIND_TEST_ENV_LOCK
             .lock()
@@ -577,7 +577,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     #[cfg(feature = "prometheus_metrics")]
     // ss[related philosophy.structural-hierarchy]
     fn test_handle_request_metrics_with_payload() {
@@ -594,7 +594,7 @@ mod handle_request_logic_tests {
 
     #[test]
     #[cfg(any(feature = "telemetry_server_builtin", feature = "telemetry_server_cdn"))]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn handle_request_config_and_set_query_return_contract_status() {
         let state = Arc::new(RwLock::new(MetricState {
             doc: Bytes::from_static(b"digraph {}"),
@@ -622,7 +622,7 @@ mod handle_request_logic_tests {
     }
 
     #[test]
-    // ss[verify telemetry.builtin-server]
+    // ss[verify telemetry.builtin-server+2]
     fn test_async_write_all_writes_bytes() {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("graph.dot");

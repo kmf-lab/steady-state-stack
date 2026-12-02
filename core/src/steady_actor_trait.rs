@@ -124,7 +124,7 @@ pub trait SteadyActor {
     ///
     /// ⚠️ **Deprecated**: Prefer [`wait_avail_index`](SteadyActor::wait_avail_index) which
     /// returns the index of the first ready channel.
-    // ss[impl bundle.deprecated-bundle-waits]
+    // ss[impl bundle.deprecated-bundle-waits+2]
     #[deprecated(
         since = "0.3.0",
         note = "Use wait_avail_index instead, which returns the index of the first ready channel"

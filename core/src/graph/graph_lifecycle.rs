@@ -63,8 +63,8 @@ impl Graph {
     /// Idempotent: a second call finds an empty pending list.
     // ss[impl troupe.dynamic-finalize-at-start]
     // ss[impl troupe.dynamic-is-a-bag]
-    // ss[impl troupe.dynamic-slot-budget]
-    // ss[impl troupe.dynamic-no-incidence-fallback]
+    // ss[impl troupe.dynamic-slot-budget+2]
+    // ss[impl troupe.dynamic-no-incidence-fallback+2]
     // ss[impl troupe.dynamic-hold-until-start]
     // ss[impl troupe.dynamic-channel-establish]
     // ss[impl troupe.dynamic-no-repack]
@@ -164,7 +164,7 @@ impl Graph {
     }
 
     /// Build PackEdge list from recorded pack ports + channel pack meta.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) fn rebuild_pack_edges(&self) -> Vec<crate::actor_builder::pack::PackEdge> {
         use crate::actor_builder::pack::{BundleFamily, PackEdge};
         let ports = self.pack_ports.lock();

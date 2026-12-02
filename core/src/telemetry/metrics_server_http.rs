@@ -6,7 +6,7 @@
 #[allow(unused_imports)]
 use super::*;
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) async fn handle_request<T>(
     mut stream: T,
     state: Arc<RwLock<MetricState>>,

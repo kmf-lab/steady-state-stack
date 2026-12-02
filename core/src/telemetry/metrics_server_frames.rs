@@ -6,7 +6,7 @@
 #[allow(unused_imports)]
 use super::*;
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) async fn handle_new_requests(
     tcp_receiver_tx_oneshot_shutdown: Arc<Mutex<Receiver<Option<Duration>>>>,
     state: Arc<RwLock<MetricState>>,
@@ -78,7 +78,7 @@ pub(super) async fn handle_new_requests(
 
 /// Processes a single telemetry message to update the internal `DotState`.
 /// This function is designed to be called rapidly in a loop to consume bursts.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) async fn process_msg(
     msg: DiagramData,
     metrics_state: &mut DotState,
@@ -142,7 +142,7 @@ pub(crate) async fn process_msg(
     }
 }
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) async fn generate_reports(
     metrics_state: &mut DotState,
     history: &mut FrameHistory,

@@ -54,7 +54,7 @@ ss[troupe.dynamic-finalize-at-start]
 
 ---
 
-ss[troupe.dynamic-slot-budget]
+ss[troupe.dynamic-slot-budget+2]
 
 Packed OS threads MUST be `≤ slots`. Compute `slots` as `max(1, detected − SoloAct threads − normal troupe threads − telemetry threads when telemetry is on)`. `detected` MUST prefer cgroup CPU quota when present, else `available_parallelism`. Tests and examples MUST be able to pin `slots` via `GraphBuilder::with_pack_slots` or `SS_PACK_SLOTS`.
 
@@ -78,7 +78,7 @@ Packed channel `clone()` MUST establish on the **sub-troupe** thread after split
 
 ---
 
-ss[graph.pack.incidence-before-start]
+ss[graph.pack.incidence-before-start+2]
 
 Before finalize, when locality packing is used, the graph MUST record `{channel_id, capacity, tx_actor, rx_actor}` for every local channel that connects two packable actors. It MUST also record the bundle family when one exists. This MUST NOT depend on telemetry frames or post-spawn `into_spotlight`. Pack ports recorded at build MUST match spotlight port ids. A mismatch MUST be diagnosable: the graph MUST log a warning.
 
@@ -86,7 +86,7 @@ Before finalize, when locality packing is used, the graph MUST record `{channel_
 
 ---
 
-ss[troupe.dynamic-kruskal-capacity]
+ss[troupe.dynamic-kruskal-capacity+2]
 
 When incidence is present, finalize MUST cluster packable actors by union-find. It MUST sort edges by capacity ascending, and MUST break ties by ring byte footprint. It MUST union while `cluster_count > slots` and both ends are packable. Each cluster MUST become one sub-troupe, pinned to a distinct core when affinity is enabled.
 
@@ -102,7 +102,7 @@ While `cluster_count > slots`, finalize MUST NOT union two consumers that share 
 
 ---
 
-ss[troupe.dynamic-no-incidence-fallback]
+ss[troupe.dynamic-no-incidence-fallback+2]
 
 If incidence is empty or incomplete so Kruskal cannot run, finalize MUST still produce `≤ slots` troupes by even split. Finalize MUST log that locality packing was skipped. Finalize MUST NOT hang `start`.
 
@@ -118,7 +118,7 @@ ss[troupe.dynamic-for-testing]
 
 ---
 
-ss[troupe.dynamic-linedance-order]
+ss[troupe.dynamic-linedance-order+2]
 
 Finalize MUST order actors inside a sub-troupe along intra-cluster edges, with the producer before the consumer, for cooperative poll locality. Same-thread co-location remains the Tier 0 locality guarantee.
 
@@ -126,7 +126,7 @@ Finalize MUST order actors inside a sub-troupe along intra-cluster edges, with t
 
 ---
 
-ss[troupe.dynamic-explicit-core]
+ss[troupe.dynamic-explicit-core+2]
 
 Packed actors with `with_explicit_core` MUST pin or constrain their cluster. Two packed actors that declare conflicting explicit cores and are connected by a packing edge MUST NOT be merged onto one thread.
 

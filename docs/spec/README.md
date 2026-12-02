@@ -58,7 +58,7 @@ The full term list is in [glossary.md](glossary.md). The short table below is a 
 // ss[impl actor.lock-first.channels]
 async fn internal_behavior(...) { ... }
 
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 #[test]
 fn test_unclean_shutdown_veto() { ... }
 ```

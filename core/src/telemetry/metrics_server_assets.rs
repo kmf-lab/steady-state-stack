@@ -26,14 +26,14 @@ use super::*;
     feature = "telemetry_server_cdn",
     not(feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_VIZ_LITE_GZ: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(any(docsrs, feature = "telemetry_server_cdn")),
     feature = "telemetry_server_builtin"
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_VIZ_LITE_GZ: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!(concat!(env!("OUT_DIR"), "/viz-lite.js.gz"))
 } else {
@@ -45,14 +45,14 @@ pub(super) const CONTENT_VIZ_LITE_GZ: &[u8] = if steady_config::TELEMETRY_SERVER
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_INDEX_HTML_B64: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_INDEX_HTML_GZ: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!(concat!(env!("OUT_DIR"), "/index.html.gz"))
 } else {
@@ -64,15 +64,15 @@ pub(super) const CONTENT_INDEX_HTML_GZ: &[u8] = if steady_config::TELEMETRY_SERV
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_DOT_VIEWER_JS_B64: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
-// ss[impl telemetry.live-title]
+// ss[impl telemetry.builtin-server+2]
+// ss[impl telemetry.live-title+2]
 pub(super) const CONTENT_DOT_VIEWER_JS_GZ: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!(concat!(env!("OUT_DIR"), "/dot-viewer.js.gz"))
 } else {
@@ -84,14 +84,14 @@ pub(super) const CONTENT_DOT_VIEWER_JS_GZ: &[u8] = if steady_config::TELEMETRY_S
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_DOT_VIEWER_CSS_B64: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_DOT_VIEWER_CSS_GZ: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!(concat!(env!("OUT_DIR"), "/dot-viewer.css.gz"))
 } else {
@@ -103,15 +103,15 @@ pub(super) const CONTENT_DOT_VIEWER_CSS_GZ: &[u8] = if steady_config::TELEMETRY_
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_WEBWORKER_JS_B64: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
-// ss[impl telemetry.live-title]
+// ss[impl telemetry.builtin-server+2]
+// ss[impl telemetry.live-title+2]
 pub(super) const CONTENT_WEBWORKER_JS_GZ: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!(concat!(env!("OUT_DIR"), "/webworker.js.gz"))
 } else {
@@ -123,14 +123,14 @@ pub(super) const CONTENT_WEBWORKER_JS_GZ: &[u8] = if steady_config::TELEMETRY_SE
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_SPINNER_GIF_B64: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_SPINNER_GIF: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!(concat!(env!("OUT_DIR"), "/spinner.gif"))
 } else {
@@ -142,14 +142,14 @@ pub(super) const CONTENT_SPINNER_GIF: &[u8] = if steady_config::TELEMETRY_SERVER
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_PREVIEW_ICON_SVG: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_PREVIEW_ICON_GZ: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!("../../static/telemetry/images/preview-icon.svg")
 } else {
@@ -161,14 +161,14 @@ pub(super) const CONTENT_PREVIEW_ICON_GZ: &[u8] = if steady_config::TELEMETRY_SE
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_REFRESH_TIME_ICON_SVG: &str = "";
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_REFRESH_TIME_ICON_SVG: &str = if steady_config::TELEMETRY_SERVER {
     include_str!("../../static/telemetry/images/refresh-time-icon.svg")
 } else {
@@ -180,14 +180,14 @@ pub(super) const CONTENT_REFRESH_TIME_ICON_SVG: &str = if steady_config::TELEMET
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_USER_ICON_SVG: &str = "";
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_USER_ICON_SVG: &str = if steady_config::TELEMETRY_SERVER {
     include_str!("../../static/telemetry/images/user-icon.svg")
 } else {
@@ -199,14 +199,14 @@ pub(super) const CONTENT_USER_ICON_SVG: &str = if steady_config::TELEMETRY_SERVE
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_IN_ICON_SVG: &str = "";
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_IN_ICON_SVG: &str = if steady_config::TELEMETRY_SERVER {
     include_str!("../../static/telemetry/images/zoom-in-icon.svg")
 } else {
@@ -218,14 +218,14 @@ pub(super) const CONTENT_ZOOM_IN_ICON_SVG: &str = if steady_config::TELEMETRY_SE
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_IN_ICON_DISABLED_SVG: &str = "";
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_IN_ICON_DISABLED_SVG: &str = if steady_config::TELEMETRY_SERVER {
     include_str!("../../static/telemetry/images/zoom-in-icon-disabled.svg")
 } else {
@@ -237,14 +237,14 @@ pub(super) const CONTENT_ZOOM_IN_ICON_DISABLED_SVG: &str = if steady_config::TEL
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_OUT_ICON_SVG: &str = "";
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_OUT_ICON_SVG: &str = if steady_config::TELEMETRY_SERVER {
     include_str!("../../static/telemetry/images/zoom-out-icon.svg")
 } else {
@@ -256,14 +256,14 @@ pub(super) const CONTENT_ZOOM_OUT_ICON_SVG: &str = if steady_config::TELEMETRY_S
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_OUT_ICON_DISABLED_SVG: &str = "";
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_ZOOM_OUT_ICON_DISABLED_SVG: &str = if steady_config::TELEMETRY_SERVER {
     include_str!("../../static/telemetry/images/zoom-out-icon-disabled.svg")
 } else {
@@ -275,14 +275,14 @@ pub(super) const CONTENT_ZOOM_OUT_ICON_DISABLED_SVG: &str = if steady_config::TE
     docsrs,
     not(any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin"))
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_DOWNLOAD_ICON_PNG: &[u8] = &[];
 #[allow(dead_code)]
 #[cfg(all(
     not(docsrs),
     any(feature = "telemetry_server_cdn", feature = "telemetry_server_builtin")
 ))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(super) const CONTENT_DOWNLOAD_ICON_PNG: &[u8] = if steady_config::TELEMETRY_SERVER {
     include_bytes!("../../static/telemetry/images/download.png")
 } else {

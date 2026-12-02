@@ -1,13 +1,13 @@
 //! DOT memory label/tooltip tests; split from build_tests.rs for the 1,200-line budget.
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::test_dot_frames;
 
 
 /// Builds a minimal two-node `DotState` wrapping the given edges for memory display tests.
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn memory_test_state(edges: Vec<Edge>, bundle_floor_size: usize) -> DotState {
     let from = ActorName::new("from", None);
     let to = ActorName::new("to", None);
@@ -38,13 +38,13 @@ fn memory_test_state(edges: Vec<Edge>, bundle_floor_size: usize) -> DotState {
 }
 
 /// Builds one edge with memory display enabled: capacity 100 × 8-byte items = 800B ring.
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn memory_edge(id: usize, partner: Option<&'static str>, bundle_index: Option<usize>) -> Edge {
     memory_edge_with_ring_dyn(id, 100 * 8, 0, partner, bundle_index)
 }
 
 /// Builds one edge with explicit ring/dyn footprints for partner/bundle rollup tests.
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 fn memory_edge_with_ring_dyn(
     id: usize,
     ring_footprint: usize,
@@ -78,7 +78,7 @@ fn memory_edge_with_ring_dyn(
 
 /// Single plain channel with `show_memory` must show its footprint on the edge label.
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 // ss[verify channel.memory-usage-telemetry]
 fn test_single_edge_shows_memory_on_label() {
     let state = memory_test_state(vec![memory_edge(0, None, None)], 4);
@@ -97,7 +97,7 @@ fn test_single_edge_shows_memory_on_label() {
 
 /// Single plain channel without `show_memory` must NOT show memory.
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 // ss[verify channel.memory-usage-telemetry]
 fn test_single_edge_omits_memory_when_disabled() {
     let mut edge = memory_edge(0, None, None);
@@ -118,7 +118,7 @@ fn test_single_edge_omits_memory_when_disabled() {
 
 /// Small partner group: header shows combined footprint; tooltip shows per-lane memory.
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 // ss[verify channel.memory-usage-telemetry]
 fn test_partner_group_memory_combined_and_per_lane() {
     // Two lanes sharing partner+bundle_index merge into one partner edge.
@@ -149,7 +149,7 @@ fn test_partner_group_memory_combined_and_per_lane() {
 
 /// Bundle of partnered edges ≥ floor: header and tooltip show summed memory.
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 // ss[verify channel.memory-usage-telemetry]
 fn test_bundle_memory_header_and_tooltip() {
     // 4 partner groups (bundle_index 0..3), each 2 lanes → 8 edges, 8 × 800B = 6.4K.
@@ -181,7 +181,7 @@ fn test_bundle_memory_header_and_tooltip() {
 
 /// T12 JoinWire-scale partner rollup: small ring + large dyn ceiling, not TB².
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 // ss[verify channel.memory-usage-telemetry]
 fn test_partner_join_wire_scale_memory_not_depth_squared() {
     const N_OUT: usize = 12;

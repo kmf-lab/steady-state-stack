@@ -24,7 +24,7 @@ fn output_ok(cmd: &mut Command, what: &str) -> std::process::Output {
     output
 }
 
-// ss[verify verify.process.nextest]
+// ss[verify verify.process.nextest+2]
 #[test]
 fn nextest_runs_and_is_the_required_test_runner() {
     let root = repo_root();
@@ -71,7 +71,7 @@ fn proptest_support_configured() {
     );
 }
 
-// ss[verify verify.process.llvm-cov]
+// ss[verify verify.process.llvm-cov+2]
 #[test]
 fn llvm_cov_tool_and_release_script_run() {
     let root = repo_root();
@@ -93,7 +93,7 @@ fn llvm_cov_tool_and_release_script_run() {
     );
 }
 
-// ss[verify verify.process.tracey-gate]
+// ss[verify verify.process.tracey-gate+2]
 #[test]
 fn tracey_validate_passes_on_this_tree() {
     let root = repo_root();
@@ -112,7 +112,7 @@ fn tracey_validate_passes_on_this_tree() {
     );
 }
 
-// ss[verify verify.process.file-size]
+// ss[verify verify.process.file-size+2]
 #[test]
 fn file_size_gate_enforces_hard_cap() {
     let root = repo_root();
@@ -202,7 +202,7 @@ fn coverage_merge_combines_feature_set_lcov_fixtures() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// ss[verify verify.process.fuzz]
+// ss[verify verify.process.fuzz+2]
 #[test]
 fn fuzz_targets_exist_and_skip_flag_is_honored() {
     let root = repo_root();
@@ -295,7 +295,7 @@ fn mutants_campaign_script_globs_and_ledger_exist() {
     );
 }
 
-// ss[verify platform.aeron-out-of-scope-coverage]
+// ss[verify platform.aeron-out-of-scope-coverage+2]
 #[test]
 fn gate_b_script_excludes_live_aeron_by_default() {
     let text = std::fs::read_to_string(repo_root().join("scripts/run-llvm-cov-release.sh"))

@@ -7,7 +7,7 @@
 use super::*;
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn test_compute_scale_up_delay() {
     let capacity = 128;
 
@@ -27,16 +27,16 @@ fn test_compute_scale_up_delay() {
     }
 }
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use std::time::Duration;
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub struct TelemetrySetup {
     channel_meta_data: Arc<ChannelMetaData>,
     refresh_rate: Duration,
     window_size: Duration,
 }
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 impl TelemetrySetup {
     // ss[related philosophy.structural-hierarchy]
     pub fn new(refresh_rate: Duration, window_size: Duration) -> Self {
@@ -47,12 +47,12 @@ impl TelemetrySetup {
         }
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     pub fn configure(&self) {
         // Configuration logic here
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     pub fn validate(&self) -> Result<(), String> {
         if self.refresh_rate.as_secs() == 0 {
             return Err("Refresh rate must be greater than zero.".to_string());
@@ -65,7 +65,7 @@ impl TelemetrySetup {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn test_new_telemetry_setup() {
     let refresh_rate = Duration::from_secs(1);
     let window_size = Duration::from_secs(10);
@@ -77,7 +77,7 @@ fn test_new_telemetry_setup() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn test_validate_success() {
     let refresh_rate = Duration::from_secs(1);
     let window_size = Duration::from_secs(10);
@@ -87,7 +87,7 @@ fn test_validate_success() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn test_validate_failure_refresh_rate() {
     let refresh_rate = Duration::from_secs(0);
     let window_size = Duration::from_secs(10);
@@ -102,7 +102,7 @@ fn test_validate_failure_refresh_rate() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn test_validate_failure_window_size() {
     let refresh_rate = Duration::from_secs(1);
     let window_size = Duration::from_secs(0);
@@ -117,7 +117,7 @@ fn test_validate_failure_window_size() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn test_configure() {
     let refresh_rate = Duration::from_secs(1);
     let window_size = Duration::from_secs(10);
@@ -132,7 +132,7 @@ fn test_configure() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn send_all_local_telemetry_async_accepts_empty_state() {
     // ss[related philosophy.structural-hierarchy]
     use crate::graph_liveliness::ActorIdentity;
@@ -141,7 +141,7 @@ fn send_all_local_telemetry_async_accepts_empty_state() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 #[cfg(feature = "core_display")]
 // ss[related philosophy.structural-hierarchy]
 fn get_current_cpu_returns_positive_on_linux() {
@@ -150,15 +150,15 @@ fn get_current_cpu_returns_positive_on_linux() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 #[cfg(all(feature = "prometheus_metrics", feature = "telemetry_server_builtin"))]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 fn build_telemetry_metric_features_starts_collector_and_server() {
     // ss[related philosophy.structural-hierarchy]
     use std::thread::sleep;
     // ss[related philosophy.structural-hierarchy]
     use std::time::Duration;
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     use crate::GraphBuilder;
 
     let mut graph = GraphBuilder::for_testing().build(());
@@ -172,13 +172,13 @@ fn build_telemetry_metric_features_starts_collector_and_server() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 #[cfg(feature = "prometheus_metrics")]
 // ss[related philosophy.structural-hierarchy]
 fn construct_telemetry_channels_registers_collector_detail() {
     // ss[related philosophy.structural-hierarchy]
     use crate::monitor::ChannelMetaData;
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     use crate::GraphBuilder;
     // ss[related philosophy.structural-hierarchy]
     use std::sync::Arc;
@@ -207,11 +207,11 @@ fn construct_telemetry_channels_registers_collector_detail() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 #[cfg(feature = "prometheus_metrics")]
 // ss[related philosophy.structural-hierarchy]
 fn construct_telemetry_channels_zero_len_registers_actor_only() {
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     use crate::GraphBuilder;
 
     let graph = GraphBuilder::for_testing().build(());
@@ -227,7 +227,7 @@ fn construct_telemetry_channels_zero_len_registers_actor_only() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 // ss[verify telemetry.prometheus-metrics]
 fn try_send_local_telemetry_happy_path_and_full_channel() {
     use crate::GraphBuilder;
@@ -277,7 +277,7 @@ fn try_send_local_telemetry_happy_path_and_full_channel() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn telemetry_backoff_skips_send_and_async_flush_closes_empty_channels() {
     use crate::GraphBuilder;
     use crate::monitor::ChannelMetaData;
@@ -366,7 +366,7 @@ fn telemetry_backoff_skips_send_and_async_flush_closes_empty_channels() {
 }
 
 #[test]
-// ss[verify telemetry.builtin-server]
+// ss[verify telemetry.builtin-server+2]
 fn full_collector_channel_logs_overload_and_skips_the_sample() {
     use crate::GraphBuilder;
     use crate::monitor::ChannelMetaData;

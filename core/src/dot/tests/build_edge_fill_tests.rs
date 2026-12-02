@@ -1,13 +1,13 @@
 //! DOT edge avg-fill build tests; split from build_tests.rs for the 1,200-line budget.
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::test_dot_frames;
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_edge_compute_and_refresh() {
     let mut edge = Edge {
         id: 1,
@@ -34,9 +34,9 @@ fn test_edge_compute_and_refresh() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_large_bundle_avg_fill_uses_mean_summary() {
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     use crate::actor_stats::ChannelBlock;
 
     let from = ActorName::new("from", None);
@@ -142,9 +142,9 @@ fn test_large_bundle_avg_fill_uses_mean_summary() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_stage1_avg_fill_mean_when_lanes_exceed_inline_cap() {
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     use crate::actor_stats::ChannelBlock;
 
     let from = ActorName::new("from", None);
@@ -243,9 +243,9 @@ fn test_stage1_avg_fill_mean_when_lanes_exceed_inline_cap() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_multi_lane_avg_fill_omits_when_all_zero_percent() {
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     use crate::actor_stats::ChannelBlock;
 
     let from = ActorName::new("from", None);

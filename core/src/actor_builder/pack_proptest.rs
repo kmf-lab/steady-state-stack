@@ -1,6 +1,6 @@
 //! Property tests for pure packing (no OS threads).
 
-// ss[related troupe.dynamic-kruskal-capacity]
+// ss[related troupe.dynamic-kruskal-capacity+2]
 use super::{
     even_split, pack_actors, pack_kruskal, pack_kruskal_with_cores, BundleFamily, PackEdge,
 };
@@ -12,7 +12,7 @@ use proptest::prelude::*;
 ss_proptest! {
     /// Property: even_split never exceeds slots and covers every actor exactly once.
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     // ss[verify verify.process.proptest]
     fn proptest_even_split_partition(
         ids in prop::collection::vec(0usize..100, 0..40),
@@ -34,7 +34,7 @@ ss_proptest! {
 
     /// Property: pack_actors with no edges equals even_split; cluster count ≤ slots.
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     // ss[verify verify.process.proptest]
     fn proptest_pack_empty_edges_is_even_split(
         n in 1usize..24,
@@ -49,7 +49,7 @@ ss_proptest! {
 
     /// Property: Kruskal cluster count ≤ slots and covers all actors.
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_covers_and_bounds_slots(
         n in 2usize..16,
@@ -111,7 +111,7 @@ ss_proptest! {
 
     /// Property: explicit core conflict keeps actors in separate clusters when slots allow.
     #[test]
-    // ss[verify troupe.dynamic-explicit-core]
+    // ss[verify troupe.dynamic-explicit-core+2]
     // ss[verify verify.process.proptest]
     fn proptest_explicit_core_conflict_blocks_merge(
         cap in 1usize..32,
@@ -139,7 +139,7 @@ ss_proptest! {
 
     /// Property: when clusters exceed slots, result is re-partitioned to ≤ slots.
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_overflow_even_splits(
         n in 4usize..12,
@@ -166,7 +166,7 @@ ss_proptest! {
 
     /// Property: empty actor list yields empty clusters for with_cores path.
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_with_cores_empty_ids(
         slots in 1usize..8,
@@ -177,7 +177,7 @@ ss_proptest! {
 
     /// Property: with_cores and no edges uses even_split fallback.
     #[test]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_with_cores_no_edges_even_split(
         n in 1usize..12,
@@ -191,7 +191,7 @@ ss_proptest! {
 
     /// Property: edges whose endpoints are not in `actor_ids` are ignored.
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_dangling_endpoints_ignored(
         n in 2usize..10,
@@ -225,7 +225,7 @@ ss_proptest! {
 
     /// Property: equal capacity prefers the smaller byte_footprint when merging first.
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_footprint_tie_break(
         small_fp in 8usize..64,
@@ -256,7 +256,7 @@ ss_proptest! {
 
     /// Property: two disjoint first-merges then a third merge hits equal-rank union.
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_equal_rank_union(cap in 1usize..16) {
         let edges = vec![
@@ -291,8 +291,8 @@ ss_proptest! {
 
     /// Property: unmergeable edges leave more clusters than slots → flatten + even_split.
     #[test]
-    // ss[verify troupe.dynamic-kruskal-capacity]
-    // ss[verify troupe.dynamic-no-incidence-fallback]
+    // ss[verify troupe.dynamic-kruskal-capacity+2]
+    // ss[verify troupe.dynamic-no-incidence-fallback+2]
     // ss[verify verify.process.proptest]
     fn proptest_kruskal_unmergeable_falls_back_even_split(
         n in 4usize..10,

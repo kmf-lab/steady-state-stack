@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# ss[verify verify.process.nextest]
-# ss[verify verify.process.tracey-gate]
+# ss[verify verify.process.nextest+2]
+# ss[verify verify.process.tracey-gate+2]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

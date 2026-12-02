@@ -16,29 +16,29 @@ use serde::{Serialize};
 use serde::de::DeserializeOwned;
 // ss[related philosophy.structural-hierarchy]
 use serde_json;
-// ss[impl state.dirty-at-park]
+// ss[impl state.dirty-at-park+2]
 use std::cell::RefCell;
-// ss[impl state.dirty-at-park]
+// ss[impl state.dirty-at-park+2]
 use std::sync::atomic::{AtomicBool, Ordering};
 
 thread_local! {
     /// When true, dirty watched guards at park are a defect (`for_lambda` / strict_persist).
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.dirty-at-park+2]
     static STRICT_PERSIST: RefCell<bool> = const { RefCell::new(false) };
     /// Dirty flags for persistent guards held on this OS thread.
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.dirty-at-park+2]
     static WATCHED_DIRTY: RefCell<Vec<Arc<AtomicBool>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Enable or disable dirty-at-park checks on this OS thread (set by actors / tests).
-// ss[impl state.dirty-at-park]
-// ss[impl graph.for-lambda]
+// ss[impl state.dirty-at-park+2]
+// ss[impl graph.for-lambda+2]
 pub(crate) fn set_thread_strict_persist(enabled: bool) {
     STRICT_PERSIST.with(|c| *c.borrow_mut() = enabled);
 }
 
 /// Returns whether this OS thread currently enforces dirty-at-park.
-// ss[impl state.dirty-at-park]
+// ss[impl state.dirty-at-park+2]
 pub(crate) fn thread_strict_persist() -> bool {
     STRICT_PERSIST.with(|c| *c.borrow())
 }
@@ -56,8 +56,8 @@ fn unregister_watched_dirty(flag: &Arc<AtomicBool>) {
 /// Fail if any watched persistent guard is dirty while strict persist is active.
 ///
 /// Called from actor wake points (`is_running` / `yield_now` under strict graphs).
-// ss[impl state.dirty-at-park]
-// ss[impl state.persist-before-park]
+// ss[impl state.dirty-at-park+2]
+// ss[impl state.persist-before-park+2]
 pub(crate) fn check_dirty_at_park() {
     if !thread_strict_persist() {
         return;
@@ -140,8 +140,8 @@ impl<S> SteadyState<S> {
         let mut guard = self.inner.lock().await;
         guard.get_or_insert_with(init);
         let mapped = MutexGuard::map(guard, |opt| opt.as_mut().expect("existing state"));
-        // ss[impl state.dirty-at-park]
-        // ss[impl state.persist-before-park]
+        // ss[impl state.dirty-at-park+2]
+        // ss[impl state.persist-before-park+2]
         let dirty = Arc::new(AtomicBool::new(false));
         let watched = self.on_persist.is_some();
         if watched {
@@ -226,8 +226,8 @@ pub fn new_state<S>() -> SteadyState<S> {
 /// `load` runs once at construction (optional prior value). `persist` is invoked by
 /// [`StateGuard::persist`] and may target DynamoDB / S3 / EFS via blocking I/O in the app.
 /// Process-local files (e.g. `/tmp`) MUST NOT be assumed to outlive a Lambda sandbox.
-// ss[impl state.persist-hooks]
-// ss[impl state.persist-before-park]
+// ss[impl state.persist-hooks+2]
+// ss[impl state.persist-before-park+2]
 pub fn new_persistent_state_with<S, L, P>(load: L, persist: P) -> SteadyState<S>
 where
     L: FnOnce() -> Option<S>,
@@ -310,10 +310,10 @@ pub struct StateGuard<'a, S> {
     on_drop: Option<Arc<dyn Fn(&S) + Send + Sync>>,
     on_persist: Option<Arc<dyn Fn(&S) -> Result<(), std::io::Error> + Send + Sync>>,
     /// Set on [`DerefMut`]; cleared by successful [`Self::persist`].
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.dirty-at-park+2]
     dirty: Arc<AtomicBool>,
     /// True when `on_persist` is set — participates in dirty-at-park under strict mode.
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.dirty-at-park+2]
     watched: bool,
 }
 
@@ -328,7 +328,7 @@ impl<'a, S> Deref for StateGuard<'a, S> {
     }
 }
 
-// ss[impl state.dirty-at-park]
+// ss[impl state.dirty-at-park+2]
 impl<'a, S> DerefMut for StateGuard<'a, S> {
     // ss[related philosophy.structural-hierarchy]
     fn deref_mut(&mut self) -> &mut Self::Target {
@@ -361,8 +361,8 @@ impl<'a, S> StateGuard<'a, S> {
     ///
     /// # Returns
     /// - `Result<(), std::io::Error>`: The result of the persistence operation.
-    // ss[impl state.persist-before-park]
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.persist-before-park+2]
+    // ss[impl state.dirty-at-park+2]
     pub async fn persist(&self) -> Result<(), std::io::Error> {
         if let Some(on_persist) = &self.on_persist {
             on_persist(&*self.guard)?;
@@ -372,7 +372,7 @@ impl<'a, S> StateGuard<'a, S> {
     }
 
     /// Whether this guard is dirty (mutated since last successful persist).
-    // ss[impl state.dirty-at-park]
+    // ss[impl state.dirty-at-park+2]
     pub fn is_dirty(&self) -> bool {
         self.dirty.load(Ordering::Relaxed)
     }
@@ -387,5 +387,5 @@ mod state_management_tests;
 
 #[cfg(test)]
 #[path = "state_dirty_proptest.rs"]
-// ss[related state.dirty-at-park]
+// ss[related state.dirty-at-park+2]
 mod state_dirty_proptest;

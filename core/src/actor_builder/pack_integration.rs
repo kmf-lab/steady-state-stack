@@ -40,8 +40,8 @@ impl ThreadProbe {
 // ss[verify troupe.dynamic-finalize-at-start]
 // ss[verify troupe.dynamic-is-a-bag]
 // ss[verify troupe.dynamic-for-testing]
-// ss[verify troupe.dynamic-slot-budget]
-// ss[verify troupe.dynamic-kruskal-capacity]
+// ss[verify troupe.dynamic-slot-budget+2]
+// ss[verify troupe.dynamic-kruskal-capacity+2]
 // ss[verify troupe.dynamic-hold-until-start]
 // ss[verify troupe.dynamic-channel-establish]
 // ss[verify philosophy.startup-schedule]
@@ -160,7 +160,7 @@ fn dynamic_troupe_kruskal_two_slots() -> Result<(), Box<dyn std::error::Error>> 
 
 #[test]
 // ss[verify troupe.dynamic-for-testing]
-// ss[verify troupe.dynamic-no-incidence-fallback]
+// ss[verify troupe.dynamic-no-incidence-fallback+2]
 fn dynamic_troupe_for_testing_defaults_one_slot() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = GraphBuilder::for_testing()
         .with_telemtry_production_rate_ms(0)
@@ -266,7 +266,7 @@ fn packed_actor_panic_stays_on_same_thread() -> Result<(), Box<dyn std::error::E
 }
 
 #[test]
-// ss[verify graph.pack.incidence-before-start]
+// ss[verify graph.pack.incidence-before-start+2]
 fn lazy_pack_channel_id_without_establish() {
     let mut graph = GraphBuilder::for_testing().build(());
     let (tx, rx) = graph.channel_builder().with_capacity(7).build::<u32>();
@@ -280,7 +280,7 @@ fn lazy_pack_channel_id_without_establish() {
 
 #[test]
 // ss[verify troupe.dynamic-channel-establish]
-// ss[verify graph.pack.incidence-before-start]
+// ss[verify graph.pack.incidence-before-start+2]
 fn lazy_share_preserves_id_without_establish() {
     let mut graph = GraphBuilder::for_testing().build(());
     let (tx, rx) = graph.channel_builder().with_capacity(3).build::<u8>();
@@ -343,7 +343,7 @@ fn dynamic_troupe_drop_does_not_spawn_finalize_idempotent()
 }
 
 #[test]
-// ss[verify troupe.dynamic-slot-budget]
+// ss[verify troupe.dynamic-slot-budget+2]
 // ss[verify troupe.dynamic-member-of]
 fn solo_act_reserves_slot_from_pack_budget() -> Result<(), Box<dyn std::error::Error>> {
     // Detected pin=2; one SoloAct consumes a reserved thread → 1 packed slot →
@@ -420,7 +420,7 @@ fn solo_act_reserves_slot_from_pack_budget() -> Result<(), Box<dyn std::error::E
 }
 
 #[test]
-// ss[verify graph.pack.incidence-before-start]
+// ss[verify graph.pack.incidence-before-start+2]
 fn pack_ports_spotlight_mismatch_warns() {
     use crate::logging_util::steady_logger::start_log_capture;
     use crate::{assert_in_logs, PackPorts};

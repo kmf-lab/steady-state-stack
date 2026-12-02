@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ss[verify verify.process.tracey-gate]
+# ss[verify verify.process.tracey-gate+2]
 # Fail if Tier-2 distributed requirements have impl but no verify reference.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

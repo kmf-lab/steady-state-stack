@@ -1,10 +1,10 @@
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use bytes::{BufMut, BytesMut};
 
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 use super::escape::escape_dot_quotes;
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 pub(crate) fn render_edge_internal(
     dot_graph: &mut BytesMut,
     from_name: &'static str,
@@ -78,16 +78,16 @@ pub(crate) fn render_edge_internal(
 }
 
 #[cfg(test)]
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 mod render_proptest {
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     use super::*;
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     use crate::ss_proptest;
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     use proptest::prelude::*;
 
-    // ss[impl telemetry.dot-export]
+    // ss[impl telemetry.dot-export+2]
     fn render_sample(
         from: &'static str,
         from_suffix: Option<usize>,
@@ -123,7 +123,7 @@ mod render_proptest {
     ss_proptest! {
         /// Property: rendered edges contain quoted from/to node names.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_render_edge_contains_endpoints(
             from_suffix in prop::option::of(0usize..10),
@@ -138,7 +138,7 @@ mod render_proptest {
 
         /// Property: optional head/taillabel/tooltip sections appear when non-empty.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_render_edge_optional_labels(
             head in prop::option::of(r#"[A-Za-z0-9]{1,8}"#),
@@ -172,11 +172,11 @@ mod render_proptest {
 
         /// Property: sidecar edges emit a rank=same block for the endpoints.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_render_edge_sidecar_rank_same(_case in 0..1u8) {
             let dot = render_sample("x", Some(1), "y", Some(2), "CH", true, "", "", "");
-            // ss[impl telemetry.dot-export]
+            // ss[impl telemetry.dot-export+2]
             const RANK_SAME: &str = "{rank=same;";
             prop_assert!(dot.contains(RANK_SAME));
             prop_assert!(dot.contains("\"x1\""));
@@ -185,7 +185,7 @@ mod render_proptest {
 
         /// Property: embedded double-quotes in labels are escaped for valid DOT.
         #[test]
-        // ss[verify telemetry.dot-export]
+        // ss[verify telemetry.dot-export+2]
         // ss[verify verify.process.proptest]
         fn proptest_render_edge_escapes_embedded_quotes(
             inner in r#"[A-Za-z0-9]{0,8}"#,

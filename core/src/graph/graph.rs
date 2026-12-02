@@ -86,34 +86,34 @@ pub struct Graph {
     pub(crate) pending_dynamic_troupes:
         Arc<parking_lot::Mutex<Vec<Arc<parking_lot::Mutex<Option<crate::actor_builder::Troupe>>>>>>,
     /// Optional pin for packed OS thread count (`with_pack_slots` / tests).
-    // ss[impl troupe.dynamic-slot-budget]
+    // ss[impl troupe.dynamic-slot-budget+2]
     // ss[impl troupe.dynamic-for-testing]
     pub(crate) pack_slots: Option<usize>,
     /// SoloAct OS threads already spawned (for slot budget).
-    // ss[impl troupe.dynamic-slot-budget]
+    // ss[impl troupe.dynamic-slot-budget+2]
     pub(crate) solo_thread_count: Arc<AtomicUsize>,
     /// Normal troupe OS threads already spawned (for slot budget).
-    // ss[impl troupe.dynamic-slot-budget]
+    // ss[impl troupe.dynamic-slot-budget+2]
     pub(crate) normal_troupe_thread_count: Arc<AtomicUsize>,
     /// Build-time packing incidence (channel endpoints). Filled in Phase 2+.
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) pack_incidence: Arc<parking_lot::Mutex<Vec<crate::actor_builder::pack::PackEdge>>>,
     /// Per-actor pack ports recorded at build (actor id → rx/tx channel ids).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) pack_ports: Arc<parking_lot::Mutex<std::collections::HashMap<usize, PackPorts>>>,
     /// channel_id → (capacity, byte_footprint, girth, optional bundle family key).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) channel_pack_meta:
         Arc<parking_lot::Mutex<std::collections::HashMap<usize, (usize, usize, usize, Option<usize>)>>>,
     /// When true, dirty persistent state at park is a defect.
-    // ss[impl graph.for-lambda]
-    // ss[impl state.dirty-at-park]
+    // ss[impl graph.for-lambda+2]
+    // ss[impl state.dirty-at-park+2]
     pub(crate) strict_persist: bool,
 }
 
 /// RX/TX channel ids declared for packing (must match `into_spotlight`).
 #[derive(Clone, Debug, Default)]
-// ss[impl graph.pack.incidence-before-start]
+// ss[impl graph.pack.incidence-before-start+2]
 pub struct PackPorts {
     /// Channel ids this actor receives on (must match spotlight RX order).
     pub rx_channel_ids: Vec<usize>,
@@ -432,7 +432,7 @@ impl Graph {
             self.oneshot_shutdown_vec.clone(),
             self.telemetry_production_rate_ms,
         );
-        // ss[impl graph.pack.incidence-before-start]
+        // ss[impl graph.pack.incidence-before-start+2]
         builder.channel_pack_meta = Some(self.channel_pack_meta.clone());
         builder
     }
@@ -440,7 +440,7 @@ impl Graph {
 
 #[cfg(test)]
 #[path = "pack_edges_proptest.rs"]
-// ss[related graph.pack.incidence-before-start]
+// ss[related graph.pack.incidence-before-start+2]
 mod pack_edges_proptest;
 
 #[path = "graph_lifecycle.rs"]

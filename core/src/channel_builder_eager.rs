@@ -27,7 +27,7 @@ impl ChannelBuilder {
      * Panics if `capacity` is zero, as a valid channel requires a positive capacity.
      */
     // ss[related channel.lazy.defer-allocation]
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) fn to_meta_data(
         &self,
         type_name: &'static str,

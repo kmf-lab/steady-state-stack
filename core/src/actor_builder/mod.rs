@@ -8,9 +8,9 @@ mod affinity;
 mod builder;
 // ss[related philosophy.structural-hierarchy]
 mod context;
-// ss[impl troupe.dynamic-kruskal-capacity]
+// ss[impl troupe.dynamic-kruskal-capacity+2]
 pub(crate) mod pack;
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 pub(crate) mod slot_budget;
 // ss[related actor.regeneration-survives]
 mod spawn;
@@ -35,7 +35,7 @@ pub use spawn::ScheduleAs;
 pub use troupe::{Troupe, TroupeGuard, TroupeKind};
 // ss[impl troupe.dynamic-finalize-at-start]
 pub(crate) use troupe::FutureBuilderType;
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 pub use slot_budget::SlotBudget;
 
 // Re-export test/support items for integration tests in tests.rs

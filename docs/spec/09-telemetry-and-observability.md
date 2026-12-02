@@ -14,7 +14,7 @@ With `prometheus_metrics` feature, channel and actor stats MUST expose Prometheu
 
 ---
 
-ss[telemetry.builtin-server]
+ss[telemetry.builtin-server+2]
 
 When graph config enables the builtin metrics HTTP server, the framework MUST start it. When `TELEMETRY_SERVER_PORT` is unset, the default port is 9900. If that bind fails with `Address already in use`, the server MUST walk the next ports, one at a time. The walk MUST cover at most 256 ports and MUST stay below port 32768. The process MUST log the port used for that run. When `TELEMETRY_SERVER_PORT` is set, the bind MUST NOT scan to other ports.
 
@@ -22,7 +22,7 @@ When graph config enables the builtin metrics HTTP server, the framework MUST st
 
 ---
 
-ss[telemetry.dot-export]
+ss[telemetry.dot-export+2]
 
 Graph DOT export MUST include each actor node and each channel edge so a reader can rebuild the topology.
 
@@ -46,7 +46,7 @@ Prometheus label suffix behavior for channel stats MUST remain stable for dashbo
 
 ---
 
-ss[telemetry.live-title]
+ss[telemetry.live-title+2]
 
 The builtin telemetry viewer title MUST start as a loading placeholder. It MUST show **Live Telemetry** only after a successful recent `/graph.dot` pull that produced SVG. A failed pull MUST set the title to **Snapshot** and MUST NOT include the word Live. A failed pull MUST NOT replace the last successfully rendered diagram.
 

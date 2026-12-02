@@ -13,56 +13,56 @@
     allow(dead_code, unused_imports, unused_variables)
 )]
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use async_io::Async;
 // ss[related philosophy.structural-hierarchy]
 use std::error::Error;
 // ss[related philosophy.structural-hierarchy]
 use std::net::{SocketAddr, TcpListener};
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use std::pin::Pin;
 // ss[related philosophy.structural-hierarchy]
 use std::time::{Duration, Instant};
 // ss[related philosophy.structural-hierarchy]
 use bytes::{Bytes, BytesMut};
 #[allow(unused_imports)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use log::*;
 // ss[related philosophy.structural-hierarchy]
 use crate::*;
 // ss[related philosophy.structural-hierarchy]
 use crate::dot::{apply_node_def, build_dot, build_metric, DotGraphFrames, FrameHistory, DotState};
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use crate::telemetry::metrics_collector::*;
 // ss[related philosophy.structural-hierarchy]
 use futures::io;
 // ss[related philosophy.structural-hierarchy]
 use futures::channel::oneshot::Receiver;
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use std::io::Write;
 // ss[related philosophy.structural-hierarchy]
 use std::fmt::Write as FmtWrite;
 // ss[related philosophy.structural-hierarchy]
 use futures_util::{AsyncReadExt, AsyncWriteExt, FutureExt};
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use futures::select_biased;
 // ss[related philosophy.structural-hierarchy]
 use crate::steady_actor_shadow::SteadyActorShadow;
 // ss[related philosophy.structural-hierarchy]
 use parking_lot::RwLock;
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 use std::sync::atomic::{AtomicU64, Ordering};
 
 // The name of the metrics server actor
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub const NAME: &str = "metrics_server";
 
 /// Minimum seconds between writing `logs/graph.dot` when serving `/graph.dot` (logging); shutdown always writes once.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 const GRAPH_DOT_DISK_WRITE_INTERVAL_SECS: u64 = 10;
 
 #[derive(Clone)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) struct MetricState {
     doc: Bytes,
     metric: Bytes,
@@ -88,7 +88,7 @@ pub(crate) struct MetricState {
 ///
 /// # Errors
 /// This function returns an error if the server fails to start or encounters a runtime error.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) async fn run(context: SteadyActorShadow, rx: SteadyRx<DiagramData>, telemetry_colors: Option<(String, String)>, bundle_floor_size: usize) -> Result<(), Box<dyn Error>> {
     
     //NOTE: we could use this to turn off the server if desired.
@@ -107,7 +107,7 @@ pub(crate) async fn run(context: SteadyActorShadow, rx: SteadyRx<DiagramData>, t
 /// Wakeup source for [`internal_behavior`]. Timer is listed first in [`select_biased!`] so frame
 /// boundaries are not starved when the telemetry RX stays non-empty.
 #[derive(Clone, Copy, Debug)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 enum MetricsWake {
     /// Timelord tick completed (`wait_periodic` returned `true`).
     TimelordTick,
@@ -117,7 +117,7 @@ enum MetricsWake {
     PeriodicInterrupted,
 }
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 async fn internal_behavior<C : SteadyActor>(mut ctrl: C, frame_rate_ms: u64, rx: SteadyRx<DiagramData>, addr: Option<String>, telemetry_colors: Option<(String, String)>, bundle_floor_size: usize) -> Result<(), Box<dyn Error>> {
     let effective_frame_rate_ms = frame_rate_ms.max(1);
     let frame_duration = Duration::from_millis(effective_frame_rate_ms);
@@ -272,29 +272,29 @@ async fn internal_behavior<C : SteadyActor>(mut ctrl: C, frame_rate_ms: u64, rx:
 
 
 /// A trait combining `AsyncRead` and `AsyncWrite` for types that support both.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub trait AsyncReadWrite: AsyncRead + AsyncWrite {}
 
 // ss[related philosophy.structural-hierarchy]
 impl<T: AsyncRead + AsyncWrite> AsyncReadWrite for T {}
 
 /// A trait for asynchronous listeners that can accept connections and provide their local address.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub trait AsyncListener {
     /// Accepts a new connection asynchronously.
     ///
     /// Returns a future resolving to a stream implementing `AsyncReadWrite` and an optional socket address.
     #[allow(clippy::type_complexity)]
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     fn accept<'a>(&'a self) -> Pin<Box<dyn Future<Output =std::io::Result<(Box<dyn AsyncReadWrite + Send + Unpin + 'static>, Option<SocketAddr>)>> + Send + 'a>>;
 
     /// Returns the local address of the listener.
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     fn local_addr(&self) -> std::io::Result<SocketAddr>;
 }
 
 /// Implements `AsyncListener` for `Async<TcpListener>` to ensure true asynchronous acceptance.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 impl AsyncListener for Async<TcpListener> {
     // ss[related philosophy.structural-hierarchy]
     fn accept<'a>(&'a self) -> Pin<Box<dyn Future<Output =std::io::Result<(Box<dyn AsyncReadWrite + Send + Unpin + 'static>, Option<SocketAddr>)>> + Send + 'a>> {
@@ -304,7 +304,7 @@ impl AsyncListener for Async<TcpListener> {
         })
     }
 
-    // ss[impl telemetry.builtin-server]
+    // ss[impl telemetry.builtin-server+2]
     fn local_addr(&self) -> std::io::Result<SocketAddr> {
         self.get_ref().local_addr()
     }
@@ -313,20 +313,20 @@ impl AsyncListener for Async<TcpListener> {
 // ## Utility Functions
 
 /// Outcome of attempting to bind the telemetry HTTP listener.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) struct BindToPortResult {
     pub listener: Arc<Option<Box<dyn AsyncListener + Send + Sync>>>,
     pub requested_port: u16,
 }
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn parse_host_port(addr: &str) -> Option<(String, u16)> {
     let (host, port_str) = addr.rsplit_once(':')?;
     let port = port_str.parse::<u16>().ok()?;
     Some((host.to_string(), port))
 }
 
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 fn try_bind_host_port(host: &str, port: u16) -> Result<Box<dyn AsyncListener + Send + Sync>, std::io::Error> {
     let addr = format!("{host}:{port}");
     let listener = TcpListener::bind(&addr)?;
@@ -345,7 +345,7 @@ fn try_bind_host_port(host: &str, port: u16) -> Result<Box<dyn AsyncListener + S
 /// and retries until a free port is found or scan limits are reached.
 ///
 /// Returns an `Arc` containing the listener if successful, or `None` if binding fails.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub fn bind_to_port(addr: &str) -> BindToPortResult {
     let (host, start_port) = match parse_host_port(addr) {
         Some(parsed) => parsed,
@@ -417,7 +417,7 @@ pub fn bind_to_port(addr: &str) -> BindToPortResult {
 //   pub trait AsyncReadExt: AsyncRead     for the .write_all
 
 /// Writes the current graph DOT bytes to `logs/graph.dot` (blocking I/O on the pool).
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 async fn write_graph_dot_to_logs(data: &[u8]) -> std::io::Result<()> {
     let _ = std::fs::create_dir_all("logs");
     if let Ok(file) = std::fs::OpenOptions::new()
@@ -438,7 +438,7 @@ async fn write_graph_dot_to_logs(data: &[u8]) -> std::io::Result<()> {
 /// Asynchronously writes data to a file, optionally flushing it.
 ///
 /// Uses `spawn_blocking` to perform blocking file I/O in a separate thread.
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) async fn async_write_all(data: BytesMut, flush: bool, mut file: std::fs::File) -> std::io::Result<()> {
     core_exec::spawn_blocking(move || {
         file.write_all(&data)?;
@@ -450,12 +450,12 @@ pub(crate) async fn async_write_all(data: BytesMut, flush: bool, mut file: std::
 }
 
 #[cfg(test)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 #[path = "metrics_server_tests.rs"]
 mod metrics_server_tests;
 
 #[cfg(test)]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 #[path = "metrics_server_proptest.rs"]
 mod metrics_server_proptest;
 

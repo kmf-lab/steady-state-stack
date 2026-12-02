@@ -262,7 +262,7 @@ mod public_api_behavior {
         let _counts = index_wait_counts_uniform_usize(1, 2);
     }
 
-    // ss[verify platform.aeron-out-of-scope-coverage]
+    // ss[verify platform.aeron-out-of-scope-coverage+2]
     #[test]
     fn gate_b_excludes_live_aeron_suite_unless_requested() {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

@@ -6,7 +6,7 @@
 #[allow(unused_imports)]
 use super::*;
 
-// ss[impl telemetry.dot-export]
+// ss[impl telemetry.dot-export+2]
 pub(super) fn partner_stage(
     state: &DotState,
     partner_groups: BTreeMap<PartnerKey, Vec<&Edge>>,

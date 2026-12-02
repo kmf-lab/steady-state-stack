@@ -214,7 +214,7 @@ proptest! {
 
     /// Property: `watch_shutdown` fails when any voter vetoes past the timeout.
     #[test]
-    // ss[verify graph.shutdown.veto]
+    // ss[verify graph.shutdown.veto+2]
     // ss[verify verify.process.proptest]
     fn proptest_watch_shutdown_veto_becomes_unclean(
         voters in 2usize..6,
@@ -241,7 +241,7 @@ proptest! {
 
     /// Property: partial yes-votes that never reach unanimity time out as unclean.
     #[test]
-    // ss[verify graph.shutdown.veto]
+    // ss[verify graph.shutdown.veto+2]
     // ss[verify graph.block-until-stopped]
     // ss[verify verify.process.proptest]
     fn proptest_watch_shutdown_partial_votes_timeout_unclean(
@@ -273,7 +273,7 @@ mod report_votes_tests {
     use crate::telemetry::{metrics_collector, metrics_server};
     use std::backtrace::Backtrace;
 
-    // ss[verify graph.shutdown.veto]
+    // ss[verify graph.shutdown.veto+2]
     #[test]
     fn report_votes_dumps_veto_reason_and_skips_internal_actors() {
         let rs = new_liveliness(0);
@@ -348,7 +348,7 @@ mod report_votes_tests {
     /// `Backtrace::force_capture` fills the frame parser (`telemetry.shutdown-complete`).
     #[test]
     // ss[verify telemetry.shutdown-complete]
-    // ss[verify graph.shutdown.veto]
+    // ss[verify graph.shutdown.veto+2]
     fn report_votes_formats_forced_backtrace_at_trace_level() {
         let rs = new_liveliness(0);
         let previous = log::max_level();

@@ -144,7 +144,7 @@ fn steady_state_survives_panic_without_losing_peeked_message() -> Result<(), Box
 /// Shutdown is vetoed while a queued message is still peeked, then accepted
 /// once that message is taken. The queued value is not dropped to force the stop.
 #[test]
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 // ss[verify graph.shutdown.accept]
 // ss[verify actor.shutdown-veto]
 // ss[verify philosophy.cooperative-liveliness]

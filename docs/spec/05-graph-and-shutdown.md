@@ -14,7 +14,7 @@ ss[graph.for-testing]
 
 ---
 
-ss[graph.shutdown.veto]
+ss[graph.shutdown.veto+2]
 
 When an actor veto closure returns `false` during shutdown, the graph MUST record a veto vote. The graph MUST NOT finish a clean shutdown until the veto is resolved or the shutdown times out.
 

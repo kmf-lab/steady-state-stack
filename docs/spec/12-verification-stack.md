@@ -6,7 +6,7 @@
 
 ---
 
-ss[verify.process.nextest]
+ss[verify.process.nextest+2]
 
 CI and release scripts MUST run workspace tests with `cargo nextest`. They MUST use the `ci-unit` profile for Gate A.
 
@@ -14,7 +14,7 @@ CI and release scripts MUST run workspace tests with `cargo nextest`. They MUST 
 
 ---
 
-ss[verify.process.llvm-cov]
+ss[verify.process.llvm-cov+2]
 
 Coverage gates MUST use `cargo llvm-cov` and MUST merge LCOV as required by `platform.coverage-merge`.
 
@@ -30,7 +30,7 @@ Property tests cover Tier-0 channel, actor, stats, graph, and telemetry invarian
 
 ---
 
-ss[verify.process.fuzz]
+ss[verify.process.fuzz+2]
 
 The repository MUST contain `cargo-fuzz` targets under `core/fuzz`. The targets MUST cover Aeron channel URI construction, packed-protocol longs, cgroup CPU quota strings, even-split troupe packing, Kruskal incidence packing, and packed telemetry vectors. Release and local campaigns MUST run via `scripts/run-fuzz.sh`. The script MUST honor `SS_SKIP_FUZZ=1` when nightly or clang is not present. The default campaign duration MUST be 60 seconds per target, set by `SS_FUZZ_SECONDS`. A local smoke run can set `SS_FUZZ_SECONDS=20`. The crash count MUST be recorded in `docs/fuzz.md` and `docs/fuzz/latest/campaign.json`. Zero crashes is a pass.
 
@@ -46,7 +46,7 @@ A current nextest `cargo-mutants` campaign MUST cover the Stage-1 critical modul
 
 ---
 
-ss[verify.process.tracey-gate]
+ss[verify.process.tracey-gate+2]
 
 When the Tracey CLI is installed, pull requests and release scripts MUST run Tracey `validate`. They MUST fail on uncovered or untested Tier-0 requirements.
 
@@ -54,7 +54,7 @@ When the Tracey CLI is installed, pull requests and release scripts MUST run Tra
 
 ---
 
-ss[verify.process.file-size]
+ss[verify.process.file-size+2]
 
 Rust sources under `core/src/` MUST NOT exceed 1,800 lines (hard cap). The soft target is 1,200 lines. CI MUST run `bash scripts/check-file-size.sh` on pull requests.
 

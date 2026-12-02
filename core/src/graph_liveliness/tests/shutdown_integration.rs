@@ -1,12 +1,12 @@
 // ss[related graph.for-testing]
 use super::super::GraphBuilder;
-// ss[related graph.shutdown.veto]
+// ss[related graph.shutdown.veto+2]
 use crate::{ScheduleAs, SteadyActor};
-// ss[related graph.shutdown.veto]
+// ss[related graph.shutdown.veto+2]
 use std::time::{Duration, Instant};
 
 #[test]
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 fn test_unclean_shutdown_veto() {
     let mut graph = GraphBuilder::for_testing().build(());
     
@@ -33,7 +33,7 @@ fn test_unclean_shutdown_veto() {
 // ss[verify graph.shutdown.accept]
 // ss[verify philosophy.cooperative-liveliness]
 
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 #[test]
 // ss[related philosophy.structural-hierarchy]
 fn test_clean_shutdown_actor_accepts_stop() {

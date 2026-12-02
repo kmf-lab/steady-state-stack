@@ -57,7 +57,7 @@ ss_proptest! {
 
     /// Property: `wait_vacant_bundle` succeeds when all lanes have room.
     #[test]
-    // ss[verify bundle.deprecated-bundle-waits]
+    // ss[verify bundle.deprecated-bundle-waits+2]
     // ss[verify verify.process.proptest]
     fn proptest_wait_vacant_bundle_when_room(
         cap in 2usize..16,
@@ -107,7 +107,7 @@ ss_proptest! {
 
     /// Property: deprecated `wait_avail_bundle` aborts when graph shutdown is requested.
     #[test]
-    // ss[verify bundle.deprecated-bundle-waits]
+    // ss[verify bundle.deprecated-bundle-waits+2]
     // ss[verify verify.process.proptest]
     fn proptest_wait_avail_bundle_aborts_on_shutdown(
         cap in 2usize..16,

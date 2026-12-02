@@ -11,7 +11,7 @@ use super::*;
 /// # Parameters
 /// - `this`: The local monitor to send telemetry for.
 #[inline]
-// ss[impl telemetry.builtin-server]
+// ss[impl telemetry.builtin-server+2]
 pub(crate) fn try_send_all_local_telemetry<const RX_LEN: usize, const TX_LEN: usize>(
     this: &mut SteadyActorSpotlight<RX_LEN, TX_LEN>,
     elapsed_micros: Option<u64>,

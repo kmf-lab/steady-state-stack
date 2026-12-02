@@ -6,7 +6,7 @@
 //! Tests MUST inject slots via [`SlotBudget::Pinned`] — never call the host detector
 //! from packing property tests.
 
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 // ss[impl philosophy.startup-schedule]
 use log::warn;
 // ss[related philosophy.structural-hierarchy]
@@ -14,7 +14,7 @@ use std::thread::available_parallelism;
 
 /// How many OS threads the packer may create for packed actors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 // ss[impl api.actor-support]
 pub enum SlotBudget {
     /// Explicit pin (`with_pack_slots` / `SS_PACK_SLOTS`). Used by tests and demos.
@@ -23,12 +23,12 @@ pub enum SlotBudget {
     Detect,
 }
 
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 impl SlotBudget {
     /// Resolve to a concrete slot count after subtracting threads already reserved.
     ///
     /// `reserved` = SoloAct OS threads + normal troupe OS threads + telemetry threads (if any).
-    // ss[impl troupe.dynamic-slot-budget]
+    // ss[impl troupe.dynamic-slot-budget+2]
     pub fn resolve(self, reserved: usize) -> usize {
         let detected = match self {
             SlotBudget::Pinned(n) => n.max(1),
@@ -39,7 +39,7 @@ impl SlotBudget {
 }
 
 /// Parse cgroup v2 `cpu.max` quota/period pair into a core count.
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 pub(crate) fn parse_cgroup_v2_quota(quota: &str, period: &str) -> Option<usize> {
     if quota == "max" {
         return None;
@@ -54,7 +54,7 @@ pub(crate) fn parse_cgroup_v2_quota(quota: &str, period: &str) -> Option<usize> 
 }
 
 /// Parse cgroup v1 `cpu.cfs_quota_us` / `cpu.cfs_period_us` into a core count.
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 pub(crate) fn parse_cgroup_v1_quota_us(quota: &str, period: &str) -> Option<usize> {
     let q: i64 = quota.trim().parse().ok()?;
     let p: i64 = period.trim().parse().ok()?;
@@ -71,7 +71,7 @@ pub(crate) fn parse_cgroup_v1_quota_us(quota: &str, period: &str) -> Option<usiz
 /// Detect usable parallelism for this process.
 ///
 /// Order: `SS_PACK_SLOTS` env (ops override) → Linux cgroup quota → `available_parallelism`.
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 pub fn detect_parallelism() -> usize {
     if let Ok(s) = std::env::var("SS_PACK_SLOTS") {
         if let Ok(n) = s.parse::<usize>() {
@@ -90,7 +90,7 @@ pub fn detect_parallelism() -> usize {
 
 /// Parse Linux cgroup v2 `cpu.max` or v1 `cpu.cfs_quota_us` / `cpu.cfs_period_us`.
 /// Returns `None` when not in a constrained cgroup or when quota is unlimited.
-// ss[impl troupe.dynamic-slot-budget]
+// ss[impl troupe.dynamic-slot-budget+2]
 fn cgroup_cpu_quota_cores() -> Option<usize> {
     // cgroup v2: /sys/fs/cgroup/cpu.max → "max 100000" or "200000 100000"
     if let Ok(contents) = std::fs::read_to_string("/sys/fs/cgroup/cpu.max") {
@@ -108,14 +108,14 @@ fn cgroup_cpu_quota_cores() -> Option<usize> {
 }
 
 #[cfg(test)]
-// ss[related troupe.dynamic-slot-budget]
+// ss[related troupe.dynamic-slot-budget+2]
 mod slot_budget_tests {
     // ss[related philosophy.structural-hierarchy]
     use super::*;
     use proptest::prelude::*;
 
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     fn pinned_minus_reserved_floors_at_one() {
         assert_eq!(SlotBudget::Pinned(4).resolve(0), 4);
         assert_eq!(SlotBudget::Pinned(4).resolve(3), 1);
@@ -124,7 +124,7 @@ mod slot_budget_tests {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     fn detect_resolve_floors_at_one() {
         let slots = SlotBudget::Detect.resolve(0);
         assert!(slots >= 1);
@@ -133,7 +133,7 @@ mod slot_budget_tests {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     fn ss_pack_slots_env_override() {
         // SAFETY: test-only env mutation; single-threaded test runner.
         unsafe { std::env::set_var("SS_PACK_SLOTS", "12") };
@@ -142,7 +142,7 @@ mod slot_budget_tests {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     fn ss_pack_slots_invalid_env_ignored() {
         unsafe { std::env::set_var("SS_PACK_SLOTS", "not-a-number") };
         let n = detect_parallelism();
@@ -151,7 +151,7 @@ mod slot_budget_tests {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     fn cgroup_v2_parse_cases() {
         assert_eq!(parse_cgroup_v2_quota("max", "100000"), None);
         assert_eq!(parse_cgroup_v2_quota("200000", "100000"), Some(2));
@@ -160,7 +160,7 @@ mod slot_budget_tests {
     }
 
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     fn cgroup_v1_parse_cases() {
         assert_eq!(parse_cgroup_v1_quota_us("-1", "100000"), None);
         assert_eq!(parse_cgroup_v1_quota_us("200000", "100000"), Some(2));
@@ -170,7 +170,7 @@ mod slot_budget_tests {
     ss_proptest! {
         /// Property: pinned resolve never returns zero and never exceeds pin when reserved=0.
         #[test]
-        // ss[verify troupe.dynamic-slot-budget]
+        // ss[verify troupe.dynamic-slot-budget+2]
         // ss[verify verify.process.proptest]
         fn proptest_pinned_resolve(
             pin in 0usize..64,
@@ -187,7 +187,7 @@ mod slot_budget_tests {
 
         /// Property: cgroup v2 quota parsing is monotonic in quota for fixed period.
         #[test]
-        // ss[verify troupe.dynamic-slot-budget]
+        // ss[verify troupe.dynamic-slot-budget+2]
         // ss[verify verify.process.proptest]
         fn proptest_cgroup_v2_quota_monotonic(
             quota in 1i64..500_000,
@@ -205,7 +205,7 @@ mod slot_budget_tests {
 
         /// Property: cgroup v1 negative quota is unlimited (None).
         #[test]
-        // ss[verify troupe.dynamic-slot-budget]
+        // ss[verify troupe.dynamic-slot-budget+2]
         // ss[verify verify.process.proptest]
         fn proptest_cgroup_v1_negative_is_unlimited(
             period in 1i64..200_000,

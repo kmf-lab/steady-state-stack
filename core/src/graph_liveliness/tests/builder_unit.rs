@@ -138,7 +138,7 @@ fn graph_builder_empty_pipeline_names_clears_allowlist() {
     assert!(g.test_pipeline_internal_names.is_empty());
 }
 
-// ss[verify graph.shutdown.veto]
+// ss[verify graph.shutdown.veto+2]
 // ss[verify graph.panic-restart]
 // ss[verify philosophy.cooperative-liveliness]
 // ss[verify actor.is-running-loop]

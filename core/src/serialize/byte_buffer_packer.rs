@@ -321,7 +321,7 @@ mod tests {
 
     #[test]
     // ss[verify stream.control-payload]
-    // ss[verify verify.process.fuzz]
+    // ss[verify verify.process.fuzz+2]
     fn packed_vec_sync_then_delta_round_trip() {
         let mut writer = PackedVecWriter::<i64>::new();
         let mut reader: PackedVecReader<i64> = PackedVecReader {
@@ -347,7 +347,7 @@ mod tests {
 
     #[test]
     // ss[verify stream.control-payload]
-    // ss[verify verify.process.fuzz]
+    // ss[verify verify.process.fuzz+2]
     fn packed_vec_empty_then_grow_round_trip() {
         // libFuzzer seed `two-i16-vecs`: empty first write, then a longer second.
         let mut writer = PackedVecWriter::<i64>::new();
@@ -374,7 +374,7 @@ mod tests {
 
     #[test]
     // ss[verify stream.control-payload]
-    // ss[verify verify.process.fuzz]
+    // ss[verify verify.process.fuzz+2]
     fn packed_vec_identical_delta_keeps_values() {
         // libFuzzer: first=[-1], second=[-1] wrote chunk-count 0 (no changes).
         let mut writer = PackedVecWriter::<i64>::new();
@@ -494,7 +494,7 @@ mod tests {
         #[test]
         // ss[verify stream.control-payload]
         // ss[verify verify.process.proptest]
-        // ss[verify verify.process.fuzz]
+        // ss[verify verify.process.fuzz+2]
         fn proptest_packed_vec_roundtrip_unchanged(
             prev in prop::collection::vec(-1000i64..1000, 1..16),
         ) {
@@ -518,7 +518,7 @@ mod tests {
         #[test]
         // ss[verify stream.control-payload]
         // ss[verify verify.process.proptest]
-        // ss[verify verify.process.fuzz]
+        // ss[verify verify.process.fuzz+2]
         fn proptest_packed_vec_roundtrip_grow(
             prev in prop::collection::vec(-1000i64..1000, 0..12),
             extra in prop::collection::vec(-1000i64..1000, 1..8),

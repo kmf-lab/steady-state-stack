@@ -1,13 +1,13 @@
 //! DOT graph-share Avg load tests (0.3.1); split from build_tests.rs for the 1,200-line budget.
 
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use super::super::*;
-// ss[related telemetry.dot-export]
+// ss[related telemetry.dot-export+2]
 use crate::monitor::ActorStatus;
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_node_compute_refresh_with_load_calculation() {
     // Test THE load calculation branch (lines 66-69)
     let actor_status = ActorStatus {
@@ -48,7 +48,7 @@ fn test_node_compute_refresh_with_load_calculation() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_node_compute_refresh_full_busy_when_await_zero() {
     // No instrumented/profile time in window → treat as fully busy (not 0 mCPU).
     let actor_status = ActorStatus {
@@ -87,7 +87,7 @@ fn test_node_compute_refresh_full_busy_when_await_zero() {
 
 
 #[test]
-// ss[verify telemetry.dot-export]
+// ss[verify telemetry.dot-export+2]
 fn test_refresh_actor_loads_graph_share() {
     fn status_with_busy(await_ns: u64, unit_ns: u64) -> ActorStatus {
         ActorStatus {

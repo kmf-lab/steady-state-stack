@@ -212,7 +212,7 @@ ss_proptest! {
     /// Property: internal_behavior spotlight consumer honors `vote_matrix` shutdown vetoes.
     #[test]
     // ss[verify actor.shadow-spotlight]
-    // ss[verify graph.shutdown.veto]
+    // ss[verify graph.shutdown.veto+2]
     // ss[verify verify.process.proptest]
     fn proptest_spotlight_internal_behavior_vote_matrix(
         vote_rounds in vote_matrix(1),
@@ -465,7 +465,7 @@ ss_proptest! {
 
     /// Property: deprecated `wait_avail_bundle` through spotlight succeeds when ready.
     #[test]
-    // ss[verify bundle.deprecated-bundle-waits]
+    // ss[verify bundle.deprecated-bundle-waits+2]
     // ss[verify verify.process.proptest]
     fn proptest_spotlight_wait_avail_bundle(
         cap in 2usize..16,

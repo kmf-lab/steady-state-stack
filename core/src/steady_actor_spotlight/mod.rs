@@ -170,8 +170,8 @@ pub struct SteadyActorSpotlight<const RX_LEN: usize, const TX_LEN: usize> {
     // ss[related philosophy.structural-hierarchy]
     pub(crate) index_wait_last_avail_vacant: AtomicUsize,
     /// Dirty-at-park enforcement for persistent state.
-    // ss[impl state.dirty-at-park]
-    // ss[impl graph.for-lambda]
+    // ss[impl state.dirty-at-park+2]
+    // ss[impl graph.for-lambda+2]
     pub(crate) strict_persist: bool,
 }
 
@@ -215,7 +215,7 @@ impl<const RXL: usize, const TXL: usize> SteadyActorSpotlight<RXL, TXL> {
             self.telemetry.dirty.store(true, Ordering::Relaxed);
             if st.hot_profile_concurrent.fetch_add(1, Ordering::SeqCst).is_zero() {
                 st.hot_profile.store(self.actor_start_time.elapsed().as_nanos() as u64, Ordering::Relaxed);
-                // ss[impl telemetry.dot-export]
+                // ss[impl telemetry.dot-export+2]
                 st.hot_profile_unit_origin.store(
                     st.instant_start.elapsed().as_nanos() as u64,
                     Ordering::Relaxed,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ss[verify verify.process.llvm-cov]
+# ss[verify verify.process.llvm-cov+2]
 # Gate B coverage enforcement: full merged LCOV must meet region threshold (default 98%).
 set -euo pipefail
 

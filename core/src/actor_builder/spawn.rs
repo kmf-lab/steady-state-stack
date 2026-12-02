@@ -194,7 +194,7 @@ impl ActorBuilder {
                     actor_name.name, e
                 );
             } else {
-                // ss[impl troupe.dynamic-slot-budget]
+                // ss[impl troupe.dynamic-slot-budget+2]
                 solo_thread_count.fetch_add(1, Ordering::SeqCst);
             }
         });

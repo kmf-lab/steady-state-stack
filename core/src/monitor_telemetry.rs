@@ -129,7 +129,7 @@ pub struct SteadyTelemetryActorSend {
     pub(crate) hot_profile: AtomicU64,
     /// `instant_start` elapsed (ns) when the outermost profile guard opened.
     /// Used so a still-open wait counts as await in `status_message`.
-    // ss[related telemetry.dot-export]
+    // ss[related telemetry.dot-export+2]
     pub(crate) hot_profile_unit_origin: AtomicU64,
     // ss[related philosophy.structural-hierarchy]
     pub(crate) hot_profile_concurrent: AtomicU16,
@@ -147,7 +147,7 @@ impl SteadyTelemetryActorSend {
         self.hot_profile_await_ns_unit = AtomicU64::new(0);
         self.instant_start = Instant::now();
         // An open wait spans the new window. Origin 0 makes the whole window await.
-        // ss[impl telemetry.dot-export]
+        // ss[impl telemetry.dot-export+2]
         if self.hot_profile_concurrent.load(Ordering::Relaxed) > 0 {
             self.hot_profile_unit_origin.store(0, Ordering::Relaxed);
         }
@@ -179,7 +179,7 @@ impl SteadyTelemetryActorSend {
         let mut hot = self.hot_profile_await_ns_unit.load(Ordering::Relaxed);
         // A live profile guard has not dropped yet, so closed await omits the park.
         // Count the open interval on the same clock as `unit_total_ns`.
-        // ss[impl telemetry.dot-export]
+        // ss[impl telemetry.dot-export+2]
         if self.hot_profile_concurrent.load(Ordering::Relaxed) > 0 {
             let origin = self.hot_profile_unit_origin.load(Ordering::Relaxed);
             let inflight = total_ns.saturating_sub(origin);

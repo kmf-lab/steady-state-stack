@@ -163,7 +163,7 @@ impl FutureBuilderType {
     }
 
     /// Actor identity for packing (available before spawn).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) fn ident(&self) -> ActorIdentity {
         self.fun.ident
     }
@@ -187,7 +187,7 @@ pub struct TroupeGuard {
     // ss[impl troupe.dynamic-is-a-bag]
     pub(crate) dynamic_shared: Option<Arc<parking_lot::Mutex<Option<Troupe>>>>,
     /// Incremented by 1 when a normal troupe actually spawns (slot budget).
-    // ss[impl troupe.dynamic-slot-budget]
+    // ss[impl troupe.dynamic-slot-budget+2]
     pub(crate) on_normal_spawned: Option<Arc<AtomicUsize>>,
 }
 

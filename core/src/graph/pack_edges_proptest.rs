@@ -13,7 +13,7 @@ fn empty_graph() -> Graph {
 ss_proptest! {
     /// Property: empty pack_ports falls back to recorded pack_incidence.
     #[test]
-    // ss[verify graph.pack.incidence-before-start]
+    // ss[verify graph.pack.incidence-before-start+2]
     // ss[verify verify.process.proptest]
     fn proptest_rebuild_empty_ports_uses_incidence(
         cap in 1usize..64,
@@ -33,7 +33,7 @@ ss_proptest! {
 
     /// Property: RX without TX, self-loop, girth/bundle, and missing meta defaults.
     #[test]
-    // ss[verify graph.pack.incidence-before-start]
+    // ss[verify graph.pack.incidence-before-start+2]
     // ss[verify verify.process.proptest]
     fn proptest_rebuild_pack_edges_incidence_rules(
         cap in 1usize..128,

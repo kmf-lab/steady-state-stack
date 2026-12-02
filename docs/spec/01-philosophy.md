@@ -4,9 +4,9 @@
 
 ---
 
-ss[philosophy.mechanical-sympathy]
+ss[philosophy.mechanical-sympathy+2]
 
-The framework MUST minimize context switches, cache misses, and unnecessary CPU cycles; abstractions MUST be chosen with hardware cost in mind.
+Each framework abstraction MUST be chosen for its hardware cost: context switches, cache misses, and processor cycles. This rule is a design principle. It does not set a numeric limit.
 
 **Rationale:** Manifesto tenet I — design for the machine.
 
@@ -14,9 +14,9 @@ The framework MUST minimize context switches, cache misses, and unnecessary CPU 
 
 ---
 
-ss[philosophy.pull-reactor]
+ss[philosophy.pull-reactor+2]
 
-Progress MUST be driven by consumer intent and producer capacity; idle actors MUST consume negligible CPU until a registered condition is satisfied.
+Progress MUST be driven by consumer intent and producer capacity. An actor MUST make progress when progress is possible. Otherwise the actor MUST await a registered condition. Actors MUST NOT spin, sleep, or yield to wait for work.
 
 **Rationale:** Pull-reactor model (manifesto §II.1).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ss[verify verify.process.tracey-gate]
+# ss[verify verify.process.tracey-gate+2]
 # Fail if steady-state/rust-core mapped code-unit percentage is below threshold.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

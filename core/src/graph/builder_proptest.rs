@@ -63,7 +63,7 @@ ss_proptest! {
 
     /// Property: `with_pack_slots` pins slot budget for dynamic troupe packing.
     #[test]
-    // ss[verify troupe.dynamic-slot-budget]
+    // ss[verify troupe.dynamic-slot-budget+2]
     // ss[verify verify.process.proptest]
     fn proptest_pack_slots_pinned(
         slots in 1usize..16,
@@ -77,7 +77,7 @@ ss_proptest! {
 mod for_lambda_tests {
     use super::*;
 
-    // ss[verify graph.for-lambda]
+    // ss[verify graph.for-lambda+2]
     #[test]
     #[should_panic(expected = "should not call for_lambda in tests")]
     fn for_lambda_panics_under_cfg_test() {
@@ -98,8 +98,8 @@ mod for_lambda_tests {
         let _ = GraphBuilder::for_production();
     }
 
-    // ss[verify graph.for-lambda]
-    // ss[verify state.dirty-at-park]
+    // ss[verify graph.for-lambda+2]
+    // ss[verify state.dirty-at-park+2]
     #[test]
     fn with_strict_persist_enables_flag() {
         let b = GraphBuilder::for_testing().with_strict_persist();
@@ -108,7 +108,7 @@ mod for_lambda_tests {
         assert_eq!(b.pack_slots, Some(1));
     }
 
-    // ss[verify graph.lambda.shutdown-hook]
+    // ss[verify graph.lambda.shutdown-hook+2]
     #[test]
     fn build_registers_ctrlc_shutdown_path() {
         // GraphBuilder::build installs ctrlc → request_shutdown + watch_shutdown (sub-second drain).

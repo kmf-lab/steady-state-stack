@@ -33,7 +33,7 @@ fn controlled_bool(value: bool, signal: Arc<AtomicBool>) -> impl Future<Output =
 
 // Tests for await_for_all! macro
 // ss[verify philosophy.single-wake-up]
-// ss[verify philosophy.mechanical-sympathy]
+// ss[verify philosophy.mechanical-sympathy+2]
 #[test]
 // ss[related philosophy.structural-hierarchy]
 fn await_for_all_all_true() {

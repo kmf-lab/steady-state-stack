@@ -105,11 +105,11 @@ pub struct ChannelBuilder {
     pub(crate) channel_count: Arc<AtomicUsize>,
 
     /// Channel id reserved at lazy build time (packing incidence without establish).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) reserved_channel_id: Option<usize>,
 
     /// Graph packing meta registry (channel_id → capacity, bytes, girth, bundle key).
-    // ss[impl graph.pack.incidence-before-start]
+    // ss[impl graph.pack.incidence-before-start+2]
     pub(crate) channel_pack_meta: Option<
         Arc<parking_lot::Mutex<std::collections::HashMap<usize, (usize, usize, usize, Option<usize>)>>>,
     >,
