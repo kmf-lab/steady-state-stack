@@ -186,14 +186,27 @@ proptest! {
 // ss[verify graph.panic-restart]
 // ss[verify graph.troupes]
 fn troupe_member_error_restarts_until_shutdown() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    // The member fails a fixed number of times, then runs until shutdown.
+    // A member that fails on every start restarts in a tight loop and logs
+    // about 1,100 ERROR lines in 40 ms. That proves nothing more.
+    const PLANNED_FAILURES: usize = 3;
+    let starts = Arc::new(AtomicUsize::new(0));
+    let starts_in_actor = starts.clone();
     let mut graph = GraphBuilder::for_testing().build(());
     let mut troupe = graph.actor_troupe().with_name("ErrTroupe");
     graph.actor_builder().with_name("err_member").build(
-        |actor| async move {
-            if actor.is_liveliness_stop_requested() {
+        move |ctx| {
+            let starts = starts_in_actor.clone();
+            async move {
+                if starts.fetch_add(1, Ordering::SeqCst) < PLANNED_FAILURES {
+                    return Err("planned troupe member failure".into());
+                }
+                let mut actor = ctx.into_spotlight([], []);
+                while actor.is_running(|| true) {
+                    actor.wait_periodic(Duration::from_millis(5)).await;
+                }
                 Ok(())
-            } else {
-                Err("planned troupe member failure".into())
             }
         },
         ScheduleAs::MemberOf(&mut troupe),
@@ -205,6 +218,8 @@ fn troupe_member_error_restarts_until_shutdown() {
     graph
         .block_until_stopped(Duration::from_secs(3))
         .expect("troupe member must stop after shutdown");
+    // Each planned failure caused a restart. The last start ran until shutdown.
+    assert!(starts.load(Ordering::SeqCst) > PLANNED_FAILURES);
 }
 
 #[test]

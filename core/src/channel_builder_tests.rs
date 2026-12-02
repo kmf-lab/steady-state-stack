@@ -407,6 +407,7 @@ pub(crate) mod test_builder {
 
     #[test]
     // ss[verify channel.dynamic-payload-estimate]
+    // ss[verify channel.eager-build-test]
     pub(crate) fn test_with_dynamic_payload_estimate_footprint() {
         const DEPTH: usize = 16384;
         const PER_SLOT: usize = 256024;
@@ -438,6 +439,7 @@ pub(crate) mod test_builder {
 
     #[test]
     // ss[verify channel.dynamic-payload-estimate]
+    // ss[verify channel.eager-build-test]
     pub(crate) fn test_dynamic_payload_estimate_looks_capacity_scaled_heuristic() {
         assert!(dynamic_payload_estimate_looks_capacity_scaled(16384, 256024 * 16384));
         assert!(!dynamic_payload_estimate_looks_capacity_scaled(16384, 256024));
@@ -475,6 +477,7 @@ pub(crate) mod test_builder {
     #[test]
     // ss[verify channel.memory-usage-telemetry]
     // ss[verify channel.dynamic-payload-estimate]
+    // ss[verify channel.eager-build-test]
     // ss[verify telemetry.channel-labels]
     fn display_builders_are_stored_on_channel_metadata() {
         let scaled = 64usize.saturating_mul(1024).saturating_mul(64);

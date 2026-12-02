@@ -56,9 +56,7 @@ ss[troupe.dynamic-finalize-at-start]
 
 ss[troupe.dynamic-slot-budget]
 
-Packed OS threads MUST be `≤ slots` where  
-`slots = max(1, detected − SoloAct threads − normal troupe threads − telemetry threads if telemetry is enabled)`.  
-`detected` MUST prefer cgroup CPU quota when present; otherwise `available_parallelism`. Tests and examples MUST be able to pin `slots` via `GraphBuilder::with_pack_slots` and/or `SS_PACK_SLOTS`.
+Packed OS threads MUST be `≤ slots`. Compute `slots` as `max(1, detected − SoloAct threads − normal troupe threads − telemetry threads when telemetry is on)`. `detected` MUST prefer cgroup CPU quota when present, else `available_parallelism`. Tests and examples MUST be able to pin `slots` via `GraphBuilder::with_pack_slots` or `SS_PACK_SLOTS`.
 
 **Tier:** 0
 
@@ -82,7 +80,7 @@ Packed channel `clone()` MUST establish on the **sub-troupe** thread after split
 
 ss[graph.pack.incidence-before-start]
 
-Before finalize, when locality packing is used, the graph MUST know for every local channel connecting two packable actors: `{channel_id, capacity, tx_actor, rx_actor}` and bundle family when present. This MUST NOT depend on telemetry frames or post-spawn `into_spotlight`. Pack ports recorded at build MUST match spotlight port ids; mismatch MUST be diagnosable (e.g. warn).
+Before finalize, when locality packing is used, the graph MUST record `{channel_id, capacity, tx_actor, rx_actor}` for every local channel that connects two packable actors. It MUST also record the bundle family when one exists. This MUST NOT depend on telemetry frames or post-spawn `into_spotlight`. Pack ports recorded at build MUST match spotlight port ids. A mismatch MUST be diagnosable: the graph MUST log a warning.
 
 **Tier:** 0
 
@@ -90,7 +88,7 @@ Before finalize, when locality packing is used, the graph MUST know for every lo
 
 ss[troupe.dynamic-kruskal-capacity]
 
-When incidence is present, finalize MUST cluster packable actors by union-find: sort edges by capacity ascending (tie-break: ring byte footprint); union while `cluster_count > slots` and both ends are packable. Each cluster MUST become one sub-troupe, pinned to a distinct core when affinity is enabled.
+When incidence is present, finalize MUST cluster packable actors by union-find. It MUST sort edges by capacity ascending, and MUST break ties by ring byte footprint. It MUST union while `cluster_count > slots` and both ends are packable. Each cluster MUST become one sub-troupe, pinned to a distinct core when affinity is enabled.
 
 **Tier:** 0
 
@@ -106,7 +104,7 @@ While `cluster_count > slots`, finalize MUST NOT union two consumers that share 
 
 ss[troupe.dynamic-no-incidence-fallback]
 
-If incidence is empty or incomplete such that Kruskal cannot run, finalize MUST still produce `≤ slots` troupes by even split (or equivalent) and MUST log that locality packing was skipped. Finalize MUST NOT hang `start`.
+If incidence is empty or incomplete so Kruskal cannot run, finalize MUST still produce `≤ slots` troupes by even split. Finalize MUST log that locality packing was skipped. Finalize MUST NOT hang `start`.
 
 **Tier:** 0
 
@@ -122,7 +120,7 @@ ss[troupe.dynamic-for-testing]
 
 ss[troupe.dynamic-linedance-order]
 
-Finalize SHOULD order actors inside a sub-troupe along intra-cluster edges (producer before consumer) for cooperative poll locality. Same-thread co-location is the Tier 0 locality guarantee; poll order is SHOULD.
+Finalize MUST order actors inside a sub-troupe along intra-cluster edges, with the producer before the consumer, for cooperative poll locality. Same-thread co-location remains the Tier 0 locality guarantee.
 
 **Tier:** 1
 
@@ -130,7 +128,7 @@ Finalize SHOULD order actors inside a sub-troupe along intra-cluster edges (prod
 
 ss[troupe.dynamic-explicit-core]
 
-Packed actors with `with_explicit_core` SHOULD pin or constrain their cluster. Two packed actors that declare **conflicting** explicit cores and are connected by a packing edge MUST NOT be merged onto one thread.
+Packed actors with `with_explicit_core` MUST pin or constrain their cluster. Two packed actors that declare conflicting explicit cores and are connected by a packing edge MUST NOT be merged onto one thread.
 
 **Tier:** 1
 

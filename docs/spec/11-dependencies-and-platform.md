@@ -32,7 +32,7 @@ Release coverage interpretation MUST merge the same feature-set LCOV runs as `pr
 
 ss[platform.aeron-out-of-scope-coverage]
 
-Aeron/aqueduct integration and `simulate_edge` MAY remain below strict coverage thresholds until dedicated CI (CHANGELOG policy).
+Gate B llvm-cov line percent MUST exclude live Aeron/aqueduct integration and `simulate_edge` driver paths. Gate C merges those paths only when `SS_AERON_GATE_C=1`. This waiver is recorded in CHANGELOG policy.
 
 **Tier:** 2
 

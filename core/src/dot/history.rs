@@ -75,6 +75,8 @@ impl FrameHistory {
         //set history file header with key information about our frame rate
         write_long_unsigned(ms_rate, &mut buf); //time between frames
 
+        // Each feature block below sets bits; with no such feature the value stays 0.
+        #[allow(unused_mut)]
         let mut runtime_config = 0;
 
         #[cfg(test)]

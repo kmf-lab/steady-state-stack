@@ -313,7 +313,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActor
 
     #[inline]
     // ss[related actor.shadow-spotlight]
-    fn is_running<F: FnMut() -> bool>(&mut self, mut accept_fn: F) -> bool {
+    fn is_running<F: FnMut() -> bool>(&mut self, accept_fn: F) -> bool {
         self.is_running_impl(accept_fn)
     }
 

@@ -276,7 +276,7 @@ Steady State uses [proptest](https://docs.rs/proptest) as the primary verificati
 
 - **Tag every property** with `// ss[verify verify.process.proptest]` plus a domain tag (`channel.*`, `actor.*`, `graph.*`, etc.).
 - **Co-locate** `proptest!` blocks in `#[cfg(test)]` next to the code under test (same module or `tests/` sibling).
-- **Case counts:** **2048** for all properties via `ss_proptest!` / `proptest_support::default_config()` (`SS_PROPCASES`).
+- **Case counts:** **2048** for all properties via `ss_proptest!` / `proptest_support::default_config()` (`SS_PROPCASES`). A property whose input space is much smaller than 2048, and whose success path logs at WARN (for example unclean shutdown or an injected simulation error), MAY use `ProptestConfig::with_cases(64)`.
 - **On failure:** commit the shrunk input to `core/proptest-regressions/<module>.txt`.
 - **Deletion rule:** remove a narrow `#[test]` when a property fully subsumes it. Keep at most one `#[test]` per module only when proptest cannot express the scenario (document why in a one-line comment).
 

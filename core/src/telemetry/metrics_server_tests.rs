@@ -444,6 +444,7 @@ mod handle_request_logic_tests {
 
     #[test]
     // ss[verify telemetry.builtin-server]
+    // ss[verify api.telemetry-routes]
     fn test_handle_request_assets() {
         let state = Arc::new(RwLock::new(MetricState { doc: Bytes::new(), metric: Bytes::new(), config: Bytes::new(), last_disk_write: Arc::new(AtomicU64::new(0)), start_time: Instant::now() }));
         let paths = [

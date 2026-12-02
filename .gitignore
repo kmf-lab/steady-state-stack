@@ -78,3 +78,5 @@ cargo_build_release.txt
 /coverage_html/
 .aider*
 .aider*
+cargo_llvm_cov.txt
+cargo_test_lambda_sigterm.txt

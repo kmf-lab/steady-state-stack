@@ -211,7 +211,7 @@ impl<const RXL: usize, const TXL: usize> SteadyActorSpotlight<RXL, TXL> {
     // ss[related actor.shadow-spotlight]
     pub(crate) fn start_profile(&self, x: usize) -> Option<FinallyRollupProfileGuard<'_>> {
         if let Some(ref st) = self.telemetry.state {
-            let _ = st.calls[x].fetch_update(Ordering::Relaxed, Ordering::Relaxed, |f| Some(f.saturating_add(1)));
+            let _ = st.calls[x].try_update(Ordering::Relaxed, Ordering::Relaxed, |f| Some(f.saturating_add(1)));
             self.telemetry.dirty.store(true, Ordering::Relaxed);
             if st.hot_profile_concurrent.fetch_add(1, Ordering::SeqCst).is_zero() {
                 st.hot_profile.store(self.actor_start_time.elapsed().as_nanos() as u64, Ordering::Relaxed);

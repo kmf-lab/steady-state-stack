@@ -14,7 +14,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
         defrag: &mut Defrag<S>,
     ) -> (u32, u32, Option<i32>) {
         if let Some(ref mut st) = self.telemetry.state {
-            let _ = st.calls[CALL_BATCH_WRITE].fetch_update(
+            let _ = st.calls[CALL_BATCH_WRITE].try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some(f.saturating_add(1)),
@@ -225,7 +225,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
     ) -> impl Iterator<Item = T> + 'a {
         if let Some(ref st) = self.telemetry.state {
             let _ =
-                st.calls[CALL_BATCH_READ].fetch_update(Ordering::Relaxed, Ordering::Relaxed, |f| {
+                st.calls[CALL_BATCH_READ].try_update(Ordering::Relaxed, Ordering::Relaxed, |f| {
                     Some(f.saturating_add(1))
                 });
         }
@@ -249,7 +249,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
         msg: T::MsgIn<'_>,
     ) -> SendOutcome<T::MsgOut> {
         if let Some(ref mut st) = self.telemetry.state {
-            let _ = st.calls[CALL_SINGLE_WRITE].fetch_update(
+            let _ = st.calls[CALL_SINGLE_WRITE].try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some(f.saturating_add(1)),
@@ -271,7 +271,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
 
     pub(super) fn try_take_impl<T: RxCore>(&mut self, this: &mut T) -> Option<T::MsgOut> {
         if let Some(ref st) = self.telemetry.state {
-            let _ = st.calls[CALL_SINGLE_READ].fetch_update(
+            let _ = st.calls[CALL_SINGLE_READ].try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some(f.saturating_add(1)),
@@ -297,7 +297,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
         iter: I,
     ) -> usize {
         if let Some(ref mut st) = self.telemetry.state {
-            let _ = st.calls[CALL_BATCH_WRITE].fetch_update(
+            let _ = st.calls[CALL_BATCH_WRITE].try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some(f.saturating_add(1)),
@@ -326,7 +326,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
         T::MsgOut: Copy,
     {
         if let Some(ref mut st) = self.telemetry.state {
-            let _ = st.calls[CALL_BATCH_WRITE].fetch_update(
+            let _ = st.calls[CALL_BATCH_WRITE].try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some(f.saturating_add(1)),
@@ -354,7 +354,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
     {
         if let Some(ref st) = self.telemetry.state {
             let _ =
-                st.calls[CALL_BATCH_READ].fetch_update(Ordering::Relaxed, Ordering::Relaxed, |f| {
+                st.calls[CALL_BATCH_READ].try_update(Ordering::Relaxed, Ordering::Relaxed, |f| {
                     Some(f.saturating_add(1))
                 });
         }
@@ -374,7 +374,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
         count: T::MsgSize,
     ) -> TxDone {
         if let Some(ref st) = self.telemetry.state {
-            let _ = st.calls[CALL_BATCH_WRITE].fetch_update(
+            let _ = st.calls[CALL_BATCH_WRITE].try_update(
                 Ordering::Relaxed,
                 Ordering::Relaxed,
                 |f| Some(f.saturating_add(1)),
@@ -398,7 +398,7 @@ impl<const RX_LEN: usize, const TX_LEN: usize> SteadyActorSpotlight<RX_LEN, TX_L
     ) -> RxDone {
         if let Some(ref st) = self.telemetry.state {
             let _ =
-                st.calls[CALL_BATCH_READ].fetch_update(Ordering::Relaxed, Ordering::Relaxed, |f| {
+                st.calls[CALL_BATCH_READ].try_update(Ordering::Relaxed, Ordering::Relaxed, |f| {
                     Some(f.saturating_add(1))
                 });
         }

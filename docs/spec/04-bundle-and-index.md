@@ -72,7 +72,7 @@ ss[bundle.uniform-counts-helper]
 
 ss[bundle.deprecated-bundle-waits]
 
-`wait_avail_bundle` / `wait_vacant_bundle` MAY remain for all-lanes semantics but MUST stay deprecated where a single winning lane suffices.
+`wait_avail_bundle` and `wait_vacant_bundle` remain in the API for all-lanes waits. They MUST stay marked deprecated when a single winning lane is enough.
 
 **Tier:** 1
 

@@ -639,7 +639,7 @@ impl SideChannelResponder {
         let mut guard = self.arc.lock().await;
         let ((_, rx), _) = guard.deref_mut();
 
-        rx.wait_occupied(1).await;
+        let _ = rx.wait_occupied(1).await;
     }
 
     /// Returns the number of available messages in the queue.

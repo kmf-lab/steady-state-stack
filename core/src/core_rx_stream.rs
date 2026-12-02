@@ -202,7 +202,7 @@ impl<T: StreamControlItem> RxCore for StreamRx<T> {
             true
         } else {
             let operation = &mut self.control_channel.rx.wait_occupied(size.0);
-            operation.await;
+            let _ = operation.await;
             true
         }
     }

@@ -119,6 +119,9 @@ mod abstract_executor;
 /// Tracey impl anchors for CI process requirements (`verify.process.*`).
 mod verify_process;
 
+/// Tracey impl anchors for public entry-point rules (`api.*`).
+mod public_api_spec;
+
 /// Parse/protocol re-exports for `cargo-fuzz` targets (`--features fuzzing`).
 // ss[impl verify.process.fuzz]
 #[cfg(feature = "fuzzing")]

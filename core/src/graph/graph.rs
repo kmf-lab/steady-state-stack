@@ -58,6 +58,8 @@ pub struct Graph {
     pub(crate) telemetry_production_rate_ms: u64,
     /// An optional hex color for the telemetry top bar.
     // ss[related philosophy.structural-hierarchy]
+    // Read only when a telemetry server feature is on.
+    #[allow(dead_code)]
     pub(crate) telemetry_colors: Option<(String, String)>,
     /// A lazily initialized reference to the Aeron media driver.
     // ss[related philosophy.structural-hierarchy]
@@ -69,6 +71,8 @@ pub struct Graph {
     pub(crate) default_stack_size: Option<usize>,
     /// Minimum size for bundles.
     // ss[related philosophy.structural-hierarchy]
+    // Read only when a telemetry server feature is on.
+    #[allow(dead_code)]
     pub(crate) bundle_floor_size: usize,
     /// Names of actors that use `internal_behavior` in test graphs (pipeline processors).
     // ss[related philosophy.structural-hierarchy]

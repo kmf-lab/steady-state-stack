@@ -56,6 +56,8 @@ pub const TELEMETRY_COLLECTOR_SLICE_MAX: usize = 2 * TELEMETRY_SAMPLES_PER_FRAME
 //for large graphs this will be fine as we consume and produce and await until it is done.
 //this must be large enought to hold all actors which may panic at the same moment.
 // ss[related philosophy.structural-hierarchy]
+// Used only when a telemetry feature is on.
+#[allow(dead_code)]
 pub const REAL_CHANNEL_LENGTH_TO_FEATURE: usize = 256;
 
 /// Threshold for aggregating parallel edges into a single logical bundle.

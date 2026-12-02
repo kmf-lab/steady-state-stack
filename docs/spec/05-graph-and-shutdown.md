@@ -16,7 +16,7 @@ ss[graph.for-testing]
 
 ss[graph.shutdown.veto]
 
-When an actor’s veto closure returns `false` during shutdown, the graph MUST record a veto vote and MUST NOT complete clean shutdown until resolved or timed out.
+When an actor veto closure returns `false` during shutdown, the graph MUST record a veto vote. The graph MUST NOT finish a clean shutdown until the veto is resolved or the shutdown times out.
 
 **Tier:** 0
 

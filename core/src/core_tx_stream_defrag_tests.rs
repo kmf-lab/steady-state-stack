@@ -5,14 +5,12 @@
 use std::time::{Duration, Instant};
 // ss[related philosophy.structural-hierarchy]
 use crate::{
-    ActorIdentity, GraphBuilder, MONITOR_NOT, ScheduleAs, SendOutcome, SendSaturation, SteadyActor,
+    ActorIdentity, GraphBuilder, MONITOR_NOT, SendOutcome, SendSaturation, SteadyActor,
     StreamEgress, StreamIngress, StreamTx, TxCore, TxDone, core_exec, steady_config,
     steady_tx::TxMetaDataProvider, RxCore,
 };
 use crate::channel_builder::ChannelBuilder;
 use crate::distributed::aqueduct_stream::Defrag;
-use crate::logging_util::steady_logger::start_log_capture;
-use crate::logging_util::TEST_CONTEXTS;
 use crate::monitor_telemetry::SteadyTelemetrySend;
 use async_ringbuf::traits::Producer;
 

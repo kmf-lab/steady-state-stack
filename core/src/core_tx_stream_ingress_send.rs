@@ -56,8 +56,8 @@ impl StreamTx<StreamIngress> {
                     }
                 }
                 let has_room = async {
-                    self.payload_channel.tx.wait_vacant(payload.len()).await;
-                    self.control_channel.tx.wait_vacant(1).await;
+                    let _ = self.payload_channel.tx.wait_vacant(payload.len()).await;
+                    let _ = self.control_channel.tx.wait_vacant(1).await;
                 }
                 .fuse();
                 pin_mut!(has_room);

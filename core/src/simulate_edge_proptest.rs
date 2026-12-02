@@ -474,37 +474,6 @@ ss_proptest! {
         prop_assert_eq!(taken.first().copied(), Some(value));
     }
 
-    /// Property: `simulated_behavior` propagates `step` errors from runners.
-    #[test]
-    // ss[verify testing.sim-producer-close]
-    // ss[verify verify.process.proptest]
-    fn proptest_simulated_behavior_step_error_propagates(_seed in 0u8..4) {
-        let mut actor = TestActor::new();
-        let err = core_exec::block_on(simulated_behavior(&mut actor, vec![&ErrorOnStep]));
-        prop_assert!(err.is_err());
-    }
-
-    /// Property: `simulated_behavior` propagates `stage_step` errors when a side channel is attached.
-    #[test]
-    // ss[verify testing.stage-manager-integration]
-    // ss[verify verify.process.proptest]
-    fn proptest_simulated_behavior_stage_error_propagates(cap in 2usize..16) {
-        let builder = ChannelBuilder::default().with_capacity(cap);
-        let (tx_lazy, _rx) = builder.build_channel::<i32>();
-        let tx = tx_lazy.clone();
-        let mut manager = StageManager::default();
-        let (_shutdown_tx, shutdown_rx) = oneshot::channel();
-        manager.register_node(ActorName::new("ERR_EDGE", None), 8, shutdown_rx);
-        let node_arc = manager.node_tx_rx(ActorName::new("ERR_EDGE", None)).unwrap();
-        let responder = SideChannelResponder::new(node_arc, ActorIdentity::default());
-        let mut actor = TestActor {
-            sidechannel: Some(responder),
-            is_running: true,
-        };
-        let err = core_exec::block_on(simulated_behavior(&mut actor, vec![&tx, &ErrorOnStage]));
-        prop_assert!(err.is_err());
-    }
-
     /// Property: `SimTx::step` returns `NoWork` once the channel is full.
     #[test]
     // ss[verify testing.sim-producer-close]
@@ -784,5 +753,43 @@ ss_proptest! {
             !guard.is_closed()
         });
         prop_assert!(rx_open);
+    }
+}
+
+// These two properties have a small input space and log a real WARN on every
+// case (injected simulation errors). 64 cases cover the space; 2048 only
+// repeats the same WARN lines in pre-publish logs.
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    /// Property: `simulated_behavior` propagates `step` errors from runners.
+    #[test]
+    // ss[verify testing.sim-producer-close]
+    // ss[verify verify.process.proptest]
+    fn proptest_simulated_behavior_step_error_propagates(_seed in 0u8..4) {
+        let mut actor = TestActor::new();
+        let err = core_exec::block_on(simulated_behavior(&mut actor, vec![&ErrorOnStep]));
+        prop_assert!(err.is_err());
+    }
+
+    /// Property: `simulated_behavior` propagates `stage_step` errors when a side channel is attached.
+    #[test]
+    // ss[verify testing.stage-manager-integration]
+    // ss[verify verify.process.proptest]
+    fn proptest_simulated_behavior_stage_error_propagates(cap in 2usize..16) {
+        let builder = ChannelBuilder::default().with_capacity(cap);
+        let (tx_lazy, _rx) = builder.build_channel::<i32>();
+        let tx = tx_lazy.clone();
+        let mut manager = StageManager::default();
+        let (_shutdown_tx, shutdown_rx) = oneshot::channel();
+        manager.register_node(ActorName::new("ERR_EDGE", None), 8, shutdown_rx);
+        let node_arc = manager.node_tx_rx(ActorName::new("ERR_EDGE", None)).unwrap();
+        let responder = SideChannelResponder::new(node_arc, ActorIdentity::default());
+        let mut actor = TestActor {
+            sidechannel: Some(responder),
+            is_running: true,
+        };
+        let err = core_exec::block_on(simulated_behavior(&mut actor, vec![&tx, &ErrorOnStage]));
+        prop_assert!(err.is_err());
     }
 }

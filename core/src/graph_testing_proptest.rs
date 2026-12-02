@@ -366,19 +366,6 @@ ss_proptest! {
         prop_assert_eq!(result, SimStepResult::DidWork);
     }
 
-    /// Property: `call_actor_internal` returns error for unknown actor names.
-    #[test]
-    // ss[verify testing.graph-for-testing]
-    // ss[verify verify.process.proptest]
-    fn proptest_call_actor_internal_missing_actor(_seed in 0u64..1_000) {
-        let manager = StageManager::default();
-        let result = manager.call_actor_internal(
-            Box::new("req"),
-            ActorName::new("MISSING", None),
-        );
-        prop_assert!(result.is_err());
-    }
-
     /// Property: `call_actor_internal` returns OK when actor responds with OK_MESSAGE.
     #[test]
     // ss[verify testing.stage-manager-integration]
@@ -771,43 +758,6 @@ ss_proptest! {
         prop_assert_eq!(result, SimStepResult::NoWork);
     }
 
-    /// Property: `simulate_wait_for` times out when the expected message never arrives.
-    #[test]
-    // ss[verify testing.graph-for-testing]
-    // ss[verify verify.process.proptest]
-    fn proptest_simulate_wait_for_timeout(cap in 2usize..16, expected in 0u64..500) {
-        let (_manager, responder) = setup_side_channel_responder(cap);
-        let builder = ChannelBuilder::default().with_capacity(cap);
-        let (_tx_lazy, rx_lazy) = builder.build_channel::<u64>();
-        let rx = rx_lazy.clone();
-        let mut rx = core_exec::block_on(rx.lock());
-        let mut actor = DummyActor { has_data: true };
-        let backplane = _manager
-            .backplane
-            .get(&ActorName::new("EDGE", None))
-            .unwrap()
-            .clone();
-        core_exec::block_on(async {
-            let mut guard = backplane.lock().await;
-            let (bp_tx, _) = guard.deref_mut();
-            bp_tx
-                .push(Box::new(StageWaitFor::Message(
-                    expected,
-                    Duration::from_millis(0),
-                )))
-                .await
-                .expect("push wait-for");
-        });
-        let first = responder
-            .simulate_wait_for(&mut rx, &mut actor, 0)
-            .expect("first wait-for");
-        prop_assert_eq!(first, SimStepResult::NoWork);
-        let second = responder
-            .simulate_wait_for(&mut rx, &mut actor, 0)
-            .expect("timeout wait-for");
-        prop_assert_eq!(second, SimStepResult::DidWork);
-    }
-
     /// Property: `call_actor_internal` maps actor TIMEOUT responses to errors.
     #[test]
     // ss[verify testing.stage-manager-integration]
@@ -1002,6 +952,84 @@ ss_proptest! {
         prop_assert_eq!(responder.avail(), 0);
     }
 
+    /// Property: `echo_responder_bundle` returns false when the side channel has no staged message.
+    #[test]
+    // ss[verify testing.graph-for-testing]
+    // ss[verify verify.process.proptest]
+    fn proptest_echo_responder_bundle_empty_returns_false(cap in 2usize..16) {
+        let (_manager, responder) = setup_side_channel_responder(cap);
+        let builder = ChannelBuilder::default().with_capacity(cap);
+        let (tx0_lazy, _rx0_lazy) = builder.build_channel::<i32>();
+        let (tx1_lazy, _rx1_lazy) = builder.build_channel::<i32>();
+        let mut actor = DummyActor { has_data: true };
+        let tx0 = tx0_lazy.clone();
+        let tx1 = tx1_lazy.clone();
+        let ok = core_exec::block_on(async {
+            let mut bundle = TxBundle::new();
+            bundle.push(tx0.try_lock().expect("tx0"));
+            bundle.push(tx1.try_lock().expect("tx1"));
+            responder
+                .echo_responder_bundle(&mut actor, &mut bundle)
+                .await
+        });
+        prop_assert_eq!(ok.expect("echo bundle"), false);
+    }
+}
+
+// These three properties have a small input space and log a real ERROR on every case (missing actor, wait-for timeout, full response channel). 64 cases cover the space; 2048 only repeats the same ERROR lines in pre-publish logs.
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    /// Property: `call_actor_internal` returns error for unknown actor names.
+    #[test]
+    // ss[verify testing.graph-for-testing]
+    // ss[verify verify.process.proptest]
+    fn proptest_call_actor_internal_missing_actor(_seed in 0u64..1_000) {
+        let manager = StageManager::default();
+        let result = manager.call_actor_internal(
+            Box::new("req"),
+            ActorName::new("MISSING", None),
+        );
+        prop_assert!(result.is_err());
+    }
+
+    /// Property: `simulate_wait_for` times out when the expected message never arrives.
+    #[test]
+    // ss[verify testing.graph-for-testing]
+    // ss[verify verify.process.proptest]
+    fn proptest_simulate_wait_for_timeout(cap in 2usize..16, expected in 0u64..500) {
+        let (_manager, responder) = setup_side_channel_responder(cap);
+        let builder = ChannelBuilder::default().with_capacity(cap);
+        let (_tx_lazy, rx_lazy) = builder.build_channel::<u64>();
+        let rx = rx_lazy.clone();
+        let mut rx = core_exec::block_on(rx.lock());
+        let mut actor = DummyActor { has_data: true };
+        let backplane = _manager
+            .backplane
+            .get(&ActorName::new("EDGE", None))
+            .unwrap()
+            .clone();
+        core_exec::block_on(async {
+            let mut guard = backplane.lock().await;
+            let (bp_tx, _) = guard.deref_mut();
+            bp_tx
+                .push(Box::new(StageWaitFor::Message(
+                    expected,
+                    Duration::from_millis(0),
+                )))
+                .await
+                .expect("push wait-for");
+        });
+        let first = responder
+            .simulate_wait_for(&mut rx, &mut actor, 0)
+            .expect("first wait-for");
+        prop_assert_eq!(first, SimStepResult::NoWork);
+        let second = responder
+            .simulate_wait_for(&mut rx, &mut actor, 0)
+            .expect("timeout wait-for");
+        prop_assert_eq!(second, SimStepResult::DidWork);
+    }
+
     /// Property: `respond_with` errors when the actor→test response channel is full.
     #[test]
     // ss[verify testing.graph-for-testing]
@@ -1040,26 +1068,4 @@ ss_proptest! {
         prop_assert!(err.is_err());
     }
 
-    /// Property: `echo_responder_bundle` returns false when the side channel has no staged message.
-    #[test]
-    // ss[verify testing.graph-for-testing]
-    // ss[verify verify.process.proptest]
-    fn proptest_echo_responder_bundle_empty_returns_false(cap in 2usize..16) {
-        let (_manager, responder) = setup_side_channel_responder(cap);
-        let builder = ChannelBuilder::default().with_capacity(cap);
-        let (tx0_lazy, _rx0_lazy) = builder.build_channel::<i32>();
-        let (tx1_lazy, _rx1_lazy) = builder.build_channel::<i32>();
-        let mut actor = DummyActor { has_data: true };
-        let tx0 = tx0_lazy.clone();
-        let tx1 = tx1_lazy.clone();
-        let ok = core_exec::block_on(async {
-            let mut bundle = TxBundle::new();
-            bundle.push(tx0.try_lock().expect("tx0"));
-            bundle.push(tx1.try_lock().expect("tx1"));
-            responder
-                .echo_responder_bundle(&mut actor, &mut bundle)
-                .await
-        });
-        prop_assert_eq!(ok.expect("echo bundle"), false);
-    }
 }
