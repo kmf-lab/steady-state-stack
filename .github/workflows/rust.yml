@@ -27,15 +27,17 @@ jobs:
       uses: taiki-e/install-action@cargo-llvm-cov
     - name: Install lcov (coverage merge contract test runs it)
       run: sudo apt-get update -q && sudo apt-get install -y -q lcov
-    - name: Cache Tracey CLI
-      id: tracey-cache
-      uses: actions/cache@v4
-      with:
-        path: ~/.cargo/bin/tracey
-        key: tracey-33ea2228703c-${{ runner.os }}
-    - name: Install Tracey CLI 1.3.0 (pinned rev)
-      if: steps.tracey-cache.outputs.cache-hit != 'true'
-      run: cargo install --locked --git https://github.com/bearcove/tracey --rev 33ea2228703c24799726f42f76d4081ff21350c8 tracey
+    - name: Install Tracey CLI 1.3.0 (release binary, SHA-256 checked)
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        base=https://github.com/bearcove/tracey/releases/download/v1.3.0
+        tgz=tracey-x86_64-unknown-linux-gnu.tar.xz
+        curl -fsSLO "$base/$tgz"
+        echo "fbc0c25c44328ccb0970b2509095ff29412fa72cbbc6b0036c4cee8c12821f47  $tgz" | sha256sum -c -
+        tar -xJf "$tgz"
+        install -m 0755 tracey-x86_64-unknown-linux-gnu/tracey "$HOME/.cargo/bin/tracey"
+        tracey --version
     - name: Run tests (Gate A — excludes live aeron_integration_suite)
       run: RUST_LOG=debug RUST_BACKTRACE=full cargo nextest run --verbose --workspace --profile ci-unit --examples --tests --success-output immediate
     - name: Run tests with Tokio current-thread reactor
