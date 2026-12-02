@@ -93,7 +93,6 @@ clap             = { version = "4.6.10", features = ["derive"] }  # Use clap wit
 futures          = "0.3.34"  # for Select! Barrier etc and lock::Mutex
 futures-util     = "0.3.34"
 parking_lot      = "0.13.0"
-tempfile         = "3.27.0"
 
 ahash            = "0.8.15" # fastest hash map so far
 async-io         = "2.6.0"
@@ -195,7 +194,6 @@ rustls-ffi       = { version = "0.15.7", default-features = false }  # RUSTSEC-2
 yoke-derive      = "0.8.4"   # 0.8.3 is yanked
 isahc            = "2.0.2"
 askama           = "0.16.1"
-tempfile         = "3.27.0"  # for testing
 flate2           = "1.1.11"
 #regex            = "1.11.1" # future testing
 #daachorse        = "1.0.0" # future testing
@@ -245,4 +243,5 @@ proptest         = "1.12.0"
 rand             = "0.10.4" # for random number generation
 isahc            = "2.0.2"
 flate2           = "1.1.11" # gzip-decode telemetry fixture bytes in tests
+tempfile         = "3.27.0"  # test-only temporary directories
 #testcontainers   = "0.15.0" # for integration testing, DO NOT upgrade to 0.16.0 since Tokio is not supported here
