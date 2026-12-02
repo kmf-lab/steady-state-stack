@@ -30,9 +30,9 @@ Property tests cover Tier-0 channel, actor, stats, graph, and telemetry invarian
 
 ---
 
-ss[verify.process.fuzz+2]
+ss[verify.process.fuzz+3]
 
-The repository MUST contain `cargo-fuzz` targets under `core/fuzz`. The targets MUST cover Aeron channel URI construction, packed-protocol longs, cgroup CPU quota strings, even-split troupe packing, Kruskal incidence packing, and packed telemetry vectors. Release and local campaigns MUST run via `scripts/run-fuzz.sh`. The script MUST honor `SS_SKIP_FUZZ=1` when nightly or clang is not present. The default campaign duration MUST be 60 seconds per target, set by `SS_FUZZ_SECONDS`. A local smoke run can set `SS_FUZZ_SECONDS=20`. The crash count MUST be recorded in `docs/fuzz.md` and `docs/fuzz/latest/campaign.json`. Zero crashes is a pass.
+The repository MUST contain `cargo-fuzz` targets under `core/fuzz`. The targets MUST cover Aeron channel URIs, packed-protocol longs, cgroup CPU quotas, even-split packing, and Kruskal packing. The targets MUST also cover packed telemetry vectors, telemetry bind addresses, telemetry HTTP requests, and Aeron fragment reassembly. Release and local campaigns MUST run via `scripts/run-fuzz.sh`. The script MUST honor `SS_SKIP_FUZZ=1` when nightly or clang is not present. The default campaign duration MUST be 60 seconds per target, set by `SS_FUZZ_SECONDS`. A local smoke run can set `SS_FUZZ_SECONDS=20`. The crash count MUST be recorded in `docs/fuzz.md` and `docs/fuzz/latest/campaign.json`. Zero crashes is a pass.
 
 **Tier:** 1
 

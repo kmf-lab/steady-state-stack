@@ -61,3 +61,24 @@ path = "fuzz_targets/packed_vec.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "telemetry_host_port"
+path = "fuzz_targets/telemetry_host_port.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "telemetry_http"
+path = "fuzz_targets/telemetry_http.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "aeron_fragments"
+path = "fuzz_targets/aeron_fragments.rs"
+test = false
+doc = false
+bench = false

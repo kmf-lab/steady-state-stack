@@ -1,6 +1,6 @@
 # Coverage-guided fuzz (cargo-fuzz)
 
-Hang-safe parse, protocol, and packing edges are fuzzed with **libFuzzer** via `cargo-fuzz`. Actor graphs and live Aeron are **out of scope** (too slow / hang-prone).
+Hang-safe parse, protocol, and packing edges are fuzzed with **libFuzzer** via `cargo-fuzz`. Full actor graphs and a live Aeron media driver are **out of scope** (too slow and hang-prone). The `aeron_fragments` target covers only the subscriber reassembly path: it feeds fragments into a test stream channel in process, with no media driver.
 
 A scored campaign is **60 seconds per target** (`SS_FUZZ_SECONDS`). Use `SS_FUZZ_SECONDS=20` for a local smoke. There is no GitHub PR fuzz job.
 
@@ -40,6 +40,9 @@ bash scripts/snapshot-fuzz-campaign.sh
 | `pack_even_split` | even-split / empty-edge pack | `--features fuzzing` |
 | `pack_kruskal` | Kruskal incidence packing | `--features fuzzing` |
 | `packed_vec` | telemetry packed-vector round-trip | `--features fuzzing` |
+| `telemetry_host_port` | telemetry bind address `host:port` parse | `--features fuzzing` |
+| `telemetry_http` | telemetry HTTP request handler (one raw request in, response out) | `--features fuzzing` |
+| `aeron_fragments` | Aeron fragment reassembly into a stream channel (no media driver) | `--features fuzzing` |
 
 Single target:
 

@@ -202,7 +202,7 @@ fn coverage_merge_combines_feature_set_lcov_fixtures() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// ss[verify verify.process.fuzz+2]
+// ss[verify verify.process.fuzz+3]
 #[test]
 fn fuzz_targets_exist_and_skip_flag_is_honored() {
     let root = repo_root();
@@ -231,6 +231,9 @@ fn fuzz_targets_exist_and_skip_flag_is_honored() {
         "pack_even_split",
         "pack_kruskal",
         "packed_vec",
+        "telemetry_host_port",
+        "telemetry_http",
+        "aeron_fragments",
     ] {
         let path = root
             .join("core/fuzz/fuzz_targets")

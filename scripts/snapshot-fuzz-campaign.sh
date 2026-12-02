@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ss[impl verify.process.fuzz+2]
+# ss[impl verify.process.fuzz+3]
 # Record a slim cargo-fuzz campaign ledger (0 crashes = pass).
 #
 # Usage (from repository root):

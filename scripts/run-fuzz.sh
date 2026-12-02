@@ -8,7 +8,7 @@
 #   SS_SKIP_FUZZ=1          Exit 0 without running (no nightly/clang, or release skip).
 #   SS_FUZZ_SECONDS=60      libFuzzer -max_total_time per target (default 60).
 #                           Use 20 for a local smoke.
-#   SS_FUZZ_TARGETS         Space-separated target list (default: all six).
+#   SS_FUZZ_TARGETS         Space-separated target list (default: all nine).
 #
 # Requires nightly Rust and clang (libFuzzer). Does not run on GitHub PRs.
 
@@ -24,7 +24,7 @@ if [[ "${SS_SKIP_FUZZ:-0}" == "1" ]]; then
 fi
 
 : "${SS_FUZZ_SECONDS:=60}"
-: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec}"
+: "${SS_FUZZ_TARGETS:=aeron_channel_uri fast_protocol_packed cgroup_quota pack_even_split pack_kruskal packed_vec telemetry_host_port telemetry_http aeron_fragments}"
 
 # Isolate from a shared CARGO_TARGET_DIR (cargo-fuzz owns this workspace).
 export CARGO_TARGET_DIR="${REPO_ROOT}/core/fuzz/target"

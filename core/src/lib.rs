@@ -123,7 +123,7 @@ mod verify_process;
 mod public_api_spec;
 
 /// Parse/protocol re-exports for `cargo-fuzz` targets (`--features fuzzing`).
-// ss[impl verify.process.fuzz+2]
+// ss[impl verify.process.fuzz+3]
 #[cfg(feature = "fuzzing")]
 pub mod fuzz_export;
 
