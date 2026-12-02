@@ -169,9 +169,9 @@ ss[api.simulation]
 
 ---
 
-ss[api.log-capture]
+ss[api.log-capture+2]
 
-`start_log_capture` MUST start log capture for the current test thread and MUST return a `LogCaptureGuard`. When that guard drops, the capture MUST stop. `TEST_CONTEXTS` MUST hold the capture state of each test thread. `initialize_with_level` MUST set the logger level. `initialize_with_level_and_file` MUST set the logger level and an optional `LogFileConfig`.
+`start_log_capture` MUST start log capture for the current test thread and MUST return a `LogCaptureGuard`. When that guard drops, the capture MUST stop. `TEST_CONTEXTS` MUST hold the capture state of each test thread. When no logger runs, `initialize` MUST start the logger at the `RUST_LOG` level, or at Info when `RUST_LOG` names no known level. When a logger runs, `initialize` MUST return `Ok` and MUST NOT change the logger. `initialize_with_level` MUST set the logger level. `initialize_with_level_and_file` MUST set the logger level and an optional `LogFileConfig`.
 
 **Tier:** 1
 

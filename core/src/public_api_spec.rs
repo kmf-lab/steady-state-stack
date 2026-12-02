@@ -341,9 +341,11 @@ mod public_module_items_behavior {
         let _ = (takes_into_runner::<crate::SteadyRx<u8>>, takes_sim_indexable::<crate::SteadyRx<u8>>);
     }
 
-    // ss[verify api.log-capture]
+    // ss[verify api.log-capture+2]
     #[test]
     fn log_capture_registers_and_guard_drop_stops_it() {
+        assert!(crate::steady_logger::initialize().is_ok());
+        assert!(crate::steady_logger::initialize().is_ok(), "a later initialize must return Ok");
         assert!(initialize_with_level(LogLevel::Info).is_ok());
         assert!(initialize_with_level_and_file(LogLevel::Info, None).is_ok());
         let me = std::thread::current().id();
