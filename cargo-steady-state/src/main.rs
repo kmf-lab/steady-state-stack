@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 // ss[related tooling.cargo-driver-strings]
 use std::str::FromStr;
 use askama::Template;
-use dot_parser::{ast, canonical};
+use dot_parser::canonical;
 // ss[related tooling.cargo-driver-strings]
 use flexi_logger::{Logger, LogSpecBuilder};
 #[allow(unused_imports)]
