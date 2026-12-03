@@ -385,6 +385,11 @@ impl<T: StreamControlItem> TxMetaDataProvider for SteadyStreamTx<T> {
 mod aqueduct_stream_tests;
 
 #[cfg(test)]
+// ss[related distributed.aqueduct-stream]
+#[path = "aqueduct_defrag_stall_tests.rs"]
+mod aqueduct_defrag_stall_tests;
+
+#[cfg(test)]
 #[path = "aqueduct_stream_proptest.rs"]
 // ss[related distributed.aqueduct-stream]
 mod aqueduct_stream_proptest;

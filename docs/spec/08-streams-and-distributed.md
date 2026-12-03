@@ -22,6 +22,22 @@ Aqueduct stream types MUST multiplex control and payload per stream channel sema
 
 ---
 
+ss[distributed.defrag-progress]
+
+The Aeron subscriber MUST complete each message that is not larger than its payload channel. The subscriber MUST stop polling only when a flush can free room. When a session has a partial message and no complete message waits for a flush, the subscriber MUST poll one more fragment. The subscriber MUST NOT cut a fragment. When a fragment is larger than the vacant bytes, the subscriber MUST make the session buffer larger.
+
+**Tier:** 1
+
+---
+
+ss[distributed.defrag-oversize]
+
+A message that is larger than the payload channel of the subscriber can never be delivered. The subscriber MUST discard that message and write an error log. The subscriber MUST NOT deliver a part of that message. The subscriber MUST continue with the next message of that session. This discard is not backpressure, because no flush can make room for that message. The subscriber MUST discard a fragment that continues a message whose begin fragment it did not receive. A begin fragment that comes before the end of the last message MUST discard the partial message.
+
+**Tier:** 1
+
+---
+
 ss[distributed.subscribe-publish]
 
 Subscribe and publish bundles MUST wire lazy bundles through graph establishment like standard channels.
@@ -150,5 +166,7 @@ Live-driver scenarios run in [`core/tests/aeron_integration_suite.rs`](../../cor
 | `distributed.aeron-uri` | Valid Aeron URIs | 2 |
 | `distributed.aqueduct-stream` | Aqueduct multiplex | 2 |
 | `distributed.subscribe-publish` | Pub/sub bundles | 2 |
+| `distributed.defrag-progress` | Subscriber reassembly completes each legal message | 1 |
+| `distributed.defrag-oversize` | Subscriber discards a message larger than its channel | 1 |
 | `distributed.media-driver-testing` | Test graph skips driver | 2 |
 | `stream.control-payload` | Dual buffer streams | 1 |

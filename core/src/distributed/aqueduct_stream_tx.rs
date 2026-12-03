@@ -89,6 +89,9 @@ pub struct Defrag<T: StreamControlItem> {
         AsyncWrap<Arc<AsyncRb<Heap<u8>>>, true, false>,
         AsyncWrap<Arc<AsyncRb<Heap<u8>>>, false, true>,
     ),
+    /// True while the rest of a discarded message arrives; cleared by the next begin fragment.
+    // ss[related distributed.defrag-oversize]
+    pub(crate) discarding: bool,
 }
 
 /// Methods for managing defragmentation entries.
@@ -104,7 +107,27 @@ impl<T: StreamControlItem> Defrag<T> {
             running_length: 0,
             ringbuffer_items: AsyncRb::<Heap<T>>::new(items).split(),
             ringbuffer_bytes: AsyncRb::<Heap<u8>>::new(bytes).split(),
+            discarding: false,
         }
+    }
+
+    /// Discards the partial message at the end of the byte buffer and keeps the complete messages.
+    // ss[impl distributed.defrag-oversize]
+    pub(crate) fn drop_partial(&mut self) {
+        let keep: usize = {
+            let (a, b) = self.ringbuffer_items.1.as_slices();
+            a.iter().chain(b.iter()).map(|item| item.length() as usize).sum()
+        };
+        let capacity = self.ringbuffer_bytes.0.capacity();
+        let (mut producer, consumer) = AsyncRb::<Heap<u8>>::new(usize::from(capacity)).split();
+        let (a, b) = self.ringbuffer_bytes.1.as_slices();
+        let from_a = keep.min(a.len());
+        let pushed = producer.push_slice(&a[..from_a]) + producer.push_slice(&b[..keep - from_a]);
+        debug_assert_eq!(pushed, keep, "complete messages stay in the buffer");
+        self.ringbuffer_bytes = (producer, consumer);
+        self.running_length = 0;
+        self.arrival = None;
+        self.finish = None;
     }
 
     /// Ensures the defragmentation buffers have sufficient capacity for additional items and bytes.
@@ -123,17 +146,10 @@ impl<T: StreamControlItem> Defrag<T> {
             let new_rb = AsyncRb::<Heap<u8>>::new(usize::from(new_capacity));
             let (mut new_producer, new_consumer) = new_rb.split();
 
-            // Transfer existing data from old consumer to new producer
-            let mut buf = vec![0u8; 1024]; // Temporary buffer for slicing
-            let count = self.ringbuffer_bytes.1.pop_slice(&mut buf);
-            loop {
-                if count == 0 {
-                    break;
-                }
-                let pushed = new_producer.push_slice(&buf[0..count]);
-                debug_assert_eq!(pushed, count, "Pushed bytes should match popped count");
-                let _ = self.ringbuffer_bytes.1.pop_slice(&mut buf);
-            }
+            // Transfer existing data from old consumer to new producer, in order
+            let (old_a, old_b) = self.ringbuffer_bytes.1.as_slices();
+            let pushed = new_producer.push_slice(old_a) + new_producer.push_slice(old_b);
+            debug_assert_eq!(pushed, occupied, "all occupied bytes move to the new buffer");
 
             // Replace the old ringbuffer_bytes with the new one
             self.ringbuffer_bytes = (new_producer, new_consumer);
@@ -352,8 +368,16 @@ impl<T: StreamControlItem> StreamTx<T> {
         (total_messages, total_bytes)
     }
 
-    /// Calculates the minimum available capacity for defragmentation across all sessions.
-    // ss[related distributed.aqueduct-stream]
+    /// Returns how many fragments the subscriber can poll now without loss.
+    ///
+    /// Each session gives a value, and the smallest value applies. The value is the vacant item
+    /// count, limited by the vacant bytes divided by the bytes per item. The subscriber stops
+    /// polling only when a flush can free room. When a session has no complete message that
+    /// waits for a flush, a flush cannot free room for it. Then the session gives one fragment
+    /// of room, so that its partial message can complete. That fragment always fits: a legal
+    /// message is not larger than the payload channel, and `fragment_consume` makes the
+    /// buffer larger instead of cutting a fragment.
+    // ss[impl distributed.defrag-progress]
     pub(crate) fn defrag_has_room_for(&mut self) -> usize {
         let items: u128 = self.control_channel.capacity() as u128;
         let bytes: u128 = self.payload_channel.capacity() as u128;
@@ -361,57 +385,75 @@ impl<T: StreamControlItem> StreamTx<T> {
         self.defrag
             .values()
             .map(|d| {
-                // empty item count
-                d.ringbuffer_items.0.vacant_len()
-                    // actual items expected to fit in the available bytes
-                    .min(((d.ringbuffer_bytes.0.vacant_len() as u128 * items) / bytes) as usize)
+                let item_room = d.ringbuffer_items.0.vacant_len();
+                // items expected to fit in the vacant bytes
+                let byte_room = ((d.ringbuffer_bytes.0.vacant_len() as u128 * items) / bytes) as usize;
+                if byte_room == 0 && d.ringbuffer_items.0.occupied_len() == 0 {
+                    // No flush can free room here, so poll one fragment to finish the partial message.
+                    item_room.min(1)
+                } else {
+                    item_room.min(byte_room)
+                }
             })
             .min() // out of all sessions take the smallest in case that is what we get next.
             .unwrap_or(self.control_channel.capacity())
     }
 
     /// Consumes a fragment of data, storing it in the defragmentation buffer for the specified session.
-    // ss[related distributed.aqueduct-stream]
+    ///
+    /// A fragment is never cut. When it is larger than the vacant bytes, the session buffer gets
+    /// larger. A message that becomes larger than the payload channel can never be delivered, so
+    /// it is discarded with an error log and the stream continues with the next message. A
+    /// fragment that continues a message whose start was not received is discarded too.
+    // ss[impl distributed.defrag-progress]
+    // ss[impl distributed.defrag-oversize]
     pub(crate) fn fragment_consume(&mut self, session_id: i32, slice: &[u8], is_begin: bool, is_end: bool, now: Instant) {
-        debug_assert!(
-            slice.len() <= self.payload_channel.capacity(),
-            "Internal error, slice is too large"
-        );
+        let payload_capacity = self.payload_channel.capacity();
         // Get or create the Defrag entry for the session ID
         let defrag_entry: &mut Defrag<T> = self.defrag.entry(session_id).or_insert_with(|| {
-            Defrag::new(session_id, self.control_channel.capacity(), self.payload_channel.capacity()) // Adjust capacity as needed
+            Defrag::new(session_id, self.control_channel.capacity(), payload_capacity)
         });
 
-        debug_assert!(slice.len() <= defrag_entry.ringbuffer_bytes.0.vacant_len());
-
-        // If this is the beginning of a fragment, assert the ringbuffer is empty
-        let some_now = Some(now);
         if is_begin {
-            defrag_entry.arrival = some_now; // Set the arrival time to now
-            if is_end {
-                defrag_entry.finish = some_now;
+            if defrag_entry.running_length > 0 {
+                // The previous message never got its end fragment; it cannot be completed.
+                error!(
+                    "session {} sent a new message before the end of the last one; discarding {} bytes",
+                    session_id, defrag_entry.running_length
+                );
+                defrag_entry.drop_partial();
             }
-        } else if is_end {
-            defrag_entry.finish = some_now;
+            defrag_entry.discarding = false;
+            defrag_entry.arrival = Some(now);
+        } else if defrag_entry.discarding || defrag_entry.arrival.is_none() {
+            // The start of this message was discarded or not received: skip until the next begin.
+            defrag_entry.discarding = !is_end;
+            return;
         }
 
-        // Append the slice to the ringbuffer (first half of the split)
         let slice_len = slice.len();
-        debug_assert!(slice_len > 0);
+        if defrag_entry.running_length + slice_len > payload_capacity {
+            // Larger than the payload channel: no flush can ever deliver it.
+            error!(
+                "session {} message is larger than the {} byte payload channel; discarding it",
+                session_id, payload_capacity
+            );
+            defrag_entry.drop_partial();
+            defrag_entry.discarding = !is_end;
+            return;
+        }
 
+        // Aeron cuts fragments at the MTU, not at bytes per item, so make room instead of cutting.
+        defrag_entry.ensure_additional_capacity(usize::from(is_end), slice_len);
         let count = defrag_entry.ringbuffer_bytes.0.push_slice(slice);
-        debug_assert_eq!(
-            count,
-            slice_len,
-            "internal buffer should have had room, check the channel definition to ensure it has enough bytes per item"
-        );
-
+        debug_assert_eq!(count, slice_len, "defrag buffer was made large enough");
         defrag_entry.running_length += count;
 
         // If this is the end of a fragment send
         if is_end {
+            defrag_entry.finish = Some(now);
             let result = defrag_entry.ringbuffer_items.0.try_push(T::from_defrag(defrag_entry));
-            debug_assert!(result.is_ok());
+            debug_assert!(result.is_ok(), "defrag item buffer was made large enough");
 
             if !self.ready_msg_session.contains(&defrag_entry.session_id) {
                 self.ready_msg_session.push_back(defrag_entry.session_id);
