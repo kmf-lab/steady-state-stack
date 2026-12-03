@@ -1,12 +1,12 @@
 {
-  "scored_at": "2026-12-03T00:22:22Z",
-  "git_sha": "3d08bb8",
+  "scored_at": "2026-12-03T02:59:02Z",
+  "git_sha": "25f8617",
   "crate_version": "0.4.0",
   "file": "examine_globs",
-  "caught": 381,
+  "caught": 496,
   "missed": 0,
-  "timeout": 9,
-  "unviable": 36,
+  "timeout": 12,
+  "unviable": 41,
   "kill_rate_pct": 100.0,
   "formula": "(caught + timeout) / (caught + timeout + missed)"
 }

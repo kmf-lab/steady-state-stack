@@ -58,9 +58,9 @@ cd core && cargo +nightly fuzz run aeron_channel_uri -- -max_total_time=60
 ## Current score
 
 <!-- CAMPAIGN_CURRENT_START -->
-- **When:** 2026-09-18T20:21:33Z
-- **git:** `ac01dde`  **crate:** 0.3.1
-- **seconds / target:** 60  **targets:** 6
+- **When:** 2026-12-03T02:57:00Z
+- **git:** `25f8617`  **crate:** 0.4.0
+- **seconds / target:** 60  **targets:** 12
 - **crashes:** 0  (`0 crashes = pass`)
 <!-- CAMPAIGN_CURRENT_END -->
 
@@ -69,6 +69,7 @@ cd core && cargo +nightly fuzz run aeron_channel_uri -- -max_total_time=60
 | Date | git | Seconds / target | Crashes | Notes |
 |------|-----|------------------|---------|-------|
 <!-- CAMPAIGN_LOG_ROWS -->
+| 2026-12-02 | `25f8617` | 60 | 0 | 12 targets; pre-publish 1840 |
 | 2026-09-18 | `ac01dde` | 60 | 0 | 6 hang-safe targets; local/pre-publish |
 | 2026-09-10 | | 20 | (see run output) | Initial four-target program; local/pre-publish only |
 

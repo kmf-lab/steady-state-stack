@@ -62,9 +62,9 @@ Stage-2 (if Stage-1 is too thin for an honest V2V Mutants B): `actor_builder/pac
 ## Current score
 
 <!-- CAMPAIGN_CURRENT_START -->
-- **When:** 2026-12-03T00:22:22Z
-- **git:** `3d08bb8`  **crate:** 0.4.0  **file:** `examine_globs`
-- **caught:** 381  **missed:** 0  **timeout:** 9  **unviable:** 36
+- **When:** 2026-12-03T02:59:02Z
+- **git:** `25f8617`  **crate:** 0.4.0  **file:** `examine_globs`
+- **caught:** 496  **missed:** 0  **timeout:** 12  **unviable:** 41
 - **kill-rate:** 100.0%  (`(caught + timeout) / (caught + timeout + missed)`)
 <!-- CAMPAIGN_CURRENT_END -->
 
@@ -73,6 +73,7 @@ Stage-2 (if Stage-1 is too thin for an honest V2V Mutants B): `actor_builder/pac
 | Date | git | File | Caught | Missed | Timeout | Unviable | Kill-rate |
 |------|-----|------|--------|--------|---------|----------|-----------|
 <!-- CAMPAIGN_LOG_ROWS -->
+| 2026-12-03 | `25f8617` | examine_globs | 496 | 0 | 12 | 41 | 100.0% |
 | 2026-12-03 | `3d08bb8` | examine_globs | 381 | 0 | 9 | 36 | 100.0% |
 | 2026-09-17 | `3fcdfd5` | core_tx_stream.rs | 308 | 0 | 8 | 32 | 100.0% |
 | 2026-09-17 | `3fcdfd5` | core_tx_stream.rs | 289 | 1 | 8 | 22 | 99.7% |

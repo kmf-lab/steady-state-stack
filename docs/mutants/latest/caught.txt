@@ -2,51 +2,75 @@ core/src/core_rx_stream.rs:112:9: replace <impl RxCore for StreamRx<T>>::shared_
 core/src/core_rx_stream.rs:113:12: delete ! in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:113:9: replace <impl RxCore for StreamRx<T>>::shared_peek_async_timeout -> Option<Self::MsgPeek<'_>> with None
 core/src/core_rx_stream.rs:114:12: delete ! in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
+core/src/core_rx_stream.rs:115:9: replace <impl RxCore for StreamRx<T>>::shared_peek_async_timeout -> Option<Self::MsgPeek<'_>> with None
+core/src/core_rx_stream.rs:116:12: delete ! in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:126:34: replace != with == in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:133:50: replace - with + in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:133:50: replace - with / in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:134:50: replace - with + in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:134:50: replace - with / in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
+core/src/core_rx_stream.rs:135:50: replace - with + in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
+core/src/core_rx_stream.rs:135:50: replace - with / in <impl RxCore for StreamRx<T>>::shared_peek_async_timeout
 core/src/core_rx_stream.rs:144:9: replace <impl RxCore for StreamRx<T>>::shared_capacity -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:148:9: replace <impl RxCore for StreamRx<T>>::shared_capacity -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:149:9: replace <impl RxCore for StreamRx<T>>::shared_capacity_for -> bool with false
 core/src/core_rx_stream.rs:149:9: replace <impl RxCore for StreamRx<T>>::shared_capacity_for -> bool with true
 core/src/core_rx_stream.rs:150:13: replace <= with > in <impl RxCore for StreamRx<T>>::shared_capacity_for
+core/src/core_rx_stream.rs:150:9: replace <impl RxCore for StreamRx<T>>::shared_capacity -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:153:9: replace <impl RxCore for StreamRx<T>>::shared_capacity_for -> bool with false
 core/src/core_rx_stream.rs:153:9: replace <impl RxCore for StreamRx<T>>::shared_capacity_for -> bool with true
 core/src/core_rx_stream.rs:154:13: replace <= with > in <impl RxCore for StreamRx<T>>::shared_capacity_for
+core/src/core_rx_stream.rs:155:9: replace <impl RxCore for StreamRx<T>>::shared_capacity_for -> bool with false
+core/src/core_rx_stream.rs:155:9: replace <impl RxCore for StreamRx<T>>::shared_capacity_for -> bool with true
 core/src/core_rx_stream.rs:155:9: replace <impl RxCore for StreamRx<T>>::shared_is_empty -> bool with false
 core/src/core_rx_stream.rs:155:9: replace <impl RxCore for StreamRx<T>>::shared_is_empty -> bool with true
+core/src/core_rx_stream.rs:156:13: replace <= with > in <impl RxCore for StreamRx<T>>::shared_capacity_for
 core/src/core_rx_stream.rs:159:9: replace <impl RxCore for StreamRx<T>>::shared_is_empty -> bool with false
 core/src/core_rx_stream.rs:159:9: replace <impl RxCore for StreamRx<T>>::shared_is_empty -> bool with true
 core/src/core_rx_stream.rs:160:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units -> Self::MsgSize with Default::default()
+core/src/core_rx_stream.rs:161:9: replace <impl RxCore for StreamRx<T>>::shared_is_empty -> bool with false
+core/src/core_rx_stream.rs:161:9: replace <impl RxCore for StreamRx<T>>::shared_is_empty -> bool with true
 core/src/core_rx_stream.rs:164:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:164:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units_for -> bool with false
 core/src/core_rx_stream.rs:164:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units_for -> bool with true
 core/src/core_rx_stream.rs:165:16: replace >= with < in <impl RxCore for StreamRx<T>>::shared_avail_units_for
+core/src/core_rx_stream.rs:166:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:168:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units_for -> bool with false
 core/src/core_rx_stream.rs:168:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units_for -> bool with true
 core/src/core_rx_stream.rs:169:16: replace >= with < in <impl RxCore for StreamRx<T>>::shared_avail_units_for
+core/src/core_rx_stream.rs:170:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units_for -> bool with false
+core/src/core_rx_stream.rs:170:9: replace <impl RxCore for StreamRx<T>>::shared_avail_units_for -> bool with true
 core/src/core_rx_stream.rs:170:9: replace <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units -> bool with false
 core/src/core_rx_stream.rs:170:9: replace <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units -> bool with true
+core/src/core_rx_stream.rs:171:16: replace >= with < in <impl RxCore for StreamRx<T>>::shared_avail_units_for
 core/src/core_rx_stream.rs:174:9: replace <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units -> bool with false
 core/src/core_rx_stream.rs:174:9: replace <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units -> bool with true
 core/src/core_rx_stream.rs:175:39: replace >= with < in <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units
+core/src/core_rx_stream.rs:176:9: replace <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units -> bool with false
+core/src/core_rx_stream.rs:176:9: replace <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units -> bool with true
 core/src/core_rx_stream.rs:179:39: replace >= with < in <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units
+core/src/core_rx_stream.rs:181:39: replace >= with < in <impl RxCore for StreamRx<T>>::shared_wait_shutdown_or_avail_units
 core/src/core_rx_stream.rs:181:9: replace <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units -> bool with false
 core/src/core_rx_stream.rs:181:9: replace <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units -> bool with true
 core/src/core_rx_stream.rs:185:16: delete ! in <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units
 core/src/core_rx_stream.rs:185:9: replace <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units -> bool with false
 core/src/core_rx_stream.rs:185:9: replace <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units -> bool with true
+core/src/core_rx_stream.rs:187:9: replace <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units -> bool with false
+core/src/core_rx_stream.rs:187:9: replace <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units -> bool with true
 core/src/core_rx_stream.rs:189:16: delete ! in <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units
+core/src/core_rx_stream.rs:191:16: delete ! in <impl RxCore for StreamRx<T>>::shared_wait_closed_or_avail_units
 core/src/core_rx_stream.rs:197:9: replace <impl RxCore for StreamRx<T>>::shared_wait_avail_units -> bool with false
 core/src/core_rx_stream.rs:197:9: replace <impl RxCore for StreamRx<T>>::shared_wait_avail_units -> bool with true
 core/src/core_rx_stream.rs:201:9: replace <impl RxCore for StreamRx<T>>::shared_wait_avail_units -> bool with false
 core/src/core_rx_stream.rs:201:9: replace <impl RxCore for StreamRx<T>>::shared_wait_avail_units -> bool with true
+core/src/core_rx_stream.rs:203:9: replace <impl RxCore for StreamRx<T>>::shared_wait_avail_units -> bool with false
+core/src/core_rx_stream.rs:203:9: replace <impl RxCore for StreamRx<T>>::shared_wait_avail_units -> bool with true
 core/src/core_rx_stream.rs:209:9: replace <impl RxCore for StreamRx<T>>::shared_try_take -> Option<(RxDone, Self::MsgOut)> with None
 core/src/core_rx_stream.rs:210:30: replace <= with > in <impl RxCore for StreamRx<T>>::shared_try_take
 core/src/core_rx_stream.rs:213:9: replace <impl RxCore for StreamRx<T>>::shared_try_take -> Option<(RxDone, Self::MsgOut)> with None
 core/src/core_rx_stream.rs:214:30: replace <= with > in <impl RxCore for StreamRx<T>>::shared_try_take
+core/src/core_rx_stream.rs:215:9: replace <impl RxCore for StreamRx<T>>::shared_try_take -> Option<(RxDone, Self::MsgOut)> with None
+core/src/core_rx_stream.rs:216:30: replace <= with > in <impl RxCore for StreamRx<T>>::shared_try_take
 core/src/core_rx_stream.rs:240:29: replace < with <= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:240:29: replace < with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:240:29: replace < with > in <impl RxCore for StreamRx<T>>::shared_take_slice
@@ -65,10 +89,21 @@ core/src/core_rx_stream.rs:244:41: replace && with || in <impl RxCore for Stream
 core/src/core_rx_stream.rs:244:65: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:244:65: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:244:76: replace <= with > in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:29: replace < with <= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:29: replace < with == in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:29: replace < with > in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:246:30: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:246:30: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:41: replace && with || in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:65: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:65: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:246:76: replace <= with > in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:247:38: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:247:38: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:248:30: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:248:30: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:249:38: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:249:38: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:250:29: replace < with <= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:250:29: replace < with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:250:29: replace < with > in <impl RxCore for StreamRx<T>>::shared_take_slice
@@ -87,10 +122,21 @@ core/src/core_rx_stream.rs:254:41: replace && with || in <impl RxCore for Stream
 core/src/core_rx_stream.rs:254:65: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:254:65: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:254:76: replace <= with > in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:29: replace < with <= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:29: replace < with == in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:29: replace < with > in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:256:30: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:256:30: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:41: replace && with || in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:65: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:65: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:256:76: replace <= with > in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:257:38: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:257:38: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:258:30: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:258:30: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:259:38: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:259:38: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:262:14: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:264:28: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:264:28: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
@@ -98,53 +144,80 @@ core/src/core_rx_stream.rs:266:14: replace != with == in <impl RxCore for Stream
 core/src/core_rx_stream.rs:266:27: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:267:62: replace - with + in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:267:62: replace - with / in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:268:14: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:268:18: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:268:28: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:268:28: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:269:63: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:269:63: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:270:27: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:270:28: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:270:28: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:270:32: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:270:32: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:271:62: replace - with + in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:271:62: replace - with / in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:272:18: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:272:27: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:273:62: replace - with + in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:273:62: replace - with / in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:273:63: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:273:63: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:274:18: replace != with == in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:274:32: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:274:32: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:275:63: replace + with - in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:275:63: replace + with * in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:276:32: replace += with -= in <impl RxCore for StreamRx<T>>::shared_take_slice
+core/src/core_rx_stream.rs:276:32: replace += with *= in <impl RxCore for StreamRx<T>>::shared_take_slice
 core/src/core_rx_stream.rs:287:9: replace <impl RxCore for StreamRx<T>>::shared_peek_slice -> Self::SliceSource<'_> with Default::default()
 core/src/core_rx_stream.rs:291:9: replace <impl RxCore for StreamRx<T>>::shared_peek_slice -> Self::SliceSource<'_> with Default::default()
+core/src/core_rx_stream.rs:293:9: replace <impl RxCore for StreamRx<T>>::shared_peek_slice -> Self::SliceSource<'_> with Default::default()
 core/src/core_rx_stream.rs:294:8: replace <impl RxCore for StreamRx<T>>::one -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:298:8: replace <impl RxCore for StreamRx<T>>::one -> Self::MsgSize with Default::default()
+core/src/core_rx_stream.rs:300:8: replace <impl RxCore for StreamRx<T>>::one -> Self::MsgSize with Default::default()
 core/src/core_rx_stream.rs:53:9: replace <impl RxCore for StreamRx<T>>::telemetry_inc with ()
 core/src/core_rx_stream.rs:54:9: replace <impl RxCore for StreamRx<T>>::telemetry_inc with ()
+core/src/core_rx_stream.rs:56:9: replace <impl RxCore for StreamRx<T>>::telemetry_inc with ()
 core/src/core_rx_stream.rs:67:9: replace <impl RxCore for StreamRx<T>>::monitor_not with ()
 core/src/core_rx_stream.rs:68:9: replace <impl RxCore for StreamRx<T>>::monitor_not with ()
+core/src/core_rx_stream.rs:70:9: replace <impl RxCore for StreamRx<T>>::monitor_not with ()
 core/src/core_rx_stream.rs:73:9: replace <impl RxCore for StreamRx<T>>::log_periodic -> bool with false
 core/src/core_rx_stream.rs:73:9: replace <impl RxCore for StreamRx<T>>::log_periodic -> bool with true
 core/src/core_rx_stream.rs:74:9: replace <impl RxCore for StreamRx<T>>::log_periodic -> bool with false
 core/src/core_rx_stream.rs:74:9: replace <impl RxCore for StreamRx<T>>::log_periodic -> bool with true
+core/src/core_rx_stream.rs:76:9: replace <impl RxCore for StreamRx<T>>::log_periodic -> bool with false
+core/src/core_rx_stream.rs:76:9: replace <impl RxCore for StreamRx<T>>::log_periodic -> bool with true
 core/src/core_rx_stream.rs:78:9: replace <impl RxCore for StreamRx<T>>::shared_validate_capacity_items -> usize with 0
 core/src/core_rx_stream.rs:78:9: replace <impl RxCore for StreamRx<T>>::shared_validate_capacity_items -> usize with 1
 core/src/core_rx_stream.rs:79:9: replace <impl RxCore for StreamRx<T>>::shared_validate_capacity_items -> usize with 0
 core/src/core_rx_stream.rs:79:9: replace <impl RxCore for StreamRx<T>>::shared_validate_capacity_items -> usize with 1
+core/src/core_rx_stream.rs:81:9: replace <impl RxCore for StreamRx<T>>::shared_validate_capacity_items -> usize with 0
+core/src/core_rx_stream.rs:81:9: replace <impl RxCore for StreamRx<T>>::shared_validate_capacity_items -> usize with 1
 core/src/core_rx_stream.rs:83:9: replace <impl RxCore for StreamRx<T>>::shared_avail_items_count -> usize with 0
 core/src/core_rx_stream.rs:83:9: replace <impl RxCore for StreamRx<T>>::shared_avail_items_count -> usize with 1
 core/src/core_rx_stream.rs:84:9: replace <impl RxCore for StreamRx<T>>::shared_avail_items_count -> usize with 0
 core/src/core_rx_stream.rs:84:9: replace <impl RxCore for StreamRx<T>>::shared_avail_items_count -> usize with 1
+core/src/core_rx_stream.rs:86:9: replace <impl RxCore for StreamRx<T>>::shared_avail_items_count -> usize with 0
+core/src/core_rx_stream.rs:86:9: replace <impl RxCore for StreamRx<T>>::shared_avail_items_count -> usize with 1
 core/src/core_rx_stream.rs:88:52: replace && with || in <impl RxCore for StreamRx<T>>::is_closed_and_empty
 core/src/core_rx_stream.rs:88:9: replace <impl RxCore for StreamRx<T>>::is_closed_and_empty -> bool with false
 core/src/core_rx_stream.rs:88:9: replace <impl RxCore for StreamRx<T>>::is_closed_and_empty -> bool with true
 core/src/core_rx_stream.rs:89:52: replace && with || in <impl RxCore for StreamRx<T>>::is_closed_and_empty
 core/src/core_rx_stream.rs:89:9: replace <impl RxCore for StreamRx<T>>::is_closed_and_empty -> bool with false
 core/src/core_rx_stream.rs:89:9: replace <impl RxCore for StreamRx<T>>::is_closed_and_empty -> bool with true
+core/src/core_rx_stream.rs:91:52: replace && with || in <impl RxCore for StreamRx<T>>::is_closed_and_empty
+core/src/core_rx_stream.rs:91:9: replace <impl RxCore for StreamRx<T>>::is_closed_and_empty -> bool with false
+core/src/core_rx_stream.rs:91:9: replace <impl RxCore for StreamRx<T>>::is_closed_and_empty -> bool with true
 core/src/core_rx_stream.rs:95:20: replace <= with > in <impl RxCore for StreamRx<T>>::shared_advance_index
 core/src/core_rx_stream.rs:95:37: replace && with || in <impl RxCore for StreamRx<T>>::shared_advance_index
 core/src/core_rx_stream.rs:95:48: replace <= with > in <impl RxCore for StreamRx<T>>::shared_advance_index
 core/src/core_rx_stream.rs:96:20: replace <= with > in <impl RxCore for StreamRx<T>>::shared_advance_index
 core/src/core_rx_stream.rs:96:37: replace && with || in <impl RxCore for StreamRx<T>>::shared_advance_index
 core/src/core_rx_stream.rs:96:48: replace <= with > in <impl RxCore for StreamRx<T>>::shared_advance_index
+core/src/core_rx_stream.rs:98:20: replace <= with > in <impl RxCore for StreamRx<T>>::shared_advance_index
+core/src/core_rx_stream.rs:98:37: replace && with || in <impl RxCore for StreamRx<T>>::shared_advance_index
+core/src/core_rx_stream.rs:98:48: replace <= with > in <impl RxCore for StreamRx<T>>::shared_advance_index
 core/src/core_tx_stream.rs:110:45: replace / with * in <impl TxCore for StreamTx<StreamIngress>>::one
 core/src/core_tx_stream.rs:110:45: replace / with % in <impl TxCore for StreamTx<StreamIngress>>::one
 core/src/core_tx_stream.rs:110:9: replace <impl TxCore for StreamTx<StreamIngress>>::one -> Self::MsgSize with Default::default()
@@ -318,8 +391,10 @@ core/src/dot_unify.rs:92:9: delete field id from struct Edge expression in place
 core/src/dot_unify.rs:93:9: delete field color from struct Edge expression in placeholder_edge_slot
 core/src/dot_unify.rs:94:9: delete field pen_width from struct Edge expression in placeholder_edge_slot
 core/src/graph/liveliness.rs:103:9: replace GraphLiveliness::building_to_running with ()
+core/src/graph/liveliness.rs:105:9: replace GraphLiveliness::building_to_running with ()
 core/src/graph/liveliness.rs:112:9: replace GraphLiveliness::remove_voter with ()
 core/src/graph/liveliness.rs:119:9: replace GraphLiveliness::remove_voter with ()
+core/src/graph/liveliness.rs:121:9: replace GraphLiveliness::remove_voter with ()
 core/src/graph/liveliness.rs:126:21: replace >= with < in GraphLiveliness::register_voter
 core/src/graph/liveliness.rs:126:9: replace GraphLiveliness::register_voter with ()
 core/src/graph/liveliness.rs:127:52: replace + with - in GraphLiveliness::register_voter
@@ -328,6 +403,10 @@ core/src/graph/liveliness.rs:133:21: replace >= with < in GraphLiveliness::regis
 core/src/graph/liveliness.rs:133:9: replace GraphLiveliness::register_voter with ()
 core/src/graph/liveliness.rs:134:52: replace + with - in GraphLiveliness::register_voter
 core/src/graph/liveliness.rs:134:52: replace + with * in GraphLiveliness::register_voter
+core/src/graph/liveliness.rs:135:21: replace >= with < in GraphLiveliness::register_voter
+core/src/graph/liveliness.rs:135:9: replace GraphLiveliness::register_voter with ()
+core/src/graph/liveliness.rs:136:52: replace + with - in GraphLiveliness::register_voter
+core/src/graph/liveliness.rs:136:52: replace + with * in GraphLiveliness::register_voter
 core/src/graph/liveliness.rs:144:9: replace GraphLiveliness::wait_for_registrations with ()
 core/src/graph/liveliness.rs:145:27: replace != with == in GraphLiveliness::wait_for_registrations
 core/src/graph/liveliness.rs:145:27: replace > with < in GraphLiveliness::wait_for_registrations
@@ -338,44 +417,80 @@ core/src/graph/liveliness.rs:148:70: replace < with > in GraphLiveliness::wait_f
 core/src/graph/liveliness.rs:151:28: replace > with < in GraphLiveliness::wait_for_registrations
 core/src/graph/liveliness.rs:151:9: replace GraphLiveliness::wait_for_registrations with ()
 core/src/graph/liveliness.rs:152:27: replace != with == in GraphLiveliness::wait_for_registrations
+core/src/graph/liveliness.rs:153:9: replace GraphLiveliness::wait_for_registrations with ()
+core/src/graph/liveliness.rs:154:27: replace != with == in GraphLiveliness::wait_for_registrations
 core/src/graph/liveliness.rs:155:70: replace < with <= in GraphLiveliness::wait_for_registrations
 core/src/graph/liveliness.rs:155:70: replace < with == in GraphLiveliness::wait_for_registrations
 core/src/graph/liveliness.rs:155:70: replace < with > in GraphLiveliness::wait_for_registrations
+core/src/graph/liveliness.rs:157:70: replace < with <= in GraphLiveliness::wait_for_registrations
+core/src/graph/liveliness.rs:157:70: replace < with == in GraphLiveliness::wait_for_registrations
+core/src/graph/liveliness.rs:157:70: replace < with > in GraphLiveliness::wait_for_registrations
 core/src/graph/liveliness.rs:244:9: replace GraphLiveliness::vote_for_the_dead with ()
+core/src/graph/liveliness.rs:246:9: replace GraphLiveliness::vote_for_the_dead with ()
 core/src/graph/liveliness.rs:249:24: delete ! in GraphLiveliness::vote_for_the_dead
+core/src/graph/liveliness.rs:251:24: delete ! in GraphLiveliness::vote_for_the_dead
 core/src/graph/liveliness.rs:262:12: delete ! in GraphLiveliness::vote_for_the_dead
+core/src/graph/liveliness.rs:264:12: delete ! in GraphLiveliness::vote_for_the_dead
 core/src/graph/liveliness.rs:292:9: replace GraphLiveliness::check_is_stopped -> Option<GraphLivelinessState> with None
+core/src/graph/liveliness.rs:294:9: replace GraphLiveliness::check_is_stopped -> Option<GraphLivelinessState> with None
 core/src/graph/liveliness.rs:298:64: replace == with != in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:300:36: replace > with < in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:300:36: replace > with == in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:300:37: replace != with == in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:300:40: replace && with || in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:300:43: replace && with || in GraphLiveliness::check_is_stopped
+core/src/graph/liveliness.rs:300:64: replace == with != in GraphLiveliness::check_is_stopped
+core/src/graph/liveliness.rs:302:37: replace != with == in GraphLiveliness::check_is_stopped
+core/src/graph/liveliness.rs:302:43: replace && with || in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:303:33: replace != with == in GraphLiveliness::check_is_stopped
+core/src/graph/liveliness.rs:305:33: replace != with == in GraphLiveliness::check_is_stopped
 core/src/graph/liveliness.rs:328:9: replace GraphLiveliness::is_in_state -> bool with false
+core/src/graph/liveliness.rs:330:9: replace GraphLiveliness::is_in_state -> bool with false
 core/src/graph/liveliness.rs:340:9: replace GraphLiveliness::is_shutdown_telemetry_complete -> bool with false
 core/src/graph/liveliness.rs:340:9: replace GraphLiveliness::is_shutdown_telemetry_complete -> bool with true
+core/src/graph/liveliness.rs:342:9: replace GraphLiveliness::is_shutdown_telemetry_complete -> bool with false
+core/src/graph/liveliness.rs:342:9: replace GraphLiveliness::is_shutdown_telemetry_complete -> bool with true
 core/src/graph/liveliness.rs:343:19: replace >= with < in GraphLiveliness::is_shutdown_telemetry_complete
 core/src/graph/liveliness.rs:343:28: replace - with + in GraphLiveliness::is_shutdown_telemetry_complete
 core/src/graph/liveliness.rs:343:28: replace - with / in GraphLiveliness::is_shutdown_telemetry_complete
+core/src/graph/liveliness.rs:345:19: replace >= with < in GraphLiveliness::is_shutdown_telemetry_complete
+core/src/graph/liveliness.rs:345:28: replace - with + in GraphLiveliness::is_shutdown_telemetry_complete
+core/src/graph/liveliness.rs:345:28: replace - with / in GraphLiveliness::is_shutdown_telemetry_complete
 core/src/graph/liveliness.rs:364:9: replace GraphLiveliness::is_running -> Option<bool> with None
 core/src/graph/liveliness.rs:364:9: replace GraphLiveliness::is_running -> Option<bool> with Some(false)
 core/src/graph/liveliness.rs:364:9: replace GraphLiveliness::is_running -> Option<bool> with Some(true)
+core/src/graph/liveliness.rs:366:9: replace GraphLiveliness::is_running -> Option<bool> with None
+core/src/graph/liveliness.rs:366:9: replace GraphLiveliness::is_running -> Option<bool> with Some(false)
+core/src/graph/liveliness.rs:366:9: replace GraphLiveliness::is_running -> Option<bool> with Some(true)
 core/src/graph/liveliness.rs:382:9: replace GraphLiveliness::apply_shutdown_vote -> Option<bool> with None
 core/src/graph/liveliness.rs:382:9: replace GraphLiveliness::apply_shutdown_vote -> Option<bool> with Some(false)
 core/src/graph/liveliness.rs:382:9: replace GraphLiveliness::apply_shutdown_vote -> Option<bool> with Some(true)
+core/src/graph/liveliness.rs:384:9: replace GraphLiveliness::apply_shutdown_vote -> Option<bool> with None
+core/src/graph/liveliness.rs:384:9: replace GraphLiveliness::apply_shutdown_vote -> Option<bool> with Some(false)
+core/src/graph/liveliness.rs:384:9: replace GraphLiveliness::apply_shutdown_vote -> Option<bool> with Some(true)
 core/src/graph/liveliness.rs:391:33: replace && with || in GraphLiveliness::apply_shutdown_vote
 core/src/graph/liveliness.rs:391:36: delete ! in GraphLiveliness::apply_shutdown_vote
+core/src/graph/liveliness.rs:393:33: replace && with || in GraphLiveliness::apply_shutdown_vote
+core/src/graph/liveliness.rs:393:36: delete ! in GraphLiveliness::apply_shutdown_vote
 core/src/graph/liveliness.rs:407:26: delete ! in GraphLiveliness::apply_shutdown_vote
+core/src/graph/liveliness.rs:409:26: delete ! in GraphLiveliness::apply_shutdown_vote
 core/src/graph/liveliness.rs:51:13: replace > with < in elapsed_exceeds
 core/src/graph/liveliness.rs:51:13: replace > with == in elapsed_exceeds
 core/src/graph/liveliness.rs:51:13: replace > with >= in elapsed_exceeds
 core/src/graph/liveliness.rs:51:5: replace elapsed_exceeds -> bool with false
 core/src/graph/liveliness.rs:51:5: replace elapsed_exceeds -> bool with true
+core/src/graph/liveliness.rs:53:13: replace > with < in elapsed_exceeds
+core/src/graph/liveliness.rs:53:13: replace > with == in elapsed_exceeds
+core/src/graph/liveliness.rs:53:13: replace > with >= in elapsed_exceeds
+core/src/graph/liveliness.rs:53:5: replace elapsed_exceeds -> bool with false
+core/src/graph/liveliness.rs:53:5: replace elapsed_exceeds -> bool with true
 core/src/graph/liveliness.rs:83:8: replace GraphLiveliness::actor_by_id -> Option<ActorIdentity> with None
 core/src/graph/liveliness.rs:83:8: replace GraphLiveliness::actor_by_id -> Option<ActorIdentity> with Some(Default::default())
 core/src/graph/liveliness.rs:84:32: replace == with != in GraphLiveliness::actor_by_id
 core/src/graph/liveliness.rs:90:8: replace GraphLiveliness::actor_by_id -> Option<ActorIdentity> with None
 core/src/graph/liveliness.rs:90:8: replace GraphLiveliness::actor_by_id -> Option<ActorIdentity> with Some(Default::default())
 core/src/graph/liveliness.rs:91:32: replace == with != in GraphLiveliness::actor_by_id
+core/src/graph/liveliness.rs:92:8: replace GraphLiveliness::actor_by_id -> Option<ActorIdentity> with None
+core/src/graph/liveliness.rs:92:8: replace GraphLiveliness::actor_by_id -> Option<ActorIdentity> with Some(Default::default())
+core/src/graph/liveliness.rs:93:32: replace == with != in GraphLiveliness::actor_by_id
 core/src/graph/liveliness.rs:96:9: replace GraphLiveliness::building_to_running with ()
