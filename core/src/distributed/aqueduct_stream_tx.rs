@@ -417,10 +417,13 @@ impl<T: StreamControlItem> StreamTx<T> {
         if is_begin {
             if defrag_entry.running_length > 0 {
                 // The previous message never got its end fragment; it cannot be completed.
-                error!(
-                    "session {} sent a new message before the end of the last one; discarding {} bytes",
-                    session_id, defrag_entry.running_length
-                );
+                let dropped = OVERSIZE_DROPS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                if should_log_drop(dropped) {
+                    error!(
+                        "session {} sent a new message before the end of the last one; discarding {} bytes (discard number {}; later discards log only at powers of two)",
+                        session_id, defrag_entry.running_length, dropped
+                    );
+                }
                 defrag_entry.drop_partial();
             }
             defrag_entry.discarding = false;
@@ -434,10 +437,13 @@ impl<T: StreamControlItem> StreamTx<T> {
         let slice_len = slice.len();
         if defrag_entry.running_length + slice_len > payload_capacity {
             // Larger than the payload channel: no flush can ever deliver it.
-            error!(
-                "session {} message is larger than the {} byte payload channel; discarding it",
-                session_id, payload_capacity
-            );
+            let dropped = OVERSIZE_DROPS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+            if should_log_drop(dropped) {
+                error!(
+                    "session {} message is larger than the {} byte payload channel; discarding it (drop number {}; later drops log only at powers of two)",
+                    session_id, payload_capacity, dropped
+                );
+            }
             defrag_entry.drop_partial();
             defrag_entry.discarding = !is_end;
             return;
@@ -463,5 +469,28 @@ impl<T: StreamControlItem> StreamTx<T> {
             defrag_entry.arrival = None;
             defrag_entry.finish = None;
         }
+    }
+}
+
+/// Count of messages discarded (oversize or unfinished) in this process; it limits how often the discard is logged.
+static OVERSIZE_DROPS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// True for drop numbers 1, 2, 4, 8, and so on, so a sender of oversize messages cannot flood the log.
+// ss[impl distributed.defrag-oversize]
+fn should_log_drop(drop_number: u64) -> bool {
+    drop_number.is_power_of_two()
+}
+
+#[cfg(test)]
+mod drop_log_tests {
+    use super::should_log_drop;
+
+    #[test]
+    // ss[verify distributed.defrag-oversize]
+    fn drop_log_is_logarithmic() {
+        let logged = (1..=1_000_000u64).filter(|n| should_log_drop(*n)).count();
+        assert_eq!(logged, 20, "1,000,000 drops log 20 lines");
+        assert!(should_log_drop(1) && should_log_drop(2) && !should_log_drop(3) && should_log_drop(4));
+        assert!(!should_log_drop(0));
     }
 }

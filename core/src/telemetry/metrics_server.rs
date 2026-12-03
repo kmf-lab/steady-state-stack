@@ -450,20 +450,20 @@ pub(crate) async fn async_write_all(data: BytesMut, flush: bool, mut file: std::
 }
 
 /// In-memory stream for the fuzz entry: reads the request, keeps the response.
-#[cfg(feature = "fuzzing")]
+#[cfg(any(feature = "fuzzing", test))]
 struct FuzzStream {
     input: futures::io::Cursor<Vec<u8>>,
     output: Vec<u8>,
 }
 
-#[cfg(feature = "fuzzing")]
+#[cfg(any(feature = "fuzzing", test))]
 impl futures::io::AsyncRead for FuzzStream {
     fn poll_read(mut self: Pin<&mut Self>, cx: &mut std::task::Context<'_>, buf: &mut [u8]) -> std::task::Poll<io::Result<usize>> {
         futures::io::AsyncRead::poll_read(Pin::new(&mut self.input), cx, buf)
     }
 }
 
-#[cfg(feature = "fuzzing")]
+#[cfg(any(feature = "fuzzing", test))]
 impl futures::io::AsyncWrite for FuzzStream {
     fn poll_write(mut self: Pin<&mut Self>, _cx: &mut std::task::Context<'_>, buf: &[u8]) -> std::task::Poll<io::Result<usize>> {
         self.output.extend_from_slice(buf);
@@ -482,7 +482,7 @@ impl futures::io::AsyncWrite for FuzzStream {
 /// The disk write of `logs/graph.dot` is disabled, so a fuzz run does not write files.
 // ss[impl verify.process.fuzz+4]
 // ss[impl telemetry.builtin-server+2]
-#[cfg(feature = "fuzzing")]
+#[cfg(any(feature = "fuzzing", test))]
 pub(crate) fn fuzz_serve_request(request: &[u8]) -> Vec<u8> {
     let state = Arc::new(RwLock::new(MetricState {
         doc: Bytes::from_static(b"digraph G {}"),
@@ -500,6 +500,9 @@ pub(crate) fn fuzz_serve_request(request: &[u8]) -> Vec<u8> {
 // ss[impl telemetry.builtin-server+2]
 #[path = "metrics_server_tests.rs"]
 mod metrics_server_tests;
+
+#[path = "metrics_server_security_tests.rs"]
+mod metrics_server_security_tests;
 
 #[cfg(test)]
 // ss[impl telemetry.builtin-server+2]

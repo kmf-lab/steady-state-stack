@@ -185,4 +185,13 @@ mod tests {
             assert_eq!(telemetry_server_ip(), "127.0.0.1");
         }
     }
+
+    #[test]
+    // ss[verify telemetry.builtin-server+2]
+    fn telemetry_bind_default_is_pinned() {
+        // Pinned on purpose: the default listens on all interfaces. See docs/THREAT-MODEL.md,
+        // finding TM-1. Changing it is a product decision for the owner; update the threat model with it.
+        assert_eq!(DEFAULT_TELEMETRY_SERVER_IP, "0.0.0.0");
+        assert_eq!(DEFAULT_TELEMETRY_SERVER_PORT, 9900);
+    }
 }
