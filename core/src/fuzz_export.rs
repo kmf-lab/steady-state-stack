@@ -142,7 +142,8 @@ pub struct AeronFragment {
 /// - In each session, the first fragment of a message has the begin flag, and no
 ///   later fragment of that message has it.
 /// - No fragment is empty or larger than one item of payload room.
-/// - No message is larger than the payload channel.
+/// - No message is larger than the payload channel minus one item. The subscriber stops
+///   polling when less than one item of room is left, so a larger message cannot finish.
 ///
 /// The function panics if the stream stalls, loses bytes, or mixes sessions.
 // ss[impl verify.process.fuzz+4]
@@ -152,7 +153,10 @@ pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
     use std::time::Instant;
     const ITEMS: usize = 4;
     const BYTES_PER_ITEM: usize = 32;
-    const MSG_MAX: usize = ITEMS * BYTES_PER_ITEM;
+    // One item of room stays free: the subscriber stops polling when less than one
+    // item of payload room is left, so a message that fills the channel to within
+    // one item cannot be completed. Keep messages at most this large.
+    const MSG_MAX: usize = (ITEMS - 1) * BYTES_PER_ITEM;
 
     let mut graph = crate::GraphBuilder::for_testing().build(());
     let (lazy_tx, lazy_rx) = graph
