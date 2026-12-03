@@ -1,3 +1,4 @@
+//! Holds the stage-manager lock so a test can drive the graph backplane.
 // ss[related philosophy.structural-hierarchy]
 use super::deps::*;
 
