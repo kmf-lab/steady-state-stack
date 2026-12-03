@@ -1,12 +1,12 @@
 {
-  "scored_at": "2026-09-17T15:57:16Z",
-  "git_sha": "3fcdfd5",
-  "crate_version": "0.3.1",
-  "file": "core_tx_stream.rs",
-  "caught": 308,
+  "scored_at": "2026-12-03T00:22:22Z",
+  "git_sha": "3d08bb8",
+  "crate_version": "0.4.0",
+  "file": "examine_globs",
+  "caught": 381,
   "missed": 0,
-  "timeout": 8,
-  "unviable": 32,
+  "timeout": 9,
+  "unviable": 36,
   "kill_rate_pct": 100.0,
   "formula": "(caught + timeout) / (caught + timeout + missed)"
 }
