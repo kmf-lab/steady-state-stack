@@ -7,6 +7,7 @@
 # Optional environment:
 #   SS_SKIP_FUZZ=1          Exit 0 without running (no nightly/clang, or release skip).
 #   SS_FUZZ_SECONDS=60      libFuzzer -max_total_time per target (default 60).
+#   SS_FUZZ_UNIT_TIMEOUT=30 libFuzzer -timeout per input in seconds (default 30). A slower input is a hang: it fails the run and leaves an artifact.
 #                           Use 20 for a local smoke.
 #   SS_FUZZ_TARGETS         Space-separated target list (default: all twelve; dot_project_model runs in cargo-steady-state/fuzz).
 #
@@ -75,7 +76,7 @@ for target in ${SS_FUZZ_TARGETS}; do
   echo "---------------------------------------------------------------------------------"
   echo "fuzz target: ${target}  (-max_total_time=${SS_FUZZ_SECONDS})"
   start_ns="$(date +%s%N)"
-  if cargo +nightly fuzz run "${target}" -- -max_total_time="${SS_FUZZ_SECONDS}" -verbosity=0; then
+  if cargo +nightly fuzz run "${target}" -- -max_total_time="${SS_FUZZ_SECONDS}" -timeout="${SS_FUZZ_UNIT_TIMEOUT:-30}" -verbosity=0; then
     end_ns="$(date +%s%N)"
     elapsed_s="$(( (end_ns - start_ns) / 1000000000 ))"
     echo "PASS ${target}  (~${elapsed_s}s wall)"
