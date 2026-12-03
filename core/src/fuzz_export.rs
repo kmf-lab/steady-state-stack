@@ -141,11 +141,13 @@ pub struct AeronFragment {
 /// The input follows the Aeron contract that the subscriber relies on:
 /// - In each session, the first fragment of a message has the begin flag, and no
 ///   later fragment of that message has it.
-/// - No fragment is empty or larger than one item of payload room.
-/// - No message is larger than the payload channel minus one item. The subscriber stops
-///   polling when less than one item of room is left, so a larger message cannot finish.
+/// - No fragment is empty. A fragment can be larger than one item, because Aeron cuts
+///   fragments at the MTU and not at the bytes per item.
+/// - A message can be up to one item larger than the payload channel. Each message that
+///   fits in the payload channel must arrive complete. Each larger message must be
+///   discarded, and the messages after it must still arrive.
 ///
-/// The function panics if the stream stalls, loses bytes, or mixes sessions.
+/// The function panics if the stream stalls, loses bytes, cuts a message, or mixes sessions.
 // ss[impl verify.process.fuzz+4]
 // ss[impl distributed.aqueduct-stream]
 pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
@@ -153,10 +155,10 @@ pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
     use std::time::Instant;
     const ITEMS: usize = 4;
     const BYTES_PER_ITEM: usize = 32;
-    // One item of room stays free: the subscriber stops polling when less than one
-    // item of payload room is left, so a message that fills the channel to within
-    // one item cannot be completed. Keep messages at most this large.
-    const MSG_MAX: usize = (ITEMS - 1) * BYTES_PER_ITEM;
+    // The largest message that fits in the payload channel.
+    const MSG_FITS: usize = ITEMS * BYTES_PER_ITEM;
+    // Messages up to one item larger are in the input too, to prove that they are discarded.
+    const MSG_MAX: usize = MSG_FITS + BYTES_PER_ITEM;
 
     let mut graph = crate::GraphBuilder::for_testing().build(());
     let (lazy_tx, lazy_rx) = graph
@@ -179,7 +181,7 @@ pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
 
     for frag in fragments {
         let pending = open.get(&frag.session).map_or(0, Vec::len);
-        let len = frag.payload.len().min(BYTES_PER_ITEM).min(MSG_MAX - pending);
+        let len = frag.payload.len().min(MSG_MAX - pending);
         if len == 0 {
             continue;
         }
@@ -198,7 +200,9 @@ pub fn aeron_fragments_reassemble(fragments: &[AeronFragment]) {
         buf.extend_from_slice(slice);
         if is_end {
             let done = std::mem::take(buf);
-            expected.entry(frag.session).or_default().extend_from_slice(&done);
+            if done.len() <= MSG_FITS {
+                expected.entry(frag.session).or_default().extend_from_slice(&done);
+            }
         }
     }
     for _ in 0..64 {
