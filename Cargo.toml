@@ -5,6 +5,10 @@ members = [
 ]
 resolver = "2"
 
+# Local fix for the aeron conductor mutex starvation, see vendor/aeron/STEADY_STATE_PATCH.md
+[patch.crates-io]
+aeron = { path = "vendor/aeron" }
+
 [profile.release]
 opt-level = "z"
 lto = true

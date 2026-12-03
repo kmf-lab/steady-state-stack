@@ -410,4 +410,36 @@ mod aeron_publish_graph_tests {
         assert!(graph.block_until_stopped(Duration::from_secs(25)).is_ok());
         });
 }
+
+    /// Regression: the Aeron client conductor must not hold its lock while it idles.
+    /// With the upstream `aeron` 0.2.0 loop, one `add_exclusive_publication` call waited
+    /// 0.2 s to 10 s on an idle machine, so a publish actor could not see a stop request.
+    /// The test skips when no media driver runs. It needs the patched copy in `vendor/aeron`.
+    #[test]
+    // ss[verify distributed.subscribe-publish]
+    fn test_aeron_client_calls_are_not_starved_by_conductor() {
+        let graph = GraphBuilder::for_testing().build(());
+        let Some(aeron) = graph.aeron_media_driver() else {
+            return;
+        };
+        let mut worst = Duration::ZERO;
+        for n in 0..12 {
+            let started = std::time::Instant::now();
+            {
+                let mut client = crate::core_exec::block_on(aeron.lock());
+                let channel = AeronConfig::new()
+                    .with_media_type(MediaType::Ipc)
+                    .use_ipc()
+                    .build();
+                client
+                    .add_exclusive_publication(channel.cstring(), 7100 + n)
+                    .expect("driver accepts the registration");
+            }
+            worst = worst.max(started.elapsed());
+        }
+        assert!(
+            worst < Duration::from_millis(500),
+            "client call waited {worst:?} for the conductor lock"
+        );
+    }
 }
