@@ -44,6 +44,14 @@ ss[tooling.cargo-capacity-driven]
 
 ---
 
+ss[tooling.dot-reader-bound]
+
+The DOT reader MUST refuse a file whose brace depth, outside comments and quoted or HTML labels, is greater than 8. The reader MUST return an error and MUST NOT call the parser on that file. This bound exists because the DOT parser can run without returning on nested braces. All project DOT files in this repository have a brace depth of 2 or less.
+
+**Tier:** 1
+
+---
+
 ss[tooling.cargo-index-wait]
 
 For multi-lane OnEvent with no third field, codegen MUST emit `wait_for_index!`, `wait_avail_index`, and `index_wait_counts_uniform_usize`. For percent, explicit K-of-N, and full-girth OnCapacity, codegen MUST keep the deprecated `wait_*_bundle` calls.
@@ -61,3 +69,4 @@ For multi-lane OnEvent with no third field, codegen MUST emit `wait_for_index!`,
 | `tooling.cargo-bundle-codegen` | Safe bundle codegen | 0 |
 | `tooling.cargo-capacity-driven` | CapacityDriven blocks | 1 |
 | `tooling.cargo-index-wait` | Index wait emission | 1 |
+| `tooling.dot-reader-bound` | DOT reader refuses brace depth greater than 8 | 1 |

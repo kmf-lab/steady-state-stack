@@ -5,6 +5,7 @@
 mod extract_details;
 mod args;
 mod templates;
+mod dot_input;
 
 // ss[related tooling.cargo-driver-strings]
 use std::error::Error;
@@ -45,7 +46,7 @@ fn main() {
 
 // ss[related tooling.cargo-driver-strings]
 fn process_dot_file(dotfile: &str, name: &str) {
-    match ast::Graph::from_file(dotfile) {
+    match dot_input::load_dot_graph(dotfile) {
         Ok(ast) => {
             //Dot is clean now try to build the folders
             ///////////

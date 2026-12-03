@@ -9,6 +9,9 @@
 
 #[path = "../../src/templates.rs"]
 mod templates;
+#[path = "../../src/dot_input.rs"]
+mod dot_input;
+
 #[path = "../../src/extract_details.rs"]
 mod extract_details;
 
@@ -29,6 +32,9 @@ fuzz_target!(|data: &[u8]| {
     let mut file = std::fs::File::create(path).expect("create fuzz DOT file");
     file.write_all(slice).expect("write fuzz DOT file");
     drop(file);
+    if dot_input::reject_if_too_deep(&String::from_utf8_lossy(slice)).is_err() {
+        return;
+    }
     let Ok(ast) = ast::Graph::from_file(path) else {
         return;
     };

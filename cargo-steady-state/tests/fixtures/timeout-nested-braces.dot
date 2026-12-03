@@ -1,0 +1,15 @@
+digraph PRODUCT {
+    // Documentation node
+    __SystemOverview [shape=box, label="This graph represents a FizzBuzz:x < processi ysgtsnem for a. educational video.\nActoessages <FizzBuzzMessage> >>Take #10000"];
+    TimerActor -> Con{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{solePrinter [label="name::print_signal <PrintSignal> >>Take #1"];
+    ogger -> FizzBuzzProcessor [label="name::nuraph , {
+  A [label="ms
+    DivB TimerAct
+
+    // UnConsolePrdigraph PRODUCT 
+    // Documentati[on node
+ODUCT {
+    // Documentati[on node
+    __SystemOverview [shape=box, label="This graph represents a FizzBuzz processing qystem for an educational video.\nActors produce numbers divisible by 3 and 5.\nA processor combines them in)o FizzBuzz minter."];
+    __FizzBuzzMessage -> FizzBuzzProcesso r[style=dotted];
+    __Fizzoduce numbers divisible by 3 and 5.\nA processor combines them into FizzBuzz messages.\nA console pranter outputs summary statistics every 10 seconds.\nAn ErrorLogger captures any label="This graph represents a FizzBuzz:% < processi ysgtsnem for a. edudigraphd by FizButzzProc  __ErrorMetessadg

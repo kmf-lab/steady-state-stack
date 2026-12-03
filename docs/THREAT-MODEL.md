@@ -74,7 +74,8 @@ Each control points to code and a test. "Test" means a test in the repository th
 ### B3. DOT files and the command line (`cargo-steady-state`)
 - **Threat:** a crafted DOT file makes the tool crash, or puts hostile text into generated code.
 - **Controls that exist:** the DOT reader returns errors for bad input. Fuzz target `dot_project_model` runs it.
-- **Residual risk (TM-5, Low):** the tool writes names from the DOT file into generated Rust code. Treat DOT files as trusted source (assumption 4). No test asserts that hostile names are refused.
+- **Controls added 2026-12-02:** the reader refuses brace depth greater than 8 before it calls the parser (`dot_input.rs`, rule `tooling.dot-reader-bound`). The fuzz campaign of 2026-12-02 found two inputs that hung `dot-parser` 0.6.1 for more than 5 seconds (95 and 15 unclosed braces). Those inputs are now refused in well under 200 ms.
+- **Residual risk (TM-5, Low):** the tool writes names from the DOT file into generated Rust code. Treat DOT files as trusted source (assumption 4). No test asserts that hostile names are refused. A Pest hang that does not come from brace depth is still possible at depth 8 or less; no such input is known.
 
 ### B4. Persistent state files
 - **Threat:** a file that is corrupt, or changed by someone with write access.
