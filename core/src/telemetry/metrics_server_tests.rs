@@ -197,7 +197,7 @@ mod http_telemetry_tests {
     fn stand_up_test_server(addr: &str) -> (Graph, Option<String>, LazySteadyTx<DiagramData>) {
         // Step 1: Set up a minimal graph
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(500)
+            .with_telemetry_production_rate_ms(500)
             .build(());
 
         // Step 2: Start the metrics_server actor        
@@ -371,9 +371,6 @@ mod handle_request_logic_tests {
     // ss[related philosophy.structural-hierarchy]
     use std::io;
 
-    /// Serializes `TELEMETRY_SERVER_PORT` mutation across parallel unit tests.
-    static BIND_TEST_ENV_LOCK: Mutex<()> = Mutex::new(());
-
     // ss[impl telemetry.builtin-server+2]
     struct MockStream {
         read_data: Vec<u8>,
@@ -498,9 +495,9 @@ mod handle_request_logic_tests {
     #[test]
     // ss[verify telemetry.builtin-server+2]
     fn bind_to_port_finds_next_port_when_default_in_use() {
-        let _guard = BIND_TEST_ENV_LOCK
+        let _guard = crate::steady_config::TELEMETRY_ENV_LOCK
             .lock()
-            .expect("bind test env lock");
+            .unwrap_or_else(|e| e.into_inner());
         unsafe {
             std::env::remove_var("TELEMETRY_SERVER_PORT");
         }
@@ -535,9 +532,9 @@ mod handle_request_logic_tests {
     #[test]
     // ss[verify telemetry.builtin-server+2]
     fn bind_to_port_fail_fast_when_env_port_in_use() {
-        let _guard = BIND_TEST_ENV_LOCK
+        let _guard = crate::steady_config::TELEMETRY_ENV_LOCK
             .lock()
-            .expect("bind test env lock");
+            .unwrap_or_else(|e| e.into_inner());
         let hold = TcpListener::bind("127.0.0.1:0").expect("hold listener");
         let blocked_port = hold.local_addr().expect("local addr").port();
         unsafe {
@@ -558,9 +555,9 @@ mod handle_request_logic_tests {
     #[test]
     // ss[verify telemetry.builtin-server+2]
     fn bind_to_port_port_zero_single_attempt() {
-        let _guard = BIND_TEST_ENV_LOCK
+        let _guard = crate::steady_config::TELEMETRY_ENV_LOCK
             .lock()
-            .expect("bind test env lock");
+            .unwrap_or_else(|e| e.into_inner());
         unsafe {
             std::env::set_var("TELEMETRY_SERVER_PORT", "0");
         }

@@ -86,3 +86,8 @@ cargo-steady-state/fuzz/artifacts/
 cargo-steady-state/fuzz/corpus/**
 !cargo-steady-state/fuzz/corpus/**/
 !cargo-steady-state/fuzz/corpus/**/seed_*
+
+# Build and test output
+cargo_*.txt
+*.log
+*.out

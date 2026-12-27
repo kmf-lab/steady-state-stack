@@ -227,9 +227,9 @@ fn rx_bundle_memory_and_zero_count_index() {
 fn telemetry_rate_below_minimum_evaluates_debug_log() {
     let previous = log::max_level();
     log::set_max_level(log::LevelFilter::Trace);
-    let built = GraphBuilder::for_testing().with_telemtry_production_rate_ms(1);
+    let built = GraphBuilder::for_testing().with_telemetry_production_rate_ms(1);
     log::set_max_level(previous);
-    assert!(built.telemtry_production_rate_ms >= 100);
+    assert!(built.telemetry_production_rate_ms >= 100);
 }
 
 #[test]
@@ -458,7 +458,7 @@ fn rx_peek_iter_timeout_and_telemetry_drop_count() {
             .collect();
         assert_eq!(again, vec![4, 5]);
         let mut dest = [0u8; 2];
-        assert_eq!(guard.deprecated_shared_take_slice(&mut dest), 2);
+        assert_eq!(guard.shared_take_slice_counting_messages(&mut dest), 2);
         assert_eq!(dest, [4, 5]);
     });
 

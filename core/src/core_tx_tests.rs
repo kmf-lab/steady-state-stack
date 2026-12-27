@@ -716,7 +716,7 @@ fn async_take_timeout_and_slice_preserve_order() {
         Some(2)
     );
     let mut slice = [0u8; 2];
-    assert_eq!(rx.deprecated_shared_take_slice(&mut slice), 2);
+    assert_eq!(rx.shared_take_slice_counting_messages(&mut slice), 2);
     assert_eq!(slice, [3, 4]);
     assert_eq!(
         block_on(rx.shared_take_async_timeout(Some(Duration::from_millis(15)))),

@@ -11,11 +11,11 @@
 
 [package]
 edition = "2021"
-name = "aeron"
-version = "0.2.0"
+name = "steady_state_aeron"
+version = "0.2.1"
 authors = [
     "Denis Komissarov",
-    "Kirill Karbushev>",
+    "Kirill Karbushev",
     "Alexander Ostrovskiy",
     "Rafal Piotrowski",
 ]
@@ -24,7 +24,7 @@ autobins = false
 autoexamples = false
 autotests = false
 autobenches = false
-description = "Aeron client library - fast messaging over UDP on Rust"
+description = "Steady State patched fork of aeron 0.2.0, fixing conductor mutex lock starvation - fast messaging over UDP on Rust"
 readme = "README.md"
 keywords = [
     "aeron",
@@ -38,7 +38,7 @@ categories = [
     "network-programming",
 ]
 license = "Apache-2.0"
-repository = "https://github.com/rafalpiotrowski/aeron-rs"
+repository = "https://github.com/kmf-lab/steady-state-stack"
 
 [lib]
 name = "aeron"

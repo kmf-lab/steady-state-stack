@@ -18,7 +18,7 @@ pub(crate) fn try_send_all_local_telemetry<const RX_LEN: usize, const TX_LEN: us
 ) {
     // trace!("try_send_all_local_telemetry for {:?} !!!!TOP TOP TOP!!!!!!!!!!!!!!!!!!!!!!!", this.ident);
     if let Some(ref mut actor_status) = this.telemetry.state {
-        // trace!("!!! only sending actor since telemtry.state is supported !!!");
+        // trace!("!!! only sending actor since telemetry.state is supported !!!");
 
         let clear_status = 'actor_send: {
             if let Some(ref mut lock_guard) = actor_status.tx.try_lock() {

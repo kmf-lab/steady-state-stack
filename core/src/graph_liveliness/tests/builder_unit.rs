@@ -45,8 +45,8 @@ fn graph_builder_chain_sets_optional_fields() {
 #[test]
 // ss[verify graph.for-testing]
 fn graph_telemetry_rate_below_minimum_clamped_in_test_mode() {
-    let b = GraphBuilder::for_testing().with_telemtry_production_rate_ms(25);
-    assert_eq!(b.telemtry_production_rate_ms, super::super::MIN_MS_RATE);
+    let b = GraphBuilder::for_testing().with_telemetry_production_rate_ms(25);
+    assert_eq!(b.telemetry_production_rate_ms, super::super::MIN_MS_RATE);
 }
 
 #[test]
@@ -56,7 +56,7 @@ fn graph_builder_extended_chain_sets_graph_fields() {
         .with_bundle_floor_size(77)
         .with_aggregation_threshold(88)
         .with_telemetry_metric_features(true)
-        .with_telemtry_production_rate_ms(200)
+        .with_telemetry_production_rate_ms(200)
         .with_telemetry_colors("#111111", "#222222")
         .with_shutdown_barrier(3);
     let g = Graph::internal_new((), b);
@@ -75,7 +75,7 @@ fn graph_builder_extended_chain_sets_graph_fields() {
 fn graph_telemetry_rate_respects_minimum_when_telemetry_on() {
     let b = GraphBuilder::for_testing()
         .with_telemetry_metric_features(true)
-        .with_telemtry_production_rate_ms(50);
+        .with_telemetry_production_rate_ms(50);
     let g = Graph::internal_new((), b);
     assert_eq!(g.telemetry_production_rate_ms, super::super::MIN_MS_RATE);
 }
@@ -143,3 +143,26 @@ fn graph_builder_empty_pipeline_names_clears_allowlist() {
 // ss[verify philosophy.cooperative-liveliness]
 // ss[verify actor.is-running-loop]
 // ss[verify actor.shutdown-veto]
+
+#[test]
+#[allow(deprecated)]
+// ss[verify graph.for-testing]
+fn deprecated_with_telemtry_production_rate_ms_forwards_identically() {
+    for requested in [0_u64, 25, 50, 99, 100, 200, 5000] {
+        let old = GraphBuilder::for_testing().with_telemtry_production_rate_ms(requested);
+        let new = GraphBuilder::for_testing().with_telemetry_production_rate_ms(requested);
+        assert_eq!(
+            old.telemetry_production_rate_ms, new.telemetry_production_rate_ms,
+            "deprecated alias diverged for requested rate {requested}ms"
+        );
+    }
+    let old = GraphBuilder::for_testing()
+        .with_telemetry_metric_features(true)
+        .with_telemtry_production_rate_ms(250);
+    let new = GraphBuilder::for_testing()
+        .with_telemetry_metric_features(true)
+        .with_telemetry_production_rate_ms(250);
+    assert_eq!(old.telemetry_production_rate_ms, 250);
+    assert_eq!(old.telemetry_production_rate_ms, new.telemetry_production_rate_ms);
+    assert_eq!(old.telemetry_metric_features, new.telemetry_metric_features);
+}

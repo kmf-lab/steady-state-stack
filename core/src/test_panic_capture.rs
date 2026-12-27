@@ -46,7 +46,7 @@ mod simple_graph_test {
         // Special test graph which does NOT fail fast but instead shows the prod behavior of restarting actors.
         let mut graph = GraphBuilder::for_testing()
             .with_block_fail_fast()
-            .with_telemtry_production_rate_ms(100)
+            .with_telemetry_production_rate_ms(100)
             .with_telemetry_metric_features(true)
             .build(());
 

@@ -376,7 +376,7 @@ impl Graph {
             oneshot_shutdown_vec,
             backplane: Arc::new(Mutex::new(builder.backplane)),
             telemetry_production_rate_ms: if builder.telemetry_metric_features {
-                builder.telemtry_production_rate_ms
+                builder.telemetry_production_rate_ms
             } else {
                 0u64
             },

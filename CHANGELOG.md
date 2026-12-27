@@ -4,6 +4,29 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 0.4.1 (2026-12-26)
+
+### Release & dependency fixes
+
+- Packaged the vendored Aeron lock-starvation fix as `steady_state_aeron` `0.2.1` (still exporting `[lib] name = "aeron"`), pointed `core/Cargo.toml` at it via package alias, and removed `[patch.crates-io]` from the workspace root so crates.io users receive the fix automatically. Added the upstream Apache-2.0 `vendor/aeron/LICENSE` and removed cargo unpack leftovers.
+- Pinned `ringbuf = "=0.6.0"` in `core/Cargo.toml` so fresh installs and `cargo update` do not pull `ringbuf 0.6.1`, which breaks `async-ringbuf 0.4.0` (`R: Clone` not satisfied).
+
+### API & internal cleanup
+
+- Added `GraphBuilder::with_telemetry_production_rate_ms` and deprecated the misspelled `with_telemtry_production_rate_ms` (`since = "0.4.1"`), migrating all in-tree callers and examples.
+- Migrated `core/src/distributed/aeron_publish_bundle.rs` from `wait_avail_bundle` to `wait_avail_index`.
+- Renamed internal `deprecated_shared_take_slice` to `shared_take_slice_counting_messages`.
+
+### Build, test reliability & docs
+
+- `core/build.rs` now builds warning-free by default; set `SS_SHOW_SPONSOR_BANNER=1` to display the sponsor banner during compilation.
+- Fixed a parallel `cargo test -p steady_state --lib` deadlock in `metadata_registry_populated_by_eager_channel_build` (re-entrant `parking_lot::RwLock::read()` on `METADATA_REGISTRY` when a parallel test waited on `write()`) and unified `TELEMETRY_ENV_LOCK` across `steady_config.rs`, `telemetry/setup.rs`, and `telemetry/metrics_server_tests.rs`.
+- `cargo-steady-state` codegen integration tests now treat `sccache` as optional (no longer running `cargo install sccache` during `cargo test`), serialize `test_run` working-directory setup, and share `test_run/.target` across generated test projects.
+- Workspace: excluded vendor/aeron from the root workspace with exclude = ["vendor/aeron"]. Pointing core at it as a path dependency made it an implicit workspace member, so cargo nextest run --workspace also ran its upstream counters and publish_subscribe integration tests, which spawn aeronmd and fail without a media driver.
+- Repo hygiene: removed 5 committed build/test log files (`cargo_build_release.txt`, `cargo_test.txt`, `cargo_test_phase5.txt`, `core/june25.txt`, `core/june27.txt`) and ignored `cargo_*.txt`, `*.log`, and `*.out`.
+- Updated `README.md`, `core/README.md`, `core/src/lib.rs`, `docs/getting_started.md`, and `docs/spec/` to `0.4.1` / MSRV `1.95+` with a sharper front-page overview, 2-minute quickstart, and live telemetry visual.
+
+
 ### Publish and codegen
 
 - `core/build.rs` writes rendered `index.html` and `webworker.js` only under `OUT_DIR`. `cargo publish` no longer sees a modified source tree. Set `SS_WRITE_TELEMETRY_STATIC=1` if you also want the committed copies under `static/telemetry/` refreshed.

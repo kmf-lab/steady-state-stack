@@ -111,7 +111,7 @@ ss_proptest! {
         cap in 2usize..16,
     ) {
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(40)
+            .with_telemetry_production_rate_ms(40)
             .build(());
         let (tx, _rx) = graph.channel_builder().with_capacity(cap).build_channel::<i32>();
         for _ in 0..cap {
@@ -139,7 +139,7 @@ ss_proptest! {
         rate_ms in 10u64..80,
     ) {
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(rate_ms)
+            .with_telemetry_production_rate_ms(rate_ms)
             .build(());
         let (tx, rx) = graph.channel_builder().with_capacity(8).build_channel::<i32>();
         let shadow = graph.new_testing_test_monitor("spot_relay");
@@ -256,7 +256,7 @@ ss_proptest! {
         rate_ms in 10u64..80,
     ) {
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(rate_ms)
+            .with_telemetry_production_rate_ms(rate_ms)
             .build(());
         graph.start();
         graph.request_shutdown();

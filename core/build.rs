@@ -95,8 +95,8 @@ const TELEMETRY_SERVICE: bool = false;
 
 // ss[impl platform.ringbuf-pin]
 fn main() {
-    let quiet = env::var("SS_QUIET_BUILD").is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
-    if !quiet {
+    let show_sponsor = env::var("SS_SHOW_SPONSOR_BANNER").is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+    if show_sponsor {
         println!("cargo:warning=########### Community support needed ###########################");
         println!("cargo:warning=Please Sponsor Steady_State: https://github.com/sponsors/kmf-lab");
         println!("cargo:warning=################################################################");

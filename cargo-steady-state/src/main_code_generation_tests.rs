@@ -4,6 +4,7 @@
 //! Invariant: this file is the body of `code_generation_tests`; `super` is the parent module.
 
 use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
 use std::{env, fs};
 // ss[related tooling.cargo-driver-strings]
 use flexi_logger::{LogSpecBuilder, Logger};
@@ -50,26 +51,7 @@ fn build_and_parse(
                 &level
             );
         }
-        //ensure test_run folder exists and we are in the right place
-        let current_dir = env::current_dir().expect("Failed to get current directory");
-
-        //move to our test_run folder to ensure we do not generate test code on top of our self
-        let ok = current_dir.ends_with("test_run")
-            || match env::set_current_dir("test_run") {
-                Ok(_) => true,
-                Err(_) => {
-                    let working_path = PathBuf::from("test_run");
-                    if let Err(e) = fs::create_dir_all(&working_path) {
-                        error!("Failed to create test_run directory: {}", e);
-                        panic!("Failed to change directory to test_run: {}", e);
-                    }
-                    if let Err(e) = env::set_current_dir("test_run") {
-                        error!("Failed to change directory to test_run: {}", e);
-                        panic!("Failed to change directory to test_run: {}", e);
-                    }
-                    true
-                }
-            };
+        let ok = ensure_test_run_cwd();
 
         if ok {
             let current_dir = env::current_dir().expect("Failed to get current directory");
@@ -92,7 +74,6 @@ fn build_and_parse(
             println!(
                 "____________________________________________________________-----------------------------------------------------------"
             );
-            do_cargo_cache_install(test_name);
             println!(
                 "============================================================-----------------------------------------------------------"
             );
@@ -143,43 +124,41 @@ fn rewrite_generated_cargo_toml_for_local_core(test_name: &str) {
         .unwrap_or_else(|e| panic!("Failed to write {}: {}", cargo_toml.display(), e));
 }
 
+static TEST_RUN_CWD_LOCK: Mutex<()> = Mutex::new(());
+static SCCACHE_AVAILABLE: OnceLock<bool> = OnceLock::new();
+
 // ss[related tooling.cargo-driver-strings]
-fn do_cargo_cache_install(test_name: &str) {
-    let build_me = PathBuf::from(test_name);
-    let build_me_absolute = env::current_dir()
-        .unwrap()
-        .join(build_me)
-        .canonicalize()
-        .unwrap();
-
-    // Check if sccache is already installed and executable
-    let sccache_check = Command::new("sccache")
-        .arg("--version")
-        .stdout(Stdio::null()) // Suppress stdout for the version check
-        .stderr(Stdio::null()) // Suppress stderr for the version check
-        .status();
-
-    match sccache_check {
-        Ok(status) if status.success() => {
-            // sccache is already installed and returned a successful version check
-            println!("sccache is already installed, skipping installation.");
-        }
-        _ => {
-            // sccache is not installed or failed the version check, proceed with installation
-            println!("sccache not found or not working, installing...");
-            let mut output_child = Command::new("cargo")
-                .arg("install")
-                .arg("sccache")
-                .current_dir(build_me_absolute.clone())
-                .stdout(Stdio::inherit()) // Print stdout directly to terminal
-                .stderr(Stdio::inherit()) // Print stderr directly to terminal
-                .spawn()
-                .expect("failed to execute process");
-
-            let output = output_child.wait().expect("failed to wait on child");
-            assert!(output.success(), "Failed to install sccache");
-        }
+fn ensure_test_run_cwd() -> bool {
+    let _guard = TEST_RUN_CWD_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let current_dir = env::current_dir().expect("Failed to get current directory");
+    if current_dir.ends_with("test_run") {
+        return true;
     }
+    if env::set_current_dir("test_run").is_ok() {
+        return true;
+    }
+    let working_path = PathBuf::from("test_run");
+    if let Err(e) = fs::create_dir_all(&working_path) {
+        error!("Failed to create test_run directory: {}", e);
+        panic!("Failed to create test_run directory: {}", e);
+    }
+    if let Err(e) = env::set_current_dir("test_run") {
+        error!("Failed to change directory to test_run: {}", e);
+        panic!("Failed to change directory to test_run: {}", e);
+    }
+    true
+}
+
+// ss[related tooling.cargo-driver-strings]
+fn sccache_available() -> bool {
+    *SCCACHE_AVAILABLE.get_or_init(|| {
+        Command::new("sccache")
+            .arg("--version")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    })
 }
 #[cfg(not(windows))]
 // ss[related tooling.cargo-driver-strings]
@@ -198,15 +177,23 @@ fn do_cargo_build_of_generated_code(test_name: &str) {
     let cargo_actor = if cfg!(windows) { "check" } else { "build" };
 
     // Execute the cargo command and capture its output
-    let output = Command::new("cargo")
-        .arg(cargo_actor) // Use "check" on Windows, "build" elsewhere
+    let shared_target_dir = build_me_absolute
+        .parent()
+        .unwrap_or(&build_me_absolute)
+        .join(".target");
+    let mut cmd = Command::new("cargo");
+    cmd.arg(cargo_actor) // Use "check" on Windows, "build" elsewhere
         .arg("--verbose") // Keep verbose output for detailed information
         .arg("--manifest-path")
         .arg(build_me_absolute.join("Cargo.toml").to_str().unwrap()) // Path to Cargo.toml
+        .env("CARGO_TARGET_DIR", &shared_target_dir)
         .current_dir(build_me_absolute.clone()) // Set the working directory
-        .env("RUSTC_WRAPPER", "sccache") // Use sccache for compiler caching (still works with check)
         .stdout(Stdio::piped()) // Capture stdout instead of inheriting it
-        .stderr(Stdio::piped()) // Capture stderr instead of inheriting it
+        .stderr(Stdio::piped()); // Capture stderr instead of inheriting it
+    if sccache_available() {
+        cmd.env("RUSTC_WRAPPER", "sccache");
+    }
+    let output = cmd
         .spawn()
         .expect("failed to execute process")
         .wait_with_output()
@@ -240,16 +227,22 @@ fn do_cargo_test_of_generated_code(test_name: &str) {
         .canonicalize()
         .unwrap();
     ////
-    let mut output_child = Command::new("cargo")
-        .arg("test")
+    let shared_target_dir = build_me_absolute
+        .parent()
+        .unwrap_or(&build_me_absolute)
+        .join(".target");
+    let mut cmd = Command::new("cargo");
+    cmd.arg("test")
         .arg("--manifest-path")
         .arg(build_me_absolute.join("Cargo.toml").to_str().unwrap()) // Ensure this path points to your generated Cargo.toml
-        .env("RUSTC_WRAPPER", "sccache")
+        .env("CARGO_TARGET_DIR", &shared_target_dir)
         .current_dir(build_me_absolute.clone())
         .stdout(Stdio::inherit()) // This line ensures that stdout from the command is printed directly to the terminal
-        .stderr(Stdio::inherit()) // This line ensures that stderr is also printed directly to the terminal
-        .spawn()
-        .expect("failed to execute process");
+        .stderr(Stdio::inherit()); // This line ensures that stderr is also printed directly to the terminal
+    if sccache_available() {
+        cmd.env("RUSTC_WRAPPER", "sccache");
+    }
+    let mut output_child = cmd.spawn().expect("failed to execute process");
     let output = output_child.wait().expect("failed to wait on child");
 
     assert!(output.success());

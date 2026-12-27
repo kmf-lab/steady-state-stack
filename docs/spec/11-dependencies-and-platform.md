@@ -8,7 +8,7 @@
 
 ss[platform.ringbuf-pin]
 
-`ringbuf` MUST stay aligned with `async-ringbuf` (currently `ringbuf` 0.5.2 + `async-ringbuf` 0.3.9); bumping one without the other is MUST NOT in a single change.
+`ringbuf` MUST stay aligned with `async-ringbuf` (currently `ringbuf` 0.6.0 + `async-ringbuf` 0.4.0); bumping one without the other is MUST NOT in a single change.
 
 **Tier:** 0
 
@@ -42,7 +42,7 @@ Gate B llvm-cov line percent MUST exclude live Aeron/aqueduct integration and `s
 
 | ID | Summary | Tier |
 |----|---------|------|
-| `platform.ringbuf-pin` | ringbuf 0.4 pin | 0 |
+| `platform.ringbuf-pin` | ringbuf 0.6.0 pin | 0 |
 | `platform.executor-features` | Bare-metal block_on; optional tokio reactor | 0 |
 | `platform.coverage-merge` | Merged LCOV | 1 |
 | `platform.aeron-out-of-scope-coverage` | Coverage exclusions | 2 |

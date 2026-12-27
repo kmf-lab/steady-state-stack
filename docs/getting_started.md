@@ -10,7 +10,7 @@ This guide walks you through your first actor graph — from installation to see
 
 ## Prerequisites
 
-- Rust **1.75+** (stable)
+- Rust **1.95+** (stable)
 - Cargo
 - (Optional) An Aeron media driver if you plan to use distributed features.
 
@@ -22,7 +22,7 @@ Add Steady State to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-steady_state = "0.2"
+steady_state = "0.4.1"
 ```
 
 The default build uses **OS threads** (SOLO / TROUP) and `futures::executor::block_on` on those threads. No Tokio, nuclei, or async-std is required.
@@ -31,7 +31,7 @@ To use Tokio I/O types inside an actor (`tokio::net`, `tokio::time`), enable the
 
 ```toml
 [dependencies]
-steady_state = { version = "0.2", features = ["tokio"] }
+steady_state = { version = "0.4.1", features = ["tokio"] }
 tokio = { version = "1", features = ["net", "time", "io-util"] }
 ```
 

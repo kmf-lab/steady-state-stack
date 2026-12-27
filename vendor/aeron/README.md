@@ -1,3 +1,16 @@
+> **Modified fork:** `steady_state_aeron` 0.2.1 is the Steady State project's patched fork of
+> `aeron` 0.2.0 from [rafalpiotrowski/aeron-rs](https://github.com/rafalpiotrowski/aeron-rs)
+> (commit `a99fc8c`). It fixes conductor mutex lock starvation by releasing the conductor
+> mutex before the idle sleep. The original work is Copyright 2020 UT OVERSEAS INC and is
+> licensed under the Apache License, Version 2.0. See [STEADY_STATE_PATCH.md](STEADY_STATE_PATCH.md)
+> for the changes and [LICENSE](LICENSE) for the license.
+>
+> To keep using the `aeron::` crate name, depend on it as:
+>
+> ```toml
+> aeron = { package = "steady_state_aeron", version = "0.2.1" }
+> ```
+
 # Aeron client written in Rust
 
 [![Crates.io](https://img.shields.io/crates/v/aeron-rs)](https://crates.io/crates/aeron-rs)

@@ -123,6 +123,9 @@ fn metadata_registry_populated_by_eager_channel_build() {
     );
     assert_eq!(reg.get(&tx_key).unwrap().capacity, 32);
     assert_eq!(reg.get(&rx_key).unwrap().capacity, 32);
+    // Drop the read guard before calling meta_data() (which also acquires METADATA_REGISTRY.read());
+    // parking_lot::RwLock is writer-preferring, so re-entrant read() deadlocks if any parallel thread awaits write().
+    drop(reg);
 
     // Telemetry uses lock-free registry lookup; must not fall back to default metadata.
     assert_eq!(tx.meta_data().capacity, 32);

@@ -29,7 +29,7 @@ pub struct GraphBuilder {
     pub(crate) backplane: Option<StageManager>,
     /// THE rate at which telemetry data is produced, in milliseconds.
     // ss[related philosophy.structural-hierarchy]
-    pub(crate) telemtry_production_rate_ms: u64,
+    pub(crate) telemetry_production_rate_ms: u64,
     /// An optional hex color for the telemetry top bar.
     // ss[related philosophy.structural-hierarchy]
     pub(crate) telemetry_colors: Option<(String, String)>,
@@ -95,7 +95,7 @@ impl GraphBuilder {
             is_for_testing: false,
             telemetry_metric_features: crate::steady_config::TELEMETRY_SERVER,
             backplane: None,
-            telemtry_production_rate_ms: MIN_MS_RATE,
+            telemetry_production_rate_ms: MIN_MS_RATE,
             telemetry_colors: None,
             shutdown_barrier: None,
             default_stack_size: None,
@@ -129,7 +129,7 @@ impl GraphBuilder {
             is_for_testing: false,
             telemetry_metric_features: false,
             backplane: None,
-            telemtry_production_rate_ms: MIN_MS_RATE,
+            telemetry_production_rate_ms: MIN_MS_RATE,
             telemetry_colors: None,
             shutdown_barrier: None,
             default_stack_size: Some(LAMBDA_DEFAULT_STACK_SIZE),
@@ -158,7 +158,7 @@ impl GraphBuilder {
             is_for_testing: true,
             telemetry_metric_features: false,
             backplane: Some(StageManager::default()),
-            telemtry_production_rate_ms: MIN_MS_RATE,
+            telemetry_production_rate_ms: MIN_MS_RATE,
             telemetry_colors: None,
             shutdown_barrier: None,
             default_stack_size: None,
@@ -230,10 +230,10 @@ impl GraphBuilder {
     ///
     /// A new `GraphBuilder` instance with the updated telemetry rate.
     // ss[related graph.for-testing]
-    pub fn with_telemtry_production_rate_ms(&self, ms: u64) -> Self {
+    pub fn with_telemetry_production_rate_ms(&self, ms: u64) -> Self {
         let mut result = self.clone();
         if ms >= MIN_MS_RATE {
-            result.telemtry_production_rate_ms = ms;
+            result.telemetry_production_rate_ms = ms;
         } else {
             if cfg!(test) {
                 debug!(
@@ -246,9 +246,19 @@ impl GraphBuilder {
                     MIN_MS_RATE, MIN_MS_RATE
                 );
             }
-            result.telemtry_production_rate_ms = MIN_MS_RATE;
+            result.telemetry_production_rate_ms = MIN_MS_RATE;
         }
         result
+    }
+
+    /// Deprecated misspelling of [`GraphBuilder::with_telemetry_production_rate_ms`].
+    ///
+    /// Forwards unchanged to [`GraphBuilder::with_telemetry_production_rate_ms`]; kept for
+    /// source compatibility in the 0.4.x line.
+    #[deprecated(since = "0.4.1", note = "Use with_telemetry_production_rate_ms instead")]
+    // ss[related graph.for-testing]
+    pub fn with_telemtry_production_rate_ms(&self, ms: u64) -> Self {
+        self.with_telemetry_production_rate_ms(ms)
     }
 
     /// Sets the telemetry top bar colors (primary and secondary hex strings).

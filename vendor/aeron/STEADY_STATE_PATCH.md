@@ -1,13 +1,22 @@
-# Local patch of the `aeron` crate
+# steady_state_aeron: patched fork of the `aeron` crate
 
-Upstream: `aeron` 0.2.0 (Apache-2.0), crates.io. This copy is used through `[patch.crates-io]`
-in the workspace `Cargo.toml`.
+Upstream: `aeron` 0.2.0 (Apache-2.0), from https://github.com/rafalpiotrowski/aeron-rs
+at commit `a99fc8c7899e8d8c2428d217cbe4aae88c9b2661`. Original copyright: Copyright 2020
+UT OVERSEAS INC. The original authors are listed in `Cargo.toml`, and the full license is
+in `LICENSE`.
 
-Change: `src/concurrent/agent_runner.rs`, `AgentRunner::run`. The upstream code locked the
-conductor mutex in the `match` scrutinee, so the guard lived through the idle sleep. The
-conductor thread held the lock for nearly all of its time. Client calls such as
-`add_exclusive_publication` waited from 0.2 s to 10 s on an idle machine. The patch ends the
-guard before the idle sleep.
+Modified by the Steady State project (https://github.com/kmf-lab/steady-state-stack).
+This fork is packaged as `steady_state_aeron` 0.2.1. `steady_state` depends on it under the
+name `aeron`, so existing `aeron::` imports are unchanged.
 
-Remove this copy when a released `aeron` (or the project fork) contains the same change.
-Published `steady_state` crates ignore `[patch]`, so downstream users need the upstream fix.
+Changes:
+
+- `src/concurrent/agent_runner.rs`, `AgentRunner::run`. The upstream code locked the
+  conductor mutex in the `match` scrutinee, so the guard lived through the idle sleep. The
+  conductor thread held the lock for nearly all of its time. Client calls such as
+  `add_exclusive_publication` waited from 0.2 s to 10 s on an idle machine. The patch ends the
+  guard before the idle sleep.
+- `src/lib.rs`: added `#![allow(warnings)]` for warnings inherited from upstream.
+- Packaging: renamed the crate, updated its metadata, and added this notice and the license.
+
+Licensed under the Apache License, Version 2.0. See `LICENSE`.

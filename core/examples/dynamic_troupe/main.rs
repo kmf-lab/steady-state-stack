@@ -54,7 +54,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Keep telemetry so users can open http://127.0.0.1:9900; budget accounts for it.
     let mut graph = GraphBuilder::for_production()
         .with_pack_slots(args.slots)
-        .with_telemtry_production_rate_ms(200)
+        .with_telemetry_production_rate_ms(200)
         .build(args.clone());
 
     build_graph(&mut graph, args.beats);

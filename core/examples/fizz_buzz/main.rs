@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !systemd_command {
 
         let mut graph = build_graph(GraphBuilder::for_production()
-                                    .with_telemtry_production_rate_ms(200)
+                                    .with_telemetry_production_rate_ms(200)
                                     .with_shutdown_barrier(2)
                                     .build(opt.clone()) );
         graph.start();

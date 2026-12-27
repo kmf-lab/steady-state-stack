@@ -19,7 +19,7 @@ ss_proptest! {
         cap in 2usize..16,
     ) {
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(40)
+            .with_telemetry_production_rate_ms(40)
             .build(());
         let (_tx, rx) = graph.channel_builder().with_capacity(cap).build_channel::<i32>();
         let shadow = graph.new_testing_test_monitor("wait_avail_dirty");
@@ -42,7 +42,7 @@ ss_proptest! {
         rate_ms in 20u64..80,
     ) {
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(rate_ms)
+            .with_telemetry_production_rate_ms(rate_ms)
             .build(());
         let (_tx, rx) = graph.channel_builder().with_capacity(cap).build_channel::<i32>();
         let shadow = graph.new_testing_test_monitor("wait_avail_delay");
@@ -91,7 +91,7 @@ ss_proptest! {
         rate_ms in 10u64..60,
     ) {
         let mut graph = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(rate_ms)
+            .with_telemetry_production_rate_ms(rate_ms)
             .build(());
         graph.start();
         let shadow = graph.new_testing_test_monitor("wait_shut_dirty");

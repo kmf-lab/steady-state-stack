@@ -49,7 +49,7 @@ impl ThreadProbe {
 fn dynamic_troupe_kruskal_two_slots() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = GraphBuilder::for_testing()
         .with_pack_slots(2)
-        .with_telemtry_production_rate_ms(0)
+        .with_telemetry_production_rate_ms(0)
         .build(());
 
     let probe_a = Arc::new(ThreadProbe::default());
@@ -163,7 +163,7 @@ fn dynamic_troupe_kruskal_two_slots() -> Result<(), Box<dyn std::error::Error>> 
 // ss[verify troupe.dynamic-no-incidence-fallback+2]
 fn dynamic_troupe_for_testing_defaults_one_slot() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = GraphBuilder::for_testing()
-        .with_telemtry_production_rate_ms(0)
+        .with_telemetry_production_rate_ms(0)
         .build(());
     assert_eq!(graph.pack_slots, Some(1));
 
@@ -221,7 +221,7 @@ fn dynamic_troupe_for_testing_defaults_one_slot() -> Result<(), Box<dyn std::err
 fn packed_actor_panic_stays_on_same_thread() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = GraphBuilder::for_testing()
         .with_pack_slots(1)
-        .with_telemtry_production_rate_ms(0)
+        .with_telemetry_production_rate_ms(0)
         .build(());
     let probe = Arc::new(ThreadProbe::default());
     let mut bag = graph.dynamic_troupe();
@@ -301,7 +301,7 @@ fn dynamic_troupe_drop_does_not_spawn_finalize_idempotent()
 -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = GraphBuilder::for_testing()
         .with_pack_slots(1)
-        .with_telemtry_production_rate_ms(0)
+        .with_telemetry_production_rate_ms(0)
         .build(());
 
     let bag = graph.dynamic_troupe().with_name("BagNoSpawn");
@@ -350,7 +350,7 @@ fn solo_act_reserves_slot_from_pack_budget() -> Result<(), Box<dyn std::error::E
     // both packable actors must share one OS thread.
     let mut graph = GraphBuilder::for_testing()
         .with_pack_slots(2)
-        .with_telemtry_production_rate_ms(0)
+        .with_telemetry_production_rate_ms(0)
         .build(());
 
     let solo_probe = Arc::new(ThreadProbe::default());
@@ -427,7 +427,7 @@ fn pack_ports_spotlight_mismatch_warns() {
 
     let _guard = start_log_capture();
     let graph = GraphBuilder::for_testing()
-        .with_telemtry_production_rate_ms(0)
+        .with_telemetry_production_rate_ms(0)
         .build(());
     let mut shadow = graph.new_testing_test_monitor("mismatch");
     shadow.expected_pack_ports = Some(PackPorts {

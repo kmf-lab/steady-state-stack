@@ -15,12 +15,12 @@ ss_proptest! {
     // ss[verify graph.for-testing]
     // ss[verify verify.process.proptest]
     fn proptest_telemetry_rate_clamped_below_minimum(requested in 0u64..500) {
-        let builder = GraphBuilder::for_testing().with_telemtry_production_rate_ms(requested);
-        prop_assert!(builder.telemtry_production_rate_ms >= MIN_MS_RATE);
+        let builder = GraphBuilder::for_testing().with_telemetry_production_rate_ms(requested);
+        prop_assert!(builder.telemetry_production_rate_ms >= MIN_MS_RATE);
         if requested >= MIN_MS_RATE {
-            prop_assert_eq!(builder.telemtry_production_rate_ms, requested);
+            prop_assert_eq!(builder.telemetry_production_rate_ms, requested);
         } else {
-            prop_assert_eq!(builder.telemtry_production_rate_ms, MIN_MS_RATE);
+            prop_assert_eq!(builder.telemetry_production_rate_ms, MIN_MS_RATE);
         }
     }
 
@@ -35,12 +35,12 @@ ss_proptest! {
     ) {
         let names: HashSet<&'static str> = ["WORKER", "LOGGER"].into_iter().collect();
         let builder = GraphBuilder::for_testing()
-            .with_telemtry_production_rate_ms(rate_ms)
+            .with_telemetry_production_rate_ms(rate_ms)
             .with_telemetry_colors("#111111", "#222222")
             .with_default_actor_stack_size(stack)
             .with_bundle_floor_size(bundle_floor)
             .with_test_pipeline_internal_behavior_names(names.clone());
-        prop_assert_eq!(builder.telemtry_production_rate_ms, rate_ms);
+        prop_assert_eq!(builder.telemetry_production_rate_ms, rate_ms);
         prop_assert_eq!(builder.bundle_floor_size, bundle_floor);
         prop_assert_eq!(builder.default_stack_size, Some(stack));
         prop_assert_eq!(builder.test_pipeline_internal_names, names);

@@ -19,7 +19,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! steady_state = "0.1.0"  # Replace with the actual version
+//! steady_state = "0.4.1"
 //! ```
 //!
 //! Explore the [documentation](https://docs.rs/steady_state) and examples in the repository for more details.

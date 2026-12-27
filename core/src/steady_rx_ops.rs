@@ -287,10 +287,13 @@ impl<T> Rx<T> {
         self.rx.iter()
     }
 
-    /// Takes a slice of messages from the channel (deprecated).
+    /// Takes a slice of messages from the channel, counting every message taken.
     ///
-    /// This method removes multiple messages into a provided slice and updates the take counter. It is
-    /// marked as deprecated and should be avoided in new code.
+    /// This method removes multiple messages into a provided slice and adds the number of messages
+    /// actually taken to the take counter. Telemetry uses it instead of
+    /// [`RxCore::shared_take_slice`](crate::RxCore::shared_take_slice) because that method advances
+    /// the take counter by one per batch call (one telemetry frame), whereas the telemetry collector
+    /// needs the per-message count so its channel fill and rate accounting stays exact.
     ///
     /// # Parameters
     /// - `elems`: A mutable slice to store the taken messages.
@@ -301,7 +304,7 @@ impl<T> Rx<T> {
     /// # Requirements
     /// The message type `T` must implement the `Copy` trait.
     // ss[related philosophy.zero-copy-discipline]
-    pub(crate) fn deprecated_shared_take_slice(&mut self, elems: &mut [T]) -> usize
+    pub(crate) fn shared_take_slice_counting_messages(&mut self, elems: &mut [T]) -> usize
     where
         T: Copy,
     {

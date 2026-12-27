@@ -68,6 +68,9 @@ pub(crate) const AGGREGATION_THRESHOLD: usize = 4;
 // Default values for runtime configuration
 // ss[related philosophy.structural-hierarchy]
 const DEFAULT_TELEMETRY_SERVER_PORT: u16 = 9900;
+
+/// Serializes process-wide `TELEMETRY_SERVER_IP` / `TELEMETRY_SERVER_PORT` env mutations across tests.
+pub(crate) static TELEMETRY_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 // ss[related philosophy.structural-hierarchy]
 const DEFAULT_TELEMETRY_SERVER_IP: &str = "0.0.0.0";
 
@@ -151,6 +154,7 @@ mod tests {
     #[test]
     // ss[verify philosophy.structural-hierarchy]
     fn test_telemetry_server_port_env_handling() {
+        let _env_guard = TELEMETRY_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
             env::remove_var("TELEMETRY_SERVER_PORT");
             assert_eq!(telemetry_server_port(), DEFAULT_TELEMETRY_SERVER_PORT);
@@ -177,12 +181,14 @@ mod tests {
     #[test]
     // ss[verify philosophy.structural-hierarchy]
     fn test_telemetry_server_ip_env_handling() {
+        let _env_guard = TELEMETRY_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
             env::remove_var("TELEMETRY_SERVER_IP");
             assert_eq!(telemetry_server_ip(), DEFAULT_TELEMETRY_SERVER_IP);
 
             env::set_var("TELEMETRY_SERVER_IP", "127.0.0.1");
             assert_eq!(telemetry_server_ip(), "127.0.0.1");
+            env::remove_var("TELEMETRY_SERVER_IP");
         }
     }
 

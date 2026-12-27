@@ -261,15 +261,18 @@ async fn internal_behavior<const GIRTH: usize, C: SteadyActor>(
 
     // Wake on the first message per tick; 10ms periodic still batches under load.
     let wait_for = 1;
-    let in_channels = 1;
+    // Only lane 0 is watched, matching the previous single-lane bundle wait (wait_for, 1).
+    let mut wait_counts = [0_usize; GIRTH];
+    if GIRTH > 0 {
+        wait_counts[0] = wait_for;
+    }
 
     // ss[impl distributed.subscribe-publish]
     while actor.is_running(&mut || i!(rx.is_closed_and_empty())  ) {
         // Wait for either a periodic tick or available messages, optimizing CPU usage.
-        #[allow(deprecated)]
         let _clean = await_for_any!(
             actor.wait_periodic(Duration::from_millis(10)),
-            actor.wait_avail_bundle(&mut rx, wait_for, in_channels)
+            async { actor.wait_avail_index(&mut rx, &wait_counts).await.is_some() }
         );
 
         for index in 0..GIRTH {

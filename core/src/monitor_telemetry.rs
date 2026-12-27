@@ -367,7 +367,7 @@ impl<const RXL: usize, const TXL: usize> RxTel for SteadyTelemetryRx<RXL, TXL> {
                     //TODO: if we have no messages then we also do not get any status on graph.dot.
                     actor_status_rx
                         .deref_mut()
-                        .deprecated_shared_take_slice(&mut buffer)
+                        .shared_take_slice_counting_messages(&mut buffer)
                 } else {
                     error!(
                         "Internal error, unable to lock the actor!!!! {:?} ",
@@ -462,7 +462,7 @@ impl<const RXL: usize, const TXL: usize> RxTel for SteadyTelemetryRx<RXL, TXL> {
             let count = {
                 if let Some(mut rx_guard) = take.rx.try_lock() {
                     let rx = rx_guard.deref_mut();
-                    rx.deprecated_shared_take_slice(&mut buffer)
+                    rx.shared_take_slice_counting_messages(&mut buffer)
                 } else {
                     0
                 }
@@ -519,7 +519,7 @@ impl<const RXL: usize, const TXL: usize> RxTel for SteadyTelemetryRx<RXL, TXL> {
             let count = {
                 if let Some(mut tx_guard) = send.rx.try_lock() {
                     let tx = tx_guard.deref_mut();
-                    tx.deprecated_shared_take_slice(&mut buffer)
+                    tx.shared_take_slice_counting_messages(&mut buffer)
                 } else {
                     0
                 }

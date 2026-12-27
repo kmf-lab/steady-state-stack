@@ -169,7 +169,7 @@ Target **≥80%** mapped code units on `steady-state/rust-core` (see [`scripts/t
 | `tooling.cargo-bundle-codegen` | Safe bundle codegen | 10 |
 | `tooling.cargo-capacity-driven` | CapacityDriven driver blocks | 10 |
 | `tooling.cargo-index-wait` | Index wait codegen | 10 |
-| `platform.ringbuf-pin` | ringbuf 0.4 pin | 11 |
+| `platform.ringbuf-pin` | ringbuf 0.6.0 pin | 11 |
 | `platform.executor-features` | Bare-metal block_on; optional tokio reactor | 11 |
 | `troupe.dynamic-is-a-bag` | Dynamic troupe is not an OS thread | 13 |
 | `troupe.dynamic-member-of` | Same MemberOf; Solo/normal opt-out | 13 |

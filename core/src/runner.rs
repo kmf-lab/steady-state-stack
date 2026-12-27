@@ -193,7 +193,7 @@ impl SteadyRunner {
                     graph = graph.with_shutdown_barrier(size);
                 }
                 if let Some(rate) = self.telemetry_rate_ms {
-                    graph = graph.with_telemtry_production_rate_ms(rate);
+                    graph = graph.with_telemetry_production_rate_ms(rate);
                 }
                 if let Some((ref c1, ref c2)) = self.telemetry_colors {
                     graph = graph.with_telemetry_colors(c1, c2);

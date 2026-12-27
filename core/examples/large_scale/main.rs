@@ -265,7 +265,7 @@ fn build_graph<const LEVEL_1: usize,
 //
 //         // Build the graph with telemetry enabled
 //         let graph = GraphBuilder::for_testing()
-//             .with_telemtry_production_rate_ms(500)
+//             .with_telemetry_production_rate_ms(500)
 //             .with_telemetry_metric_features(true)
 //             .build(test_ops);
 //
