@@ -34,7 +34,7 @@ bash scripts/run-mutants-iterate.sh -f dot_unify.rs
 SS_SKIP_MUTANTS=1 bash scripts/run-mutants-iterate.sh
 ```
 
-Per-command timeout defaults to **240s** so the unmutated nextest baseline (`--test-threads 1`) can finish; hang-mutants still floor at **30s** (TIMEOUT = killed).
+Per-command timeout defaults to **600s** so the unmutated nextest baseline (`--test-threads 1`) can finish; hang-mutants still floor at **30s** (TIMEOUT = killed).
 
 `pre-publish.sh` calls the iterate script (file-scoped). `mutants.out/` is gitignored. After every stop or clean file, snapshot into `docs/mutants/latest/`.
 
