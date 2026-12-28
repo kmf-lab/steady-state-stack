@@ -34,7 +34,7 @@ bash scripts/run-mutants-iterate.sh -f dot_unify.rs
 SS_SKIP_MUTANTS=1 bash scripts/run-mutants-iterate.sh
 ```
 
-Per-command timeout defaults to **600s** so the unmutated nextest baseline (`--test-threads 1`) can finish; hang-mutants still floor at **30s** (TIMEOUT = killed).
+By default the unmutated nextest baseline (`--test-threads 1`) is uncapped; mutant timeout = 1.5x baseline test time, floor 30 s. `CARGO_MUTANTS_TIMEOUT_SECS` still forces a fixed `-t` cap. Hang-mutants still floor at **30s** (TIMEOUT = killed).
 
 `pre-publish.sh` calls the iterate script (file-scoped). `mutants.out/` is gitignored. After every stop or clean file, snapshot into `docs/mutants/latest/`.
 

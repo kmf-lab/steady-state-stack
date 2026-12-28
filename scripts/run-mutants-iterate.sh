@@ -10,7 +10,8 @@
 #   SS_SKIP_MUTANTS=1              Exit 0 without running (pre-publish skip).
 #   CARGO_MUTANTS_JOBS=1           Parallel mutant jobs (default 1).
 #   NEXTEST_TEST_THREADS=1         Test threads per mutant (default 1).
-#   CARGO_MUTANTS_TIMEOUT_SECS=600 Per-mutant cargo command cap (default 600; baseline nextest needs this).
+#   CARGO_MUTANTS_TIMEOUT_SECS     If set, fixed -t cap for baseline and every mutant (old behavior).
+#   CARGO_MUTANTS_TIMEOUT_MULTIPLIER=1.5  Used when TIMEOUT_SECS is unset (baseline uncapped).
 #   CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT=30
 #   SS_MUTANTS_POLL_SECS=2         How often to check missed.txt (default 2).
 #   EXTRA_CARGO_MUTANTS_ARGS       Extra CLI tokens (quote carefully).
@@ -49,7 +50,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      sed -n '2,24p' "$0"
+      sed -n '2,25p' "$0"
       exit 0
       ;;
     *)
@@ -71,11 +72,20 @@ OUT_DIR="${REPO_ROOT}/mutants.out"
 
 : "${CARGO_MUTANTS_JOBS:=1}"
 : "${NEXTEST_TEST_THREADS:=1}"
-: "${CARGO_MUTANTS_TIMEOUT_SECS:=600}"
 : "${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT:=30}"
 : "${SS_MUTANTS_POLL_SECS:=2}"
 export NEXTEST_TEST_THREADS
 export CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT
+
+# Default: no -t, so the unmutated baseline has no timeout and each mutant's
+# timeout is max(minimum_test_timeout, baseline_test_time * multiplier).
+# Explicit CARGO_MUTANTS_TIMEOUT_SECS restores a fixed -t cap for both.
+timeout_args=()
+if [[ -n "${CARGO_MUTANTS_TIMEOUT_SECS:-}" ]]; then
+  timeout_args=(-t "${CARGO_MUTANTS_TIMEOUT_SECS}")
+else
+  timeout_args=(--timeout-multiplier "${CARGO_MUTANTS_TIMEOUT_MULTIPLIER:-1.5}")
+fi
 
 # Stale June 2026 run (0.2.13 baseline failure, 0 mutants scored) must not drive --iterate.
 if [[ -f "${OUT_DIR}/outcomes.json" ]]; then
@@ -120,7 +130,7 @@ mut_args=(
   --iterate
   --output "${REPO_ROOT}"
   --minimum-test-timeout "${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}"
-  -t "${CARGO_MUTANTS_TIMEOUT_SECS}"
+  "${timeout_args[@]}"
   -j "${CARGO_MUTANTS_JOBS}"
 )
 
@@ -140,7 +150,7 @@ if [[ -n "${FILE_GLOB}" ]]; then
     --iterate
     --output "${REPO_ROOT}"
     --minimum-test-timeout "${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}"
-    -t "${CARGO_MUTANTS_TIMEOUT_SECS}"
+    "${timeout_args[@]}"
     -j "${CARGO_MUTANTS_JOBS}"
     --file "${FILE_GLOB}"
   )
@@ -149,7 +159,11 @@ else
   echo "cargo-mutants iterate: examine_globs from core/mutants.toml"
 fi
 
-echo "jobs=${CARGO_MUTANTS_JOBS}  min_timeout=${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}s  cap=${CARGO_MUTANTS_TIMEOUT_SECS}s"
+if [[ -n "${CARGO_MUTANTS_TIMEOUT_SECS:-}" ]]; then
+  echo "jobs=${CARGO_MUTANTS_JOBS}  min_timeout=${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}s  cap=${CARGO_MUTANTS_TIMEOUT_SECS}s"
+else
+  echo "jobs=${CARGO_MUTANTS_JOBS}  min_timeout=${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}s  cap=baseline uncapped, mutant timeout = max(min, baseline x multiplier)"
+fi
 echo "nextest profile=mutants  --iterate (skip previously caught)"
 
 # Snapshot list files BEFORE cargo-mutants truncates them.

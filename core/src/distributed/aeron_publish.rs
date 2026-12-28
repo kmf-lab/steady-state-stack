@@ -411,10 +411,26 @@ mod aeron_publish_graph_tests {
         });
 }
 
+    /// True when this process is running under cargo-llvm-cov instrumentation.
+    /// cargo-llvm-cov 0.8.7 sets `CARGO_LLVM_COV=1` and `LLVM_PROFILE_FILE`;
+    /// `scripts/run-llvm-cov-release.sh` also exports `CARGO_LLVM_COV=1`.
+    fn llvm_cov_instrumented() -> bool {
+        let cargo_llvm_cov = std::env::var("CARGO_LLVM_COV")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        let llvm_profile_file = std::env::var("LLVM_PROFILE_FILE")
+            .map(|v| !v.is_empty())
+            .unwrap_or(false);
+        cargo_llvm_cov || llvm_profile_file
+    }
+
     /// Regression: the Aeron client conductor must not hold its lock while it idles.
     /// With the upstream `aeron` 0.2.0 loop, one `add_exclusive_publication` call waited
     /// 0.2 s to 10 s on an idle machine, so a publish actor could not see a stop request.
     /// The test skips when no media driver runs. It needs the patched copy in `vendor/aeron`.
+    /// The ceiling is 500 ms normally and 2000 ms under cargo-llvm-cov instrumentation
+    /// (instrumented, serialized coverage runs measured 512.7 ms once). Both stay well
+    /// under the 10 s stall of the upstream bug.
     #[test]
     // ss[verify distributed.subscribe-publish]
     fn test_aeron_client_calls_are_not_starved_by_conductor() {
@@ -437,9 +453,14 @@ mod aeron_publish_graph_tests {
             }
             worst = worst.max(started.elapsed());
         }
+        let ceiling = if llvm_cov_instrumented() {
+            Duration::from_millis(2000)
+        } else {
+            Duration::from_millis(500)
+        };
         assert!(
-            worst < Duration::from_millis(500),
-            "client call waited {worst:?} for the conductor lock"
+            worst < ceiling,
+            "client call waited {worst:?} for the conductor lock (ceiling {ceiling:?})"
         );
     }
 }
