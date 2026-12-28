@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
-## 0.4.1 (2026-12-26)
+## 0.4.1 (2026-12-27)
 
 ### Release & dependency fixes
 
@@ -26,6 +26,14 @@ All notable changes to this project are documented in this file.
 - Repo hygiene: removed 5 committed build/test log files (`cargo_build_release.txt`, `cargo_test.txt`, `cargo_test_phase5.txt`, `core/june25.txt`, `core/june27.txt`) and ignored `cargo_*.txt`, `*.log`, and `*.out`.
 - Updated `README.md`, `core/README.md`, `core/src/lib.rs`, `docs/getting_started.md`, and `docs/spec/` to `0.4.1` / MSRV `1.95+` with a sharper front-page overview, 2-minute quickstart, and live telemetry visual.
 
+
+### Integrity, modularity & release verification
+
+- Added pure-Rust SHA-256 sidecar tamper detection for persisted actor state (`core/src/state_integrity.rs`, `core/src/state_management.rs`) with 5 unit tests, remaining backward-compatible with legacy state files without a sidecar.
+- Split 8 large modules into focused sibling files (`exports.rs`, `aeron_utils.rs`, `aqueduct_stream_defrag.rs`, `graph_testing_responder.rs`, `monitor_telemetry_rx_tel.rs`, `byte_buffer_packer_tests.rs`, `metrics_server_fuzz.rs`, `extract_label_parsers.rs`) and trimmed `steady_actor_trait.rs` to eliminate all soft/heavy/hard file-size limit findings.
+- Removed 18 stale commented-out dependency lines from `core/Cargo.toml`.
+- Fixed a WSL2 clock-granularity flake in `proptest_profile_guard_rollup_on_last_drop` (`core/src/monitor/helpers_proptest.rs`).
+- Completed owner sign-off on `docs/arch/006-hard-to-undo-choices.md`, `docs/arch/failure-model.md`, and `docs/THREAT-MODEL.md` (credential inventory and in-process library scope), logged a live rollback rehearsal in `docs/ROLLBACK-REHEARSAL.md` and `docs/ROLLBACK.md`, and updated `docs/V2V-ASSESSMENT.md` (V2V 2.3 score `8.7`, Tier B).
 
 ### Publish and codegen
 
