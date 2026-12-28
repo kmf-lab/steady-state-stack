@@ -122,7 +122,10 @@ ss_proptest_telemetry! {
         {
             let _guard = FinallyRollupProfileGuard {
                 st: &st,
-                start: Instant::now() - Duration::from_nanos(profile_ns),
+                // Backdate farther than profile_ns: drop stores elapsed.saturating_sub(profile_ns),
+                // and Instant on this host can advance in ~100ns steps, so a start of exactly
+                // now - profile_ns often yields elapsed == profile_ns and a stored await of 0.
+                start: Instant::now() - Duration::from_nanos(profile_ns) - Duration::from_millis(1),
             };
         }
         prop_assert!(st.hot_profile_await_ns_unit.load(Ordering::Relaxed) > 0);

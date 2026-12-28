@@ -7,9 +7,11 @@ use futures_util::lock::{Mutex, MutexGuard, MappedMutexGuard};
 // ss[related philosophy.structural-hierarchy]
 use std::ops::{Deref, DerefMut};
 // ss[related state.lock-init-once]
-use std::fs::File;
+// ss[related state.persistent-load]
+#[path = "state_integrity.rs"]
+mod state_integrity;
 // ss[related philosophy.structural-hierarchy]
-use std::io::{BufReader, Error};
+use std::io::Error;
 // ss[related philosophy.structural-hierarchy]
 use std::path::{Path, PathBuf};
 // ss[related state.lock-init-once]
@@ -267,12 +269,11 @@ where
     let file_path: PathBuf = file_path.as_ref().to_path_buf();
 
 
-    let state = File::open(&file_path)
+    // A sidecar <file_path>.sha256, when present, must match the file bytes; a mismatch is rejected.
+    let state = std::fs::read(&file_path)
         .ok()
-        .and_then(|file| {
-            let reader = BufReader::new(file);
-            serde_json::from_reader(reader).ok()
-        });
+        .filter(|bytes| state_integrity::sidecar_accepts(&file_path, bytes))
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok());
 
     let drop_file = file_path.clone();
     // ss[impl state.on-drop-hook]
@@ -293,15 +294,10 @@ where
 
 // ss[related state.lock-init-once]
 fn write_file<S: serde::Serialize>(file_path: &PathBuf, s: &S) -> Result<(), std::io::Error> {
-    if let Ok(file) = File::create(&file_path) {
-        let result = serde_json::to_writer_pretty(file, s);
-        match result {
-            Ok(_) => Ok(()),
-            Err(e) => Err(Error::from(e)),
-        }
-    } else {
-        Err(std::io::Error::new(std::io::ErrorKind::Other, "Failed to create file"))
-    }
+    let bytes = serde_json::to_vec_pretty(s).map_err(Error::from)?;
+    std::fs::write(file_path, &bytes)?;
+    // Record the digest so the next load can detect a change to the stored bytes.
+    state_integrity::write_sidecar(file_path, &bytes)
 }
 
 ///

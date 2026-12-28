@@ -613,3 +613,107 @@ fn test_new_state_never_dirty_for_strict() {
     });
     set_thread_strict_persist(false);
 }
+
+// ---------------------------------------------------------------------------
+// Persistent-state integrity (SHA-256 sidecar tamper detection)
+// ---------------------------------------------------------------------------
+
+// ss[verify state.persistent-load]
+#[test]
+fn sha256_matches_nist_vectors() {
+    assert_eq!(
+        super::state_integrity::sha256_hex(b""),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    assert_eq!(
+        super::state_integrity::sha256_hex(b"abc"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+    // NIST vector: 56-byte message (two blocks after padding).
+    assert_eq!(
+        super::state_integrity::sha256_hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    );
+}
+
+/// Persist `value` through the guard drop hook and return the state path.
+// ss[related state.save-on-drop]
+fn persist_for_integrity_test(path: &std::path::Path, value: i32) {
+    crate::core_exec::block_on(async {
+        let state = new_persistent_state::<MyState, _>(path);
+        let mut guard = state.lock(|| MyState { value: 0 }).await;
+        guard.value = value;
+    });
+}
+
+// ss[related state.persistent-load]
+fn load_value_for_integrity_test(path: &std::path::Path, init: i32) -> i32 {
+    crate::core_exec::block_on(async {
+        let state = new_persistent_state::<MyState, _>(path);
+        let guard = state.lock(|| MyState { value: init }).await;
+        guard.value
+    })
+}
+
+// ss[verify state.persistent-load]
+#[test]
+fn persistent_state_writes_sha256_sidecar_and_reloads() {
+    let dir = tempdir().unwrap();
+    let file_path = dir.path().join("state.json");
+    persist_for_integrity_test(&file_path, 321);
+
+    let sidecar = dir.path().join("state.json.sha256");
+    assert!(sidecar.exists(), "persist must write the .sha256 sidecar");
+    let stored = std::fs::read_to_string(&sidecar).unwrap();
+    let bytes = std::fs::read(&file_path).unwrap();
+    assert_eq!(stored.trim(), super::state_integrity::sha256_hex(&bytes));
+    assert_eq!(stored.trim().len(), 64);
+    assert!(stored.trim().chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+
+    assert_eq!(load_value_for_integrity_test(&file_path, -1), 321);
+}
+
+// ss[verify state.persistent-load]
+#[test]
+fn tamper_of_persisted_json_is_detected_and_falls_back_to_default() {
+    let dir = tempdir().unwrap();
+    let file_path = dir.path().join("state.json");
+    persist_for_integrity_test(&file_path, 111);
+    assert_eq!(load_value_for_integrity_test(&file_path, -1), 111);
+
+    // Change one digit; the JSON stays valid, so only the integrity check can reject it.
+    let text = std::fs::read_to_string(&file_path).unwrap();
+    assert!(text.contains("111"));
+    let changed = text.replacen("111", "999", 1);
+    std::fs::write(&file_path, changed).unwrap();
+    let parsed: MyState = serde_json::from_slice(&std::fs::read(&file_path).unwrap()).unwrap();
+    assert_eq!(parsed, MyState { value: 999 }, "tampered file is still valid JSON");
+
+    assert_eq!(load_value_for_integrity_test(&file_path, 42), 42, "tampered state must be rejected");
+}
+
+// ss[verify state.persistent-load]
+#[test]
+fn tamper_of_sha256_sidecar_is_detected_and_falls_back_to_default() {
+    let dir = tempdir().unwrap();
+    let file_path = dir.path().join("state.json");
+    persist_for_integrity_test(&file_path, 222);
+
+    let sidecar = dir.path().join("state.json.sha256");
+    let mut digest = std::fs::read_to_string(&sidecar).unwrap().trim().to_string();
+    let first = digest.remove(0);
+    digest.insert(0, if first == '0' { '1' } else { '0' });
+    std::fs::write(&sidecar, format!("{digest}\n")).unwrap();
+
+    assert_eq!(load_value_for_integrity_test(&file_path, 43), 43, "corrupt sidecar must reject the file");
+}
+
+// ss[verify state.persistent-load]
+#[test]
+fn legacy_persistent_state_without_sidecar_still_loads() {
+    let dir = tempdir().unwrap();
+    let file_path = dir.path().join("legacy.json");
+    std::fs::write(&file_path, "{\"value\": 77}").unwrap();
+    assert!(!dir.path().join("legacy.json.sha256").exists());
+    assert_eq!(load_value_for_integrity_test(&file_path, -1), 77);
+}

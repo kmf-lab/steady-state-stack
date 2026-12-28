@@ -34,5 +34,6 @@ If step 3 was a mistake, run `cargo yank --undo --version <version> <crate>`.
 
 ## Rehearsal
 
-No rehearsal of this procedure is recorded. A yank changes crates.io, so the
-owner decides when to rehearse it (for example on a pre-release version).
+A non-destructive rehearsal was run on 2026-12-27. See
+`docs/ROLLBACK-REHEARSAL.md` for the date, each command, the exit status of
+each step, and the finding that a rollback to 0.4.0 needs `ringbuf = "=0.6.0"`.

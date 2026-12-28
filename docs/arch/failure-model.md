@@ -1,7 +1,7 @@
 # Failure model
 
 - **Date:** 2026-12-01
-- **Status:** Proposed (written from the code at commit `eb61ea8` and later; Nathan must confirm)
+- **Status:** Accepted (signed by Nathan Tippy, 2026-12-27). Written from the code at commit `eb61ea8` and later.
 
 This page lists each dependency outside the actor code, how it can fail, how you see the failure, and what Steady State does next. Each row names the code that does the work. If the code changes, change this page.
 

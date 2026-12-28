@@ -97,28 +97,13 @@ parking_lot      = "0.13.0"
 ahash            = "0.8.15" # fastest hash map so far
 async-io         = "2.6.0"
 async-lock       = "3.5.0"  # Use the latest version
-#socket2 = { version = "0.6", default-features = false }
 
 # HTTP Web solution is built on this stack of crates
-#http           = "1.3.1"
-#httparse       = "1.10.1"
-#futures-rustls = "0.26.0"
-#h2 = { version = "0.3", default-features = false }
-#quinn          = "0.11.7"
-#h3             = "0.0.7"
 #################################################
 
-#num_cpus         = "1.16.0"
-#smallvec         = "1.13.2"
-#pin-project      = "1.1.7"
 
 # buldign in MQTT for IoT and Lambdas, for soon 0.2 release
-#mqttrs           = "0.4.1"
 # building in encryption for soon 0.2 release, pre testing now.
-#hkdf             = "0.13.0-pre.4" # generate common hash for all peer pods
-#x25519-dalek     = "2.0.1"              #
-#chacha20poly1305 = "0.11.0-pre.2" # for encrypted streams
-#once_cell = "1.20.2"
 aeron = { package = "steady_state_aeron", version = "0.2.1", path = "../vendor/aeron" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -130,9 +115,6 @@ ureq             = { version = "3.5.2", optional = true, default-features = fals
 rustls           = { version = "=0.23.46", optional = true, default-features = false }  # RUSTSEC-2026-0346..0349; rustls-ffi 0.15.7 pins =0.23.46
 rustls-webpki    = { version = "0.103.17", optional = true, default-features = false }  # RUSTSEC-2026-0382
 webpki-roots     = { version = "1.0.12", optional = true, default-features = false }    # RUSTSEC-2026-0381
-#futures-lite = "2.6.0"
-#backtrace = "0.3.74"
-#async-trait = "0.1.88"
 # Dependencies for Unix-like systems (Linux, macOS, etc.)
 [target.'cfg(unix)'.dependencies]
 # Security floor (no new crate): async-io/polling/tempfile pull rustix; RUSTSEC-2026-0486 fixed in 1.1.6.

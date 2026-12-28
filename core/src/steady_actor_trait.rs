@@ -138,29 +138,9 @@ pub trait SteadyActor {
         ready_channels: usize,
     ) -> bool;
 
-    /// Waits for a receiver in a bundle to have at least its required item count.
-    ///
-    /// Each position in `counts` maps positionally to the bundle. The method waits until at
-    /// least one channel satisfies `avail_units >= counts[i]`, then returns its index.
-    /// Positions with `counts[i] == 0` are skipped immediately.
-    ///
-    /// When several channels are ready, the monitor picks the next candidate in **round-robin**
-    /// order (internal cursor per call site: last returned index, next scan starts at
-    /// `(last + 1) % len`) to reduce low-index starvation. If the winning index would equal the
-    /// previous return, a **synchronous** scan prefers another ready lane when one exists.
-    /// Fairness is best-effort when multiple waits complete concurrently via `FuturesUnordered`.
-    ///
-    /// **Telemetry:** Unlike [`wait_avail`](SteadyActor::wait_avail), this method does **not**
-    /// use the telemetry-dirty yield/short-timeout path; it blocks until data is ready or shutdown.
-    ///
-    /// **Capacity:** Unlike [`wait_avail`](SteadyActor::wait_avail), per-lane counts are **not**
-    /// passed through [`RxCore::shared_validate_capacity_items`];
-    /// clamp or validate `counts` at the call site if needed.
-    ///
-    /// **All-zero counts:** If every `counts[i] == 0`, no lane is waited on and this returns
-    /// `None` (same as an empty bundle), not to be confused with shutdown alone.
-    ///
-    /// Returns `Some(index)` of the chosen ready channel, or `None` if interrupted by shutdown.
+    /// Waits for a receiver lane with `avail_units >= counts[i]` (skipping zero counts),
+    /// picking among ready lanes round-robin without telemetry-dirty yield.
+    /// Returns `Some(index)` of the ready lane, or `None` on shutdown or all-zero counts.
     // ss[related actor.run-dispatcher]
     #[must_use = "wake result: Some(index) = lane ready, None = interrupted (shutdown) — a dirty wake must drain, not assume readiness"]
     // ss[related philosophy.structural-hierarchy]
@@ -207,26 +187,9 @@ pub trait SteadyActor {
         ready_channels: usize,
     ) -> bool;
 
-    /// Waits for a transmitter in a bundle to have at least its required vacant count.
-    ///
-    /// Each position in `counts` maps positionally to the bundle. The method waits until at
-    /// least one channel satisfies `vacant_units` for `counts[i]` (via
-    /// [`TxCore::shared_vacant_units_for`]), then
-    /// returns its index. For typical `MsgSize = usize`, a threshold of **zero** is trivially
-    /// satisfiable and that lane still participates in round-robin like any other lane (this
-    /// differs from [`SteadyTxBundleTrait::wait_vacant_index`](crate::steady_tx::SteadyTxBundleTrait::wait_vacant_index),
-    /// which returns the first zero-count index without waiting).
-    ///
-    /// When several channels are ready, the monitor uses **round-robin** among lanes (separate
-    /// internal cursor: next scan starts at `(last + 1) % len`) to reduce low-index starvation.
-    /// If the winning index would equal the previous return, a **synchronous** scan prefers
-    /// another ready lane when one exists. Fairness is best-effort when multiple waits complete
-    /// concurrently via `FuturesUnordered`.
-    ///
-    /// **Telemetry:** Unlike [`wait_vacant`](SteadyActor::wait_vacant), this method does **not**
-    /// use the telemetry-dirty yield path; it blocks until vacancy or shutdown.
-    ///
-    /// Returns `Some(index)` of the chosen ready channel, or `None` if interrupted by shutdown.
+    /// Waits for a transmitter lane satisfying `shared_vacant_units_for(counts[i])`,
+    /// picking among ready lanes round-robin without telemetry-dirty yield.
+    /// Returns `Some(index)` of the ready lane, or `None` on shutdown.
     // ss[related actor.run-dispatcher]
     #[must_use = "wake result: Some(index) = lane ready, None = interrupted (shutdown) — a dirty wake must drain, not assume readiness"]
     // ss[related philosophy.structural-hierarchy]
@@ -236,23 +199,9 @@ pub trait SteadyActor {
         counts: &[T::MsgSize],
     ) -> Option<usize>;
 
-    /// Waits until some lane index satisfies **both** RX availability and TX vacancy at once.
-    ///
-    /// For each index `i`, RX is ready when `avail_counts[i] == 0` or
-    /// `avail_units >= avail_counts[i]`, and TX is ready when `shared_vacant_units_for(vacant_counts[i])`
-    /// is true (including when `vacant_counts[i]` is zero).
-    ///
-    /// Returns the next ready lane in **round-robin** order (internal cursor: after returning
-    /// `i`, the next scan starts at `(i + 1) % len`) to reduce low-index starvation. Each lane
-    /// waits on a **single** paired future (RX avail and TX vacancy for that index) until both
-    /// sides satisfy their thresholds. If the winning index would equal the previous return, a
-    /// **synchronous** scan prefers another fully ready lane when one exists.
-    ///
-    /// Returns `None` on shutdown. Empty bundles return `None`. If no lane can ever satisfy both
-    /// sides, this may wait indefinitely (application-level deadlock).
-    ///
-    /// **Telemetry:** Like other index waits, this does not use the [`wait_avail`](SteadyActor::wait_avail) /
-    /// [`wait_vacant`](SteadyActor::wait_vacant) telemetry-dirty yield path.
+    /// Waits until some lane satisfies both RX `avail_counts[i]` and TX `vacant_counts[i]`,
+    /// picking among ready lanes round-robin without telemetry-dirty yield.
+    /// Returns `Some(index)` of the ready lane, or `None` on shutdown or empty bundles.
     // ss[related actor.run-dispatcher]
     #[must_use = "wake result: Some(index) = lane ready, None = interrupted (shutdown) — a dirty wake must drain, not assume readiness"]
     // ss[related philosophy.structural-hierarchy]
