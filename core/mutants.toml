@@ -22,3 +22,6 @@ test_workspace = false
 
 # TIMEOUT counts as killed. Keep this low so hang-mutants do not cost minutes.
 minimum_test_timeout = 30.0
+
+# Skip gitignored scratch build output (e.g. cargo-steady-state/test_run/.target) when copying the tree.
+gitignore = true

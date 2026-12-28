@@ -91,3 +91,6 @@ cargo-steady-state/fuzz/corpus/**
 cargo_*.txt
 *.log
 *.out
+
+# cargo-steady-state codegen test scratch project (build output can be several GB)
+cargo-steady-state/test_run/

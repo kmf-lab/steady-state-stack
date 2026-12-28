@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+use std::time::Duration;
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -99,17 +100,38 @@ fn tracey_validate_passes_on_this_tree() {
     let root = repo_root();
     assert!(root.join("scripts/tracey-ci-validate.sh").is_file());
     assert!(root.join("scripts/tracey-unmapped-gate.sh").is_file());
-    let output = output_ok(
-        Command::new("tracey")
+
+    const MAX_ATTEMPTS: u32 = 3;
+    for attempt in 1..=MAX_ATTEMPTS {
+        let output = Command::new("tracey")
             .args(["query", "validate"])
-            .current_dir(&root),
-        "tracey query validate",
-    );
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(
-        stdout.contains("0 total error(s)") || stdout.contains("No validation errors"),
-        "tracey validate must report 0 errors, got:\n{stdout}"
-    );
+            .current_dir(&root)
+            .output()
+            .unwrap_or_else(|e| panic!("tracey query validate: {e}"));
+        if output.status.success() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                stdout.contains("0 total error(s)") || stdout.contains("No validation errors"),
+                "tracey validate must report 0 errors, got:\n{stdout}"
+            );
+            break;
+        }
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let combined = format!("{stdout}{stderr}");
+        let transient = combined.contains("Daemon failed to start")
+            || combined.contains("Error getting status: Cancelled");
+        if transient && attempt < MAX_ATTEMPTS {
+            std::thread::sleep(Duration::from_secs(2));
+            continue;
+        }
+        panic!(
+            "tracey query validate failed (status {:?})\nstdout:\n{}\nstderr:\n{}",
+            output.status.code(),
+            stdout,
+            stderr
+        );
+    }
 }
 
 // ss[verify verify.process.file-size+2]

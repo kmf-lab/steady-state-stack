@@ -108,11 +108,15 @@ if [[ ! -s "${OUT_DIR}/caught.txt" && -s "${LEDGER}/caught.txt" ]]; then
   fi
 fi
 
+# --gitignore true stops cargo-mutants from copying gitignored scratch build
+# output (e.g. cargo-steady-state/test_run/.target) into /tmp.
 mut_args=(
   --manifest-path core/Cargo.toml
   --config "${MUTANTS_CONFIG}"
   --test-tool nextest
   --cap-lints true
+  --gitignore
+  true
   --iterate
   --output "${REPO_ROOT}"
   --minimum-test-timeout "${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}"
@@ -131,6 +135,8 @@ if [[ -n "${FILE_GLOB}" ]]; then
     --test-tool nextest
     --test-workspace false
     --cap-lints true
+    --gitignore
+    true
     --iterate
     --output "${REPO_ROOT}"
     --minimum-test-timeout "${CARGO_MUTANTS_MINIMUM_TEST_TIMEOUT}"
