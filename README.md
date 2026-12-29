@@ -1,5 +1,6 @@
 # Steady State
 
+[![Vote on roadmap](https://img.shields.io/badge/Vote_on_roadmap-kmf--lab-blue)](https://my.kmf-lab.com/leaderboard/kmf-lab/steady-state-stack)
 [![Leaderboard](https://my.kmf-lab.com/leaderboard/static/badge/leaderboard/kmf-lab/steady-state-stack.svg)](https://my.kmf-lab.com/leaderboard/kmf-lab/steady-state-stack)
 [![Dashboard](https://my.kmf-lab.com/leaderboard/static/badge/dashboard/kmf-lab.svg)](https://my.kmf-lab.com/leaderboard/dashboard)
 [![Honor board](https://my.kmf-lab.com/leaderboard/static/badge/honor/kmf-lab.svg)](https://my.kmf-lab.com/leaderboard/honor/kmf-lab)
@@ -82,6 +83,10 @@ In-tree distributed example: [`core/examples/steady-state-distributed`](core/exa
 | Verification (proptest, fuzz, mutants) | [lesson_on_proptest.md](lesson_on_proptest.md) · [lesson-on-fuzz-testing.md](lesson-on-fuzz-testing.md) · [lesson-on-mutations-testing.md](lesson-on-mutations-testing.md) |
 
 API docs: [docs.rs/steady_state](https://docs.rs/steady_state/0.4.1/steady_state/) · Crate: [crates.io/crates/steady_state](https://crates.io/crates/steady_state)
+
+## Roadmap and Voting
+
+Have an idea or found a bug? [File a GitHub issue](https://github.com/kmf-lab/steady-state-stack/issues/new). The [roadmap leaderboard](https://my.kmf-lab.com/leaderboard/kmf-lab/steady-state-stack) ranks open issues. Anyone can view it for free, and voting requires a [$1+/month GitHub sponsorship of kmf-lab](https://github.com/sponsors/kmf-lab). Supporters are recognized on the [honor roll](https://my.kmf-lab.com/leaderboard/honor/kmf-lab).
 
 ## Contribute
 

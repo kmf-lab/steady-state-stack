@@ -7,6 +7,8 @@ rust-version = "1.95"
 description = "Code generator for steady_state projects based on a structured dot file."
 license = "MIT"
 repository = "https://github.com/kmf-lab/steady-state-stack"
+keywords = ["actor", "cargo-subcommand", "scaffolding", "codegen", "graphviz"]
+categories = ["development-tools::cargo-plugins"]
 
 [dependencies]
 flexi_logger = "0.32.0"

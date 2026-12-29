@@ -9,6 +9,9 @@ description = "Framework for building long running low latency actor based servi
 license = "MIT"
 build = "build.rs" # assumes we have gzip and base64 installed, the base64 crate is very broken and must not be used.
 repository = "https://github.com/kmf-lab/steady-state-stack"
+readme = "README.md"
+keywords = ["actor", "actors", "concurrency", "telemetry", "async"]
+categories = ["concurrency", "asynchronous"]
 include = ["templates/**", "src/**", "Cargo.toml", "README.md", "build.rs", "static/telemetry/**", "**/*.gz.b64"]
 exclude = ["**/*.txt", "**/*.sh", "notes/", "temp/", "target/**"]
 

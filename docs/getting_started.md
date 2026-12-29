@@ -39,31 +39,32 @@ tokio = { version = "1", features = ["net", "time", "io-util"] }
 
 ## Your First Actor
 
+Create a new binary project with `cargo new first_actor`, add the dependency above to its `Cargo.toml`, and put the four steps below, in order, into `src/main.rs`.
+
 ### Step 1: Define a message type
 
+`Default` is required because `sim_runners!` in Step 3 can create sample messages during simulation tests.
+
 ```rust
-#[derive(Clone, Debug, PartialEq, Eq)]
+use steady_state::*;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Greeting(pub String);
 ```
 
 ### Step 2: Write the actor’s internal behavior
 
 ```rust
-use steady_state::*;
-
-async fn greeter_behavior<C: SteadyActor>(
+async fn internal_behavior<C: SteadyActor>(
     mut actor: C,
-    mut rx: SteadyRx<Greeting>,
+    rx: SteadyRx<Greeting>,
     tx: SteadyTx<Greeting>,
 ) -> Result<(), Box<dyn Error>> {
-    let mut rx = rx.lock().await;
-    let mut tx = tx.lock().await;
+    let mut rx = rx.acquire_guard().await;
+    let mut tx = tx.acquire_guard().await;
 
-    while actor.is_running(|| rx.is_closed_and_empty() && tx.mark_closed()) {
-        let _clean = await_for_all!(
-            actor.wait_avail(&mut rx, 1),
-            actor.wait_vacant(&mut tx, 1)
-        );
+    while actor.is_running(&mut || rx.is_closed_and_empty() && tx.mark_closed()) {
+        let _clean = await_for_all!(actor.wait_avail(&mut rx, 1), actor.wait_vacant(&mut tx, 1));
 
         if let Some(msg) = actor.try_take(&mut rx) {
             // Process: uppercase the greeting
@@ -95,31 +96,42 @@ pub async fn run(
 
 ### Step 4: Wire it up in `main`
 
-```rust
-use steady_state::*;
+Use two channels: one carries messages into the actor and one carries its replies out.
 
+```rust
 fn main() -> Result<(), Box<dyn Error>> {
+    init_logging(LogLevel::Info, None)?;
+
     let mut graph = GraphBuilder::for_production()
-        .with_telemetry_metric_features(true)  // enable the telemetry server
+        .with_telemetry_metric_features(true) // enable the telemetry server
         .build(());
 
-    let (tx, rx) = graph.channel_builder()
+    let (input_tx, input_rx) = graph
+        .channel_builder()
+        .with_capacity(64)
+        .build_channel::<Greeting>();
+    let (output_tx, output_rx) = graph
+        .channel_builder()
         .with_capacity(64)
         .build_channel::<Greeting>();
 
-    graph.actor_builder()
-        .with_name("greeter")
-        .build(
-            move |context| run(context, rx.clone(), tx.clone()),
-            ScheduleAs::SoloAct,
-        );
+    graph.actor_builder().with_name("greeter").build(
+        move |context| run(context, input_rx.clone(), output_tx.clone()),
+        ScheduleAs::SoloAct,
+    );
 
-    graph.start()?;
+    graph.start();
 
-    // Send a test message
-    tx.testing_send_all(vec![Greeting("hello".into())], true);
+    // Send a test message and close the input channel
+    input_tx.testing_send_all(vec![Greeting("hello".into())], true);
 
+    // Keep the graph running so you can open the telemetry dashboard
+    std::thread::sleep(Duration::from_secs(30));
+
+    graph.request_shutdown();
     graph.block_until_stopped(Duration::from_secs(5))?;
+
+    println!("{:?}", output_rx.testing_take_all());
     Ok(())
 }
 ```
@@ -131,12 +143,14 @@ fn main() -> Result<(), Box<dyn Error>> {
 1. **Build and run**:
 
 ```bash
-cargo run --example your_first_actor
+cargo run
 ```
 
 2. **Open the telemetry dashboard** (if `telemetry_metric_features` is enabled):
 
-   The server prints a URL like `http://127.0.0.1:9900`. Open it in a browser to see live actor graphs, channel fill levels, and performance metrics.
+   The server logs a URL like `http://127.0.0.1:9900`. Open it in a browser while the graph is running to see live actor graphs, channel fill levels, and performance metrics.
+
+3. **Check the result**: after 30 seconds the graph shuts down and the program prints `[Greeting("HELLO")]`.
 
 ---
 
@@ -151,7 +165,7 @@ cargo run --example your_first_actor
 
 ## Common Pitfalls
 
-- **Forgot to lock channels** – Always call `.lock().await` at the beginning of `internal_behavior`.
+- **Forgot to acquire channel guards** – Always call `.acquire_guard().await` at the beginning of `internal_behavior`.
 - **Used `run()` in unit tests** – Call `internal_behavior` directly instead (the `run` function enters simulated mode in test builds).
 - **Missing `mark_closed()`** – Always include `tx.mark_closed()` in your veto closure; otherwise the downstream actor may hang.
 - **Wrapped the graph in `#[tokio::main]`** – Steady owns OS threads. Enabling `features = ["tokio"]` only installs a current-thread reactor on those threads.

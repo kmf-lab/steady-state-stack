@@ -1,5 +1,6 @@
 # steady_state
 
+[![Vote on roadmap](https://img.shields.io/badge/Vote_on_roadmap-kmf--lab-blue)](https://my.kmf-lab.com/leaderboard/kmf-lab/steady-state-stack)
 [![Leaderboard](https://my.kmf-lab.com/leaderboard/static/badge/leaderboard/kmf-lab/steady-state-stack.svg)](https://my.kmf-lab.com/leaderboard/kmf-lab/steady-state-stack)
 
 Deterministic, bounded-memory, observable actor framework for long-running, low-latency Rust services on Linux — isolated actors, bounded SPSC ring buffers, Erlang-style supervisors, and built-in zero-alloc live telemetry.
@@ -82,6 +83,10 @@ Normative requirements live in the monorepo:
 - Code and tests link requirements with Tracey `ss[impl …]` / `ss[verify …]` comments
 
 Deep dives in the stack repo: [bundles](https://github.com/kmf-lab/steady-state-stack/blob/main/lesson-on-bundles.md), [testing](https://github.com/kmf-lab/steady-state-stack/blob/main/lesson-on-testing.md), [proptest](https://github.com/kmf-lab/steady-state-stack/blob/main/lesson_on_proptest.md).
+
+## Roadmap and Voting
+
+Have an idea or found a bug? [File a GitHub issue](https://github.com/kmf-lab/steady-state-stack/issues/new). The [roadmap leaderboard](https://my.kmf-lab.com/leaderboard/kmf-lab/steady-state-stack) ranks open issues. Anyone can view it for free, and voting requires a [$1+/month GitHub sponsorship of kmf-lab](https://github.com/sponsors/kmf-lab). Supporters are recognized on the [honor roll](https://my.kmf-lab.com/leaderboard/honor/kmf-lab).
 
 ## Community
 
