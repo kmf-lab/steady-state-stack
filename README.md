@@ -52,7 +52,7 @@ Cargo workspace with:
 |------|------------|
 | [`core/`](core/) | The [`steady_state`](https://crates.io/crates/steady_state) library (published to crates.io) |
 | [`cargo-steady-state/`](cargo-steady-state/) | CLI / DOT-to-Rust codegen helper |
-| [`vendor/aeron/`](vendor/aeron/) | Patched Aeron client (`steady_state_aeron`) |
+| [`vendor/aeron/`](vendor/aeron/) | Patched Aeron client fork (reference copy; not a dependency of steady_state, which uses mainline `aeron` 0.2.0) |
 | [`docs/spec/`](docs/spec/README.md) | Normative requirements (Tracey / `ss[...]` traceability) |
 
 ## Learn by building

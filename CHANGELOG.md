@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- steady_state 0.4.1 depends on mainline crates.io `aeron` 0.2.0 again (as 0.4.0 did) instead of the vendored fork `steady_state_aeron` 0.2.1, so publishing needs only `steady_state` and then `cargo-steady-state`; `steady_state_aeron` is not published. `vendor/aeron` stays in the repo as a reference copy of the conductor-lock patch.
+- Ignored `test_aeron_client_calls_are_not_starved_by_conductor`: mainline `aeron` 0.2.0 keeps the known conductor-lock starvation (client calls such as `add_exclusive_publication` can wait 0.2 s to 10 s while the conductor idles), the same behavior published 0.4.0 had.
+
 ## 0.4.1 (2026-12-27)
 
 ### Release & dependency fixes

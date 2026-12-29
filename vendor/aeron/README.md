@@ -5,6 +5,8 @@
 > licensed under the Apache License, Version 2.0. See [STEADY_STATE_PATCH.md](STEADY_STATE_PATCH.md)
 > for the changes and [LICENSE](LICENSE) for the license.
 >
+> This fork is kept for reference only; `steady_state` 0.4.1 depends on mainline `aeron` 0.2.0 from crates.io.
+>
 > To keep using the `aeron::` crate name, depend on it as:
 >
 > ```toml

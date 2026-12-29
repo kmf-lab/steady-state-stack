@@ -5,8 +5,8 @@ members = [
 ]
 resolver = "2"
 exclude = [
-    # Path dependency inside the repo: keep it out of --workspace so CI does not run
-    # its upstream integration tests, which spawn aeronmd (Gate C only).
+    # Kept reference copy of the patched fork, not a dependency. Stay out of --workspace
+    # because its upstream integration tests spawn aeronmd.
     "vendor/aeron",
 ]
 

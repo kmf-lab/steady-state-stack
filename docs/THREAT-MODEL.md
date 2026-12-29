@@ -159,7 +159,7 @@ Nathan Tippy signed this threat model as Accepted on 2026-12-27 and confirmed ea
 |------------|------------------|------------------|-------|-----------------|
 | (none) | Runtime of the `steady_state` library crate and `cargo-steady-state`. The library reads no credential, token, or password. | Not stored. | Not applicable. | Not applicable. |
 | `GITHUB_TOKEN` | Build/CI: GitHub Actions creates it for each workflow run in `.github/workflows/`. No workflow step reads a repository secret. | Issued by GitHub for the run and discarded when the run ends. Not stored in the repository. | GitHub (`kmf-lab` repository). | Automatic: a new token for each run. Scope: the default Actions token, used for read access to the repository contents. |
-| `CARGO_REGISTRY_TOKEN` | Release: `cargo publish` of `steady_state`, `cargo-steady-state`, and `steady_state_aeron`. | Held locally by the release maintainer in the cargo credentials file on his own machine. Never committed, and never stored in CI. | Nathan Tippy (release maintainer, crates.io owner). | Rotate on crates.io when the maintainer changes, when the machine is replaced, or if exposure is suspected. Revoke the old token at the same time. |
+| `CARGO_REGISTRY_TOKEN` | Release: `cargo publish` of `steady_state`, then `cargo-steady-state`. | Held locally by the release maintainer in the cargo credentials file on his own machine. Never committed, and never stored in CI. | Nathan Tippy (release maintainer, crates.io owner). | Rotate on crates.io when the maintainer changes, when the machine is replaced, or if exposure is suspected. Revoke the old token at the same time. |
 
 ### Environment variables read by the runtime
 

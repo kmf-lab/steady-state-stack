@@ -1,5 +1,7 @@
 # steady_state_aeron: patched fork of the `aeron` crate
 
+This fork is kept for reference only; `steady_state` 0.4.1 depends on mainline `aeron` 0.2.0 from crates.io.
+
 Upstream: `aeron` 0.2.0 (Apache-2.0), from https://github.com/rafalpiotrowski/aeron-rs
 at commit `a99fc8c7899e8d8c2428d217cbe4aae88c9b2661`. Original copyright: Copyright 2020
 UT OVERSEAS INC. The original authors are listed in `Cargo.toml`, and the full license is

@@ -23,7 +23,7 @@ V2V 2.3 SystemsDesign asks for one decision record for each choice that is hard 
 
 ### 3. Transport between processes: Aeron
 
-- **Choice:** The `distributed` actors use Aeron (crate `steady_state_aeron` `0.2.1`, imported as `aeron`) through a media driver for IPC and UDP streams.
+- **Choice:** The `distributed` actors use Aeron (crate `aeron` `0.2.0` from crates.io) through a media driver for IPC and UDP streams.
 - **Rejected:** Plain TCP sockets per channel, and a broker (for example Kafka or NATS).
 - **Reason:** Aeron gives reliable, ordered, low-latency streams with flow control in the media driver. Plain TCP needs our own framing, flow control and reconnect logic. A broker adds a separate service to deploy and an extra hop on each message.
 
