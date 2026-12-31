@@ -108,6 +108,19 @@ fn tracey_validate_passes_on_this_tree() {
             .current_dir(&root)
             .output()
             .unwrap_or_else(|e| panic!("tracey query validate: {e}"));
+        // tracey 1.3.0 gives its daemon 5s to start. When the start is slower (a loaded
+        // machine), tracey query validate prints "Error getting status: Cancelled" and
+        // still exits 0, so this case must be retried like a failed exit.
+        let early_stdout = String::from_utf8_lossy(&output.stdout);
+        let early_stderr = String::from_utf8_lossy(&output.stderr);
+        let early_transient = early_stdout.contains("Error getting status: Cancelled")
+            || early_stderr.contains("Error getting status: Cancelled")
+            || early_stdout.contains("Daemon failed to start")
+            || early_stderr.contains("Daemon failed to start");
+        if early_transient && attempt < MAX_ATTEMPTS {
+            std::thread::sleep(Duration::from_secs(2));
+            continue;
+        }
         if output.status.success() {
             let stdout = String::from_utf8_lossy(&output.stdout);
             assert!(
