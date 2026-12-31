@@ -2,6 +2,7 @@
 members = [
     "core",
     "cargo-steady-state",
+    "examples/lambda_tokio",
 ]
 resolver = "2"
 exclude = [

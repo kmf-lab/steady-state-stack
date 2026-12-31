@@ -2,6 +2,10 @@
 //!
 //! The host thread owns [`LambdaHost`]; actors park on [`LambdaIngress::wait`] and
 //! reply via [`LambdaEgress::send`]. This is **not** StageManager / `testing_send_all`.
+//!
+//! Hosts running on a blocking thread call [`LambdaHost::wait_output`]; async hosts
+//! (such as `lambda_runtime` on Tokio) await [`LambdaHost::recv_output`] so they
+//! never block their async worker thread.
 
 use parking_lot::{Condvar, Mutex};
 use std::future::Future;
@@ -18,6 +22,7 @@ struct IngressSlot<In> {
 
 struct EgressSlot<Out> {
     msg: Option<Out>,
+    waker: Option<Waker>,
 }
 
 struct BridgeInner<In, Out> {
@@ -27,7 +32,7 @@ struct BridgeInner<In, Out> {
     closed: AtomicBool,
 }
 
-/// Host-side handle: inject requests and wait for responses on the Runtime API thread.
+/// Host-side handle: inject requests and wait for responses on the Runtime API host.
 // ss[impl graph.lambda.host-bridge]
 // ss[impl graph.lambda.host-not-executor]
 pub struct LambdaHost<In, Out> {
@@ -59,7 +64,10 @@ where
             msg: None,
             waker: None,
         }),
-        egress: Mutex::new(EgressSlot { msg: None }),
+        egress: Mutex::new(EgressSlot {
+            msg: None,
+            waker: None,
+        }),
         egress_cv: Condvar::new(),
         closed: AtomicBool::new(false),
     });
@@ -74,13 +82,24 @@ where
     )
 }
 
+impl<In, Out> Clone for LambdaHost<In, Out> {
+    fn clone(&self) -> Self {
+        Self {
+            inner: self.inner.clone(),
+        }
+    }
+}
+
 impl<In, Out> LambdaHost<In, Out> {
     /// Inject one request for the next actor `wait`. Replaces any unread prior inject.
     // ss[impl graph.lambda.host-bridge]
     pub fn inject(&self, msg: In) {
-        let mut g = self.inner.ingress.lock();
-        g.msg = Some(msg);
-        if let Some(w) = g.waker.take() {
+        let waker = {
+            let mut g = self.inner.ingress.lock();
+            g.msg = Some(msg);
+            g.waker.take()
+        };
+        if let Some(w) = waker {
             w.wake();
         }
     }
@@ -113,15 +132,40 @@ impl<In, Out> LambdaHost<In, Out> {
         }
     }
 
+    /// Async wait for the next egress response without blocking the host's async runtime.
+    ///
+    /// Wrap with `tokio::time::timeout` (or another executor's timeout) to enforce
+    /// an invocation deadline. Returns `None` once the bridge is closed and drained.
+    // ss[impl graph.lambda.host-bridge]
+    // ss[impl graph.lambda.host-not-executor]
+    pub fn recv_output(&self) -> EgressWait<In, Out> {
+        EgressWait {
+            inner: self.inner.clone(),
+        }
+    }
+
+    /// Returns `true` if [`Self::close`] or [`LambdaEgress::close`] has been called.
+    pub fn is_closed(&self) -> bool {
+        self.inner.closed.load(Ordering::SeqCst)
+    }
+
     /// Close the bridge so actor waits return `None` and host waiters wake.
     // ss[impl graph.lambda.warm-graph]
     pub fn close(&self) {
         self.inner.closed.store(true, Ordering::SeqCst);
-        {
+        let ingress_waker = {
             let mut g = self.inner.ingress.lock();
-            if let Some(w) = g.waker.take() {
-                w.wake();
-            }
+            g.waker.take()
+        };
+        if let Some(w) = ingress_waker {
+            w.wake();
+        }
+        let egress_waker = {
+            let mut g = self.inner.egress.lock();
+            g.waker.take()
+        };
+        if let Some(w) = egress_waker {
+            w.wake();
         }
         self.inner.egress_cv.notify_all();
     }
@@ -158,19 +202,33 @@ impl<In, Out> LambdaEgress<In, Out> {
     /// Deliver one response to the waiting host.
     // ss[impl graph.lambda.host-bridge]
     pub fn send(&self, msg: Out) {
-        let mut g = self.inner.egress.lock();
-        g.msg = Some(msg);
+        let waker = {
+            let mut g = self.inner.egress.lock();
+            g.msg = Some(msg);
+            g.waker.take()
+        };
+        if let Some(w) = waker {
+            w.wake();
+        }
         self.inner.egress_cv.notify_one();
     }
 
     /// Signal no more responses (optional; host [`LambdaHost::close`] is preferred).
     pub fn close(&self) {
         self.inner.closed.store(true, Ordering::SeqCst);
-        {
+        let ingress_waker = {
             let mut g = self.inner.ingress.lock();
-            if let Some(w) = g.waker.take() {
-                w.wake();
-            }
+            g.waker.take()
+        };
+        if let Some(w) = ingress_waker {
+            w.wake();
+        }
+        let egress_waker = {
+            let mut g = self.inner.egress.lock();
+            g.waker.take()
+        };
+        if let Some(w) = egress_waker {
+            w.wake();
         }
         self.inner.egress_cv.notify_all();
     }
@@ -186,6 +244,33 @@ impl<In, Out> Future for IngressWait<In, Out> {
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
         let mut g = self.inner.ingress.lock();
+        if let Some(msg) = g.msg.take() {
+            return Poll::Ready(Some(msg));
+        }
+        if self.inner.closed.load(Ordering::SeqCst) {
+            return Poll::Ready(None);
+        }
+        g.waker = Some(cx.waker().clone());
+        if let Some(msg) = g.msg.take() {
+            return Poll::Ready(Some(msg));
+        }
+        if self.inner.closed.load(Ordering::SeqCst) {
+            return Poll::Ready(None);
+        }
+        Poll::Pending
+    }
+}
+
+/// Future returned by [`LambdaHost::recv_output`].
+pub struct EgressWait<In, Out> {
+    inner: Arc<BridgeInner<In, Out>>,
+}
+
+impl<In, Out> Future for EgressWait<In, Out> {
+    type Output = Option<Out>;
+
+    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        let mut g = self.inner.egress.lock();
         if let Some(msg) = g.msg.take() {
             return Poll::Ready(Some(msg));
         }
@@ -260,6 +345,76 @@ mod lambda_bridge_tests {
 
     // ss[verify graph.lambda.host-bridge]
     #[test]
+    fn host_close_unblocks_wait_output() {
+        let (host, _ingress, egress) = lambda_bridge::<u32, u32>();
+        let h = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(20));
+            egress.close();
+        });
+        let out = host.wait_output(Duration::from_secs(2));
+        assert!(out.is_none());
+        h.join().expect("closer");
+    }
+
+    // ss[verify graph.lambda.host-bridge]
+    #[test]
+    fn recv_output_async_roundtrip_and_clone() {
+        let (host, ingress, egress) = lambda_bridge::<u32, u32>();
+        let host2 = host.clone();
+        assert!(!host.is_closed());
+        let worker = thread::spawn(move || {
+            let v = crate::core_exec::block_on(ingress.wait());
+            assert_eq!(v, Some(21));
+            thread::sleep(Duration::from_millis(15));
+            egress.send(42);
+        });
+        host.inject(21);
+        let out = crate::core_exec::block_on(host2.recv_output());
+        assert_eq!(out, Some(42));
+        worker.join().expect("worker");
+    }
+
+    // ss[verify graph.lambda.host-bridge]
+    #[test]
+    fn recv_output_ready_before_poll() {
+        let (host, _ingress, egress) = lambda_bridge::<u32, u32>();
+        egress.send(99);
+        let out = crate::core_exec::block_on(host.recv_output());
+        assert_eq!(out, Some(99));
+    }
+
+    // ss[verify graph.lambda.host-bridge]
+    #[test]
+    fn close_wakes_async_recv_output() {
+        let (host, _ingress, _egress) = lambda_bridge::<u32, u32>();
+        let closer = host.clone();
+        let h = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(20));
+            closer.close();
+        });
+        let out = crate::core_exec::block_on(host.recv_output());
+        assert!(out.is_none());
+        assert!(host.is_closed());
+        h.join().expect("closer");
+    }
+
+    // ss[verify graph.lambda.host-bridge]
+    #[test]
+    fn egress_close_wakes_async_recv_output() {
+        let (host, _ingress, egress) = lambda_bridge::<u32, u32>();
+        let h = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(20));
+            egress.close();
+        });
+        let out = crate::core_exec::block_on(host.recv_output());
+        assert!(out.is_none());
+        assert!(host.is_closed());
+        h.join().expect("closer");
+    }
+
+
+    // ss[verify graph.lambda.host-bridge]
+    #[test]
     fn wait_output_timeout_then_late_send() {
         let (host, _ingress, egress) = lambda_bridge::<u32, u32>();
         assert!(host.wait_output(Duration::from_millis(15)).is_none());
@@ -307,20 +462,6 @@ mod lambda_bridge_tests {
         let v = crate::core_exec::block_on(ingress.wait());
         assert_eq!(v, Some(2));
     }
-
-    // ss[verify graph.lambda.host-bridge]
-    #[test]
-    fn host_close_unblocks_wait_output() {
-        let (host, _ingress, egress) = lambda_bridge::<u32, u32>();
-        let h = thread::spawn(move || {
-            thread::sleep(Duration::from_millis(20));
-            egress.close();
-        });
-        let out = host.wait_output(Duration::from_secs(2));
-        assert!(out.is_none());
-        h.join().expect("closer");
-    }
-
     // ss[verify graph.lambda.warm-graph]
     // ss[verify graph.lambda.host-bridge]
     // ss[verify graph.lambda.host-not-executor]

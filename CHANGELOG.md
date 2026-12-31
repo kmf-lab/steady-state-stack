@@ -4,7 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Added
+
+- `LambdaHost::recv_output`: an async wait for the next graph reply, so a host running on Tokio (such as `lambda_runtime`) can await responses without blocking its runtime. `LambdaHost` is now `Clone` and has `is_closed`. No new dependencies.
+- `examples/lambda_tokio`: workspace member (`publish = false`) showing a warm four-actor graph (router, two async workers on Steady's current-thread Tokio reactor, aggregator with fan-in) hosted by the standard `lambda_runtime` crate. It covers persist-before-freeze, thaw gap detection with credential refresh and telemetry window reset, SIGTERM shutdown with a final persist, batching, structured Lambda errors, and invocation deadlines. It runs in the regular nextest suite, including an end-to-end test that drives the compiled binary through a mock Runtime API and a real SIGTERM. See ADR 007.
+
 ### Changed
+
+- Lambda guidance: `lambda_runtime` + Steady's `tokio` feature is the recommended Lambda path (ADR 007). The no-Tokio `lambda` feature and `core/examples/lambda_warm` remain an optional minimal path. The `steady_state` default dependency tree stays Tokio-free.
 
 - steady_state 0.4.1 depends on mainline crates.io `aeron` 0.2.0 again (as 0.4.0 did) instead of the vendored fork `steady_state_aeron` 0.2.1, so publishing needs only `steady_state` and then `cargo-steady-state`; `steady_state_aeron` is not published. `vendor/aeron` stays in the repo as a reference copy of the conductor-lock patch.
 - Ignored `test_aeron_client_calls_are_not_starved_by_conductor`: mainline `aeron` 0.2.0 keeps the known conductor-lock starvation (client calls such as `add_exclusive_publication` can wait 0.2 s to 10 s while the conductor idles), the same behavior published 0.4.0 had.

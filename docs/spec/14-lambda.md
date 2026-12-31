@@ -1,8 +1,8 @@
-# Lambda warm graph (no Tokio)
+# Lambda warm graph
 
 **Who should read this:** Anyone running Steady State inside an AWS Lambda sandbox (or similar freeze/thaw execution environments).
 
-**See also:** [graph](05-graph-and-shutdown.md), [state](07-state.md), [troupe packing](13-troupe-packing.md), [platform](11-dependencies-and-platform.md), ADR [005-lambda-warm-graph](../arch/005-lambda-warm-graph.md).
+**See also:** [graph](05-graph-and-shutdown.md), [state](07-state.md), [troupe packing](13-troupe-packing.md), [platform](11-dependencies-and-platform.md), ADR [005-lambda-warm-graph](../arch/005-lambda-warm-graph.md), ADR [007-lambda-tokio-runtime](../arch/007-lambda-tokio-runtime.md).
 
 **Honesty:** Freeze/thaw is the whole VM. Idle MUST be event-driven (`wait_avail` / `wait_vacant`). `/tmp` JSON does **not** survive a new sandbox. Shutdown on SIGKILL is best-effort. Extra pack slots help **width**, not a sequential pipeline. Cargo-lambda is a **packager**; it MUST NOT be the actor executor.
 
@@ -13,7 +13,8 @@
 | Term | Meaning |
 |------|---------|
 | **Warm graph** | One graph per Lambda sandbox; stays `Running` across invokes |
-| **Host bridge** | Blocking inject / wait-output between the Runtime API host and graph edges |
+| **Host bridge** | Inject / wait-output between the Runtime API host and graph edges (blocking wait_output, or async recv_output) |
+| **Recommended Lambda path** | lambda_runtime host + steady_state with features = ["tokio"]; see examples/lambda_tokio |
 | **Persist-before-park** | Actor calls `StateGuard::persist()` on every path back to the wait |
 | **Strict persist** | Dirty-at-park is a defect under `for_lambda` / `with_strict_persist` |
 
@@ -46,6 +47,8 @@ The Lambda Runtime API host thread (or cargo-lambda Tokio worker, if used only a
 ss[platform.lambda-no-tokio+2]
 
 The default build and the optional `lambda` Cargo feature MUST NOT add Tokio to `steady_state`. The `lambda` feature MUST add only blocking HTTP (`ureq` and its rustls TLS stack) and `libc` for the SIGTERM handler. Enabling the Steady `tokio` feature MUST NOT be the supported Lambda path.
+
+**Update (ADR 007, 2026-12-30):** The default build and the `lambda` feature still MUST NOT add Tokio or `lambda_runtime` to `steady_state`. An application MAY opt into the Steady `tokio` feature and host the graph from the `lambda_runtime` crate in its own crate. That combination is the recommended Lambda path (`examples/lambda_tokio`). The no-Tokio `lambda` feature remains an optional minimal path.
 
 **Tier:** 0
 
@@ -114,6 +117,18 @@ When the `lambda` feature is enabled, `GraphBuilder::for_lambda` MUST install a 
 **Tier:** 0
 
 ---
+
+## Recommended path: lambda_runtime + Steady tokio (ADR 007)
+
+These notes describe the recommended path. They do not add tracey requirement ids.
+
+- The lambda_runtime dependency belongs to the application or example crate, never to steady_state.
+- The async handler injects with LambdaHost::inject and awaits LambdaHost::recv_output, so it never blocks the Tokio runtime that lambda_runtime runs on. The wait is bounded by the invocation deadline (Context::deadline) minus a safety margin.
+- Replies carry the request id of the invoke they answer. A reply that arrives after its invoke timed out is discarded and is never returned to the next invoke.
+- Before freeze: actors persist dirty state before the reply is sent. If a persist fails, the actor rolls the change back and persists the rolled-back snapshot so it does not park dirty.
+- On thaw: the first invoke after a wall-clock gap refreshes stale connections or credentials and resets telemetry windows. Frozen time must not count as an actor stall.
+- On shutdown: SIGTERM closes the bridge, requests graph shutdown, runs a final persist, and drains within 500 ms.
+- examples/lambda_tokio is a workspace member with publish = false and is part of the regular nextest suite.
 
 ## Requirement index
 

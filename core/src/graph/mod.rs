@@ -44,6 +44,6 @@ pub(crate) use shutdown::{effective_block_until_stopped_timeout, watch_shutdown}
 // ss[related philosophy.structural-hierarchy]
 pub use testing_guard::*;
 // ss[impl graph.lambda.host-bridge]
-pub use lambda_bridge::{LambdaEgress, LambdaHost, LambdaIngress, IngressWait, lambda_bridge};
+pub use lambda_bridge::{EgressWait, IngressWait, LambdaEgress, LambdaHost, LambdaIngress, lambda_bridge};
 // ss[impl graph.lambda.sigterm-shutdown]
 pub use lambda_sigterm::LAMBDA_SIGTERM_DRAIN;

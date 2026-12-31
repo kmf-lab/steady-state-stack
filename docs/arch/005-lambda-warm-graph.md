@@ -1,7 +1,7 @@
 # ADR 005: Lambda warm graph (no Tokio)
 
 - **Date:** 2026-09-16 (first commit `3fcdfd5`; date taken from git history)
-- **Status:** Accepted
+- **Status:** Accepted. Decision 5 and the last consequence are updated by [ADR 007](007-lambda-tokio-runtime.md) (2026-12-30): lambda_runtime + Steady's tokio feature is now the recommended Lambda path, and the no-Tokio lambda feature stays as an optional minimal path. The core crate still does not depend on lambda_runtime.
 
 ## Context
 
