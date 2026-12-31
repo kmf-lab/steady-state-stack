@@ -619,3 +619,54 @@ async fn end_to_end_runtime_api_and_real_unix_sigterm() {
     assert_eq!(final_state.total_invokes, 2);
     assert_eq!(final_state.final_shutdown_persists, 1);
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn handler_supports_cargo_lambda_relative_deadlines() {
+    let clock = Arc::new(ManualClock::new(1_700_000_000_000));
+    let graph = Arc::new(WarmLambdaGraph::start(
+        test_config(),
+        clock,
+        Arc::new(InMemoryStateStore::new()),
+        Arc::new(SimulatedAwsBackend::new()),
+    ));
+
+    let mut ctx = Context::default();
+    ctx.request_id = "relative-ok".into();
+    ctx.deadline = 600_000;
+    let resp = handle_event(
+        graph.clone(),
+        LambdaEvent::new(
+            LambdaRequest {
+                items: vec![item("a", 10)],
+                fail_request: false,
+            },
+            ctx,
+        ),
+    )
+    .await
+    .expect("relative deadline should succeed");
+    assert_eq!(resp.request_id, "relative-ok");
+
+    let mut ctx = Context::default();
+    ctx.request_id = "relative-expired".into();
+    ctx.deadline = 10;
+    let err = handle_event(
+        graph.clone(),
+        LambdaEvent::new(
+            LambdaRequest {
+                items: vec![item("b", 20)],
+                fail_request: false,
+            },
+            ctx,
+        ),
+    )
+    .await
+    .expect_err("relative deadline shorter than safety margin must fail");
+    assert!(err.to_string().contains("invocation deadline exceeded"));
+
+    Arc::try_unwrap(graph)
+        .ok()
+        .expect("sole graph owner")
+        .shutdown(SIGTERM_DRAIN)
+        .expect("clean stop");
+}

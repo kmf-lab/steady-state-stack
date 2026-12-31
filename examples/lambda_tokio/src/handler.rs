@@ -17,10 +17,15 @@ pub async fn handle_event(
     event: LambdaEvent<LambdaRequest>,
 ) -> Result<LambdaResponse, Error> {
     let request_id = event.context.request_id;
-    let deadline_ms = if event.context.deadline > 0 {
-        Some(event.context.deadline)
-    } else {
+    let deadline = event.context.deadline;
+    let deadline_ms = if deadline == 0 {
         None
+    } else if deadline < 1_000_000_000_000 {
+        // AWS Lambda sends an absolute Unix timestamp in milliseconds.
+        // cargo-lambda 1.9.1 sends a relative duration instead (for example 600000 ms).
+        Some(graph.now_ms().saturating_add(deadline))
+    } else {
+        Some(deadline)
     };
 
     graph

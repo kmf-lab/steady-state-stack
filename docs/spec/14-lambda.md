@@ -36,19 +36,19 @@ A lambda-mode graph MUST live for the sandbox lifetime. Invoke handling MUST NOT
 
 ---
 
-ss[graph.lambda.host-not-executor]
+ss[graph.lambda.host-not-executor+2]
 
-The Lambda Runtime API host thread (or cargo-lambda Tokio worker, if used only as packager host) MUST NOT drive actor futures. Actor futures MUST stay on SOLO/TROUP OS threads. Host I/O for the Runtime API MUST be blocking (`call_blocking` or a dedicated host thread).
+The Lambda Runtime API host (the blocking runtime client or a `lambda_runtime` Tokio handler) MUST NOT drive actor futures. Actor futures MUST stay on SOLO/TROUP OS threads. The optional no-Tokio `lambda` feature MUST perform Runtime API I/O with blocking calls (`call_blocking` or a dedicated host thread). An async `lambda_runtime` handler MUST await graph replies with `LambdaHost::recv_output`, or move blocking bridge calls off its Tokio runtime, without blocking that runtime.
 
 **Tier:** 0
 
 ---
 
-ss[platform.lambda-no-tokio+2]
+ss[platform.lambda-no-tokio+3]
 
-The default build and the optional `lambda` Cargo feature MUST NOT add Tokio to `steady_state`. The `lambda` feature MUST add only blocking HTTP (`ureq` and its rustls TLS stack) and `libc` for the SIGTERM handler. Enabling the Steady `tokio` feature MUST NOT be the supported Lambda path.
+The recommended Lambda path (ADR 007, `examples/lambda_tokio`) is an application that hosts the warm graph with the standard `lambda_runtime` crate and enables the Steady `tokio` feature. The application MUST add `lambda_runtime` as its own dependency. The no-Tokio `lambda` Cargo feature MAY be used as an optional minimal path.
 
-**Update (ADR 007, 2026-12-30):** The default build and the `lambda` feature still MUST NOT add Tokio or `lambda_runtime` to `steady_state`. An application MAY opt into the Steady `tokio` feature and host the graph from the `lambda_runtime` crate in its own crate. That combination is the recommended Lambda path (`examples/lambda_tokio`). The no-Tokio `lambda` feature remains an optional minimal path.
+The default build and the optional `lambda` Cargo feature MUST NOT add Tokio to `steady_state`. `steady_state` MUST NOT depend on `lambda_runtime`. The `lambda` feature MUST add only blocking HTTP (`ureq` and its rustls TLS stack) and `libc` for the SIGTERM handler.
 
 **Tier:** 0
 
@@ -137,7 +137,7 @@ These notes describe the recommended path. They do not add tracey requirement id
 | `graph.for-lambda` | Lambda GraphBuilder preset | 0 |
 | `graph.lambda.warm-graph` | One graph per sandbox | 0 |
 | `graph.lambda.host-not-executor` | Host ≠ actor executor | 0 |
-| `platform.lambda-no-tokio` | No Tokio for lambda path | 0 |
+| `platform.lambda-no-tokio` | Recommended lambda_runtime path; default core stays Tokio-free | 0 |
 | `graph.lambda.host-bridge` | Inject / wait-output bridge | 0 |
 | `graph.lambda.event-driven` | No periodic progress | 0 |
 | `graph.lambda.runtime-api` | Blocking Runtime API client | 0 |

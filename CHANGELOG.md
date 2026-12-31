@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- `lambda_tokio` handler now accepts the relative deadline sent by `cargo lambda watch`, as well as the absolute deadline sent by AWS Lambda. The Lambda spec now states the recommended `lambda_runtime` + Steady `tokio` path directly.
 - Lambda guidance: `lambda_runtime` + Steady's `tokio` feature is the recommended Lambda path (ADR 007). The no-Tokio `lambda` feature and `core/examples/lambda_warm` remain an optional minimal path. The `steady_state` default dependency tree stays Tokio-free.
 
 - steady_state 0.4.1 depends on mainline crates.io `aeron` 0.2.0 again (as 0.4.0 did) instead of the vendored fork `steady_state_aeron` 0.2.1, so publishing needs only `steady_state` and then `cargo-steady-state`; `steady_state_aeron` is not published. `vendor/aeron` stays in the repo as a reference copy of the conductor-lock patch.

@@ -120,7 +120,7 @@ impl GraphBuilder {
     // ss[impl graph.for-lambda+2]
     // ss[impl graph.lambda.warm-graph]
     // ss[impl graph.lambda.event-driven]
-    // ss[impl platform.lambda-no-tokio+2]
+    // ss[impl platform.lambda-no-tokio+3]
     pub fn for_lambda() -> Self {
         #[cfg(test)]
         panic!("should not call for_lambda in tests; use for_testing().with_strict_persist()");

@@ -410,7 +410,7 @@ impl Graph {
     /// [`LambdaHost::wait_output`]; actors use [`LambdaIngress::wait`] /
     /// [`LambdaEgress::send`].
     // ss[impl graph.lambda.host-bridge]
-    // ss[impl graph.lambda.host-not-executor]
+    // ss[impl graph.lambda.host-not-executor+2]
     // ss[impl graph.lambda.warm-graph]
     pub fn lambda_bridge<In, Out>(&self) -> (LambdaHost<In, Out>, LambdaIngress<In, Out>, LambdaEgress<In, Out>)
     where

@@ -34,7 +34,7 @@ struct BridgeInner<In, Out> {
 
 /// Host-side handle: inject requests and wait for responses on the Runtime API host.
 // ss[impl graph.lambda.host-bridge]
-// ss[impl graph.lambda.host-not-executor]
+// ss[impl graph.lambda.host-not-executor+2]
 pub struct LambdaHost<In, Out> {
     inner: Arc<BridgeInner<In, Out>>,
 }
@@ -106,7 +106,7 @@ impl<In, Out> LambdaHost<In, Out> {
 
     /// Block the **host** thread until an egress send or `timeout`.
     // ss[impl graph.lambda.host-bridge]
-    // ss[impl graph.lambda.host-not-executor]
+    // ss[impl graph.lambda.host-not-executor+2]
     pub fn wait_output(&self, timeout: Duration) -> Option<Out> {
         let deadline = std::time::Instant::now() + timeout;
         let mut g = self.inner.egress.lock();
@@ -137,7 +137,7 @@ impl<In, Out> LambdaHost<In, Out> {
     /// Wrap with `tokio::time::timeout` (or another executor's timeout) to enforce
     /// an invocation deadline. Returns `None` once the bridge is closed and drained.
     // ss[impl graph.lambda.host-bridge]
-    // ss[impl graph.lambda.host-not-executor]
+    // ss[impl graph.lambda.host-not-executor+2]
     pub fn recv_output(&self) -> EgressWait<In, Out> {
         EgressWait {
             inner: self.inner.clone(),
@@ -464,7 +464,7 @@ mod lambda_bridge_tests {
     }
     // ss[verify graph.lambda.warm-graph]
     // ss[verify graph.lambda.host-bridge]
-    // ss[verify graph.lambda.host-not-executor]
+    // ss[verify graph.lambda.host-not-executor+2]
     // ss[verify graph.lambda.event-driven]
     // ss[verify troupe.dynamic-member-of]
     #[test]

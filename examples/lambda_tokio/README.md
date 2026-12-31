@@ -47,6 +47,8 @@ Invoke it from another terminal:
 cargo lambda invoke lambda_tokio --data-ascii '{"items":[{"id":"a","value":10},{"id":"b","value":20}]}'
 ```
 
+The handler accepts both deadline formats: AWS Lambda sends an absolute Unix timestamp in milliseconds, while `cargo lambda watch` (cargo-lambda 1.9.1) sends a relative duration.
+
 Or run the self-contained local demo (no `cargo-lambda` required):
 
 ```bash

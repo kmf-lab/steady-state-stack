@@ -186,7 +186,7 @@ Target **≥80%** mapped code units on `steady-state/rust-core` (see [`scripts/t
 | `graph.for-lambda` | Lambda GraphBuilder preset | 14 |
 | `graph.lambda.warm-graph` | One graph per sandbox | 14 |
 | `graph.lambda.host-not-executor` | Host ≠ actor executor | 14 |
-| `platform.lambda-no-tokio` | No Tokio for lambda path | 14 |
+| `platform.lambda-no-tokio` | Recommended lambda_runtime path; default core stays Tokio-free | 14 |
 | `graph.lambda.host-bridge` | Inject / wait-output bridge | 14 |
 | `graph.lambda.event-driven` | No periodic progress | 14 |
 | `graph.lambda.runtime-api` | Blocking Runtime API client | 14 |

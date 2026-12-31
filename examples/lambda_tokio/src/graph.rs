@@ -573,6 +573,11 @@ impl WarmLambdaGraph {
         }
     }
 
+    /// Current time from this graph's clock, in milliseconds since the Unix epoch.
+    pub(crate) fn now_ms(&self) -> u64 {
+        self.clock.now_ms()
+    }
+
     /// Number of actor startups recorded across the graph's lifetime.
     pub fn actor_starts(&self) -> usize {
         self.actor_starts.load(Ordering::SeqCst)

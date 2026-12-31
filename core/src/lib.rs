@@ -96,8 +96,8 @@ mod graph_liveliness;
 
 /// Optional blocking Lambda Runtime API client (`lambda` feature).
 // ss[impl graph.lambda.runtime-api]
-// ss[impl platform.lambda-no-tokio+2]
-// ss[verify platform.lambda-no-tokio+2]
+// ss[impl platform.lambda-no-tokio+3]
+// ss[verify platform.lambda-no-tokio+3]
 #[cfg(feature = "lambda")]
 pub mod lambda_runtime_api;
 
